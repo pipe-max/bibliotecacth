@@ -1887,7 +1887,7 @@ function openModal(b){
       if(_emTitulo && typeof LOOKUP_URL !== 'undefined'){
         (async()=>{
           try{
-            const _emRes  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(_emTitulo)}`, {cache:'no-store'});
+            const _emRes  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(_emTitulo)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, {cache:'no-store'});
             const _emData = await _emRes.json();
             const _emItems = (Array.isArray(_emData.items) ? _emData.items : []);
             if(_emItems.length > 0){
@@ -2117,7 +2117,7 @@ function openModal(b){
         btns.innerHTML = '<span style="opacity:.7">cargando…</span>';
         (async () => {
           try{
-            const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}`;
+            const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
             const res = await fetch(q, {cache:'no-store'});
             const data = await res.json();
             const items = (data && Array.isArray(data.items)) ? data.items : [];
@@ -2574,7 +2574,7 @@ openModal = function(b){
     try{
       const tituloX = b.titulo || document.getElementById('fTitulo')?.textContent?.trim() || '';
       if(!tituloX) return;
-      const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}`;
+      const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
       const res = await fetch(q, { cache:'no-store' });
       const data = await res.json();
       const items = (data && Array.isArray(data.items)) ? data.items : [];
@@ -2725,7 +2725,7 @@ async function registrarDevolucion(){
 
   try{
     // 1) consultar prestamos activos sin pedir nombre
-    const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(titulo)}`;
+    const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(titulo)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
     const res = await fetch(q, { cache: 'no-store' });
     const data = await res.json();
 
@@ -4358,7 +4358,7 @@ if (!window.uiPickBorrower) {
 
 async function refreshAvailabilityUI(title, ejemplares){
   try{
-    const res  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}`, { cache:'no-store' });
+    const res  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, { cache:'no-store' });
     const data = await res.json();
     const items   = Array.isArray(data.items) ? data.items : [];
     const activos = items.filter(isActiveLoan).length;
@@ -4438,7 +4438,7 @@ async function updateVisibleCardsAvailability(){
         const title = el?.getAttribute('data-title') || el?.getAttribute('aria-label') || el?.querySelector('.title')?.textContent || '';
         if(!title) continue;
         try{
-          const res = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}`, { cache: 'no-store' });
+          const res = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, { cache: 'no-store' });
           const data = await res.json();
           const items  = Array.isArray(data.items) ? data.items : [];
           const activos = items.filter(isActiveLoan).length;
@@ -4866,13 +4866,13 @@ async function updateVisibleCardsAvailability(){
       // Construye las filas sin la columna de timestamp
       tbody.innerHTML = items.map(it => `
         <tr style="border-bottom:1px solid #eef2f7">
-          <td style="padding:8px 10px">${it.fechaPrestamo||''}</td>
-          <td style="padding:8px 10px">${it.fechaDevolucion||''}</td>
-          <td style="padding:8px 10px">${it.nombre||''}</td>
-          <td style="padding:8px 10px">${it.grado||''}</td>
-          <td style="padding:8px 10px">${it.rol||''}</td>
-          <td style="padding:8px 10px">${it.titulo||''}</td>
-          <td style="padding:8px 10px">${it.estado ? `<span style=\"font-weight:bold;color:${/en préstamo/i.test(it.estado)?'#dc2626':'#16a34a'}\">${it.estado}</span>` : ''}</td>
+          <td style="padding:8px 10px">${esc(it.fechaPrestamo||'')}</td>
+          <td style="padding:8px 10px">${esc(it.fechaDevolucion||'')}</td>
+          <td style="padding:8px 10px">${esc(it.nombre||'')}</td>
+          <td style="padding:8px 10px">${esc(it.grado||'')}</td>
+          <td style="padding:8px 10px">${esc(it.rol||'')}</td>
+          <td style="padding:8px 10px">${esc(it.titulo||'')}</td>
+          <td style="padding:8px 10px">${it.estado ? `<span style=\"font-weight:bold;color:${/en préstamo/i.test(it.estado)?'#dc2626':'#16a34a'}\">${esc(it.estado)}</span>` : ''}</td>
         </tr>`).join('');
     }catch(e){
       console.error('[logs] Error cargando', e);
@@ -4986,13 +4986,13 @@ async function updateVisibleCardsAvailability(){
     // Construye el cuerpo con las filas visibles
     body.innerHTML = slice.map((it, i) => `
       <tr style="border-bottom:1px solid #f1f5f9;transition:background .12s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
-        <td style="padding:11px 14px;font-size:13px;color:#475569;white-space:nowrap;">${it.fechaPrestamo||'—'}</td>
-        <td style="padding:11px 14px;font-size:13px;color:#475569;white-space:nowrap;">${it.fechaDevolucion||'—'}</td>
-        <td style="padding:11px 14px;font-weight:600;color:#0c1523;">${it.nombre||''}</td>
-        <td style="padding:11px 14px;font-size:13px;color:#64748b;">${it.grado||'—'}</td>
-        <td style="padding:11px 14px;">${it.rol ? `<span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:${/docente/i.test(it.rol)?'#eff6ff':'#f0fdf4'};color:${/docente/i.test(it.rol)?'#1d4ed8':'#166534'};">${it.rol}</span>` : ''}</td>
-        <td style="padding:11px 14px;font-weight:500;color:#0c1523;max-width:240px;">${it.titulo||''}</td>
-        <td style="padding:11px 14px;">${it.estado ? `<span style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:${/en pr\u00e9stamo/i.test(it.estado)?'#fef2f2':'#f0fdf4'};color:${/en pr\u00e9stamo/i.test(it.estado)?'#dc2626':'#16a34a'};border:1px solid ${/en pr\u00e9stamo/i.test(it.estado)?'#fecaca':'#bbf7d0'};">${it.estado}</span>` : ''}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#475569;white-space:nowrap;">${esc(it.fechaPrestamo||'—')}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#475569;white-space:nowrap;">${esc(it.fechaDevolucion||'—')}</td>
+        <td style="padding:11px 14px;font-weight:600;color:#0c1523;">${esc(it.nombre||'')}</td>
+        <td style="padding:11px 14px;font-size:13px;color:#64748b;">${esc(it.grado||'—')}</td>
+        <td style="padding:11px 14px;">${it.rol ? `<span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:${/docente/i.test(it.rol)?'#eff6ff':'#f0fdf4'};color:${/docente/i.test(it.rol)?'#1d4ed8':'#166534'};">${esc(it.rol)}</span>` : ''}</td>
+        <td style="padding:11px 14px;font-weight:500;color:#0c1523;max-width:240px;">${esc(it.titulo||'')}</td>
+        <td style="padding:11px 14px;">${it.estado ? `<span style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:999px;background:${/en pr\u00e9stamo/i.test(it.estado)?'#fef2f2':'#f0fdf4'};color:${/en pr\u00e9stamo/i.test(it.estado)?'#dc2626':'#16a34a'};border:1px solid ${/en pr\u00e9stamo/i.test(it.estado)?'#fecaca':'#bbf7d0'};">${esc(it.estado)}</span>` : ''}</td>
       </tr>`).join('');
     // Agrega una barra de navegación para paginación al final de la tabla
     if(totalPages > 1){
@@ -6272,13 +6272,13 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }
     body.innerHTML = pageSlice.map(it => `
       <tr style="border-bottom:1px solid #eef2f7">
-        <td style="padding:8px 10px">${it.fechaPrestamo||''}</td>
-        <td style="padding:8px 10px">${it.fechaDevolucion||''}</td>
-        <td style="padding:8px 10px">${it.nombre||''}</td>
-        <td style="padding:8px 10px">${it.grado||''}</td>
-        <td style="padding:8px 10px">${it.rol||''}</td>
-        <td style="padding:8px 10px">${it.titulo||''}</td>
-        <td style="padding:8px 10px">${it.estado ? `<span style="font-weight:bold;color:${/en préstamo/i.test(it.estado)?'#dc2626':'#16a34a'}">${it.estado}</span>` : ''}</td>
+        <td style="padding:8px 10px">${esc(it.fechaPrestamo||'')}</td>
+        <td style="padding:8px 10px">${esc(it.fechaDevolucion||'')}</td>
+        <td style="padding:8px 10px">${esc(it.nombre||'')}</td>
+        <td style="padding:8px 10px">${esc(it.grado||'')}</td>
+        <td style="padding:8px 10px">${esc(it.rol||'')}</td>
+        <td style="padding:8px 10px">${esc(it.titulo||'')}</td>
+        <td style="padding:8px 10px">${it.estado ? `<span style="font-weight:bold;color:${/en préstamo/i.test(it.estado)?'#dc2626':'#16a34a'}">${esc(it.estado)}</span>` : ''}</td>
       </tr>`).join('');
 
     // Pager
