@@ -1640,8 +1640,154 @@ function isActiveLoan(it){
   return !(estado === 'devuelto' || dev);
 }
 
-const SHEET_ID = "13SOXwd_TSub0vivKLerD_81VoJiuHnNTXZ6f6DK9xtE";
-const SHEET_NAME = "Libros"; // solo esta pestaña
+/***** === SUPABASE: lectura pública del catálogo === *****/
+const SB = {
+  url: "https://qovdxtlkapolxhboqkgb.supabase.co",
+  key: "sb_publishable_dKesSaswxpWWCyPHK7W_cw_05m1vOLj", // clave pública: segura en el navegador; los datos los protege RLS
+  accessToken: null, refreshToken: null, expiresAt: 0      // se llenan cuando un admin inicia sesión
+};
+// Colecciones visibles en el catálogo público. Para mostrar más: ["general","infantil","anuarios"]
+const SB_COLECCIONES = ["general"];
+const SB_COL_FILTER  = `coleccion=in.(${SB_COLECCIONES.join(",")})`;
+const SB_BOOK_COLS   = "id,titulo,autor,sinopsis,editorial,categoria,clasificacion,portada_url,ejemplares,en_prestamo,coleccion";
+
+async function sbGet(path, opts = {}){
+  const headers = { apikey: SB.key, Accept: "application/json" };
+  if(opts.count) headers.Prefer = "count=exact";
+  if(opts.auth){ const t = await sbToken(); if(t) headers.Authorization = "Bearer " + t; }
+  const res = await fetch(`${SB.url}/rest/v1/${path}`, { headers, cache: "no-store" });
+  if(!res.ok) throw new Error(`Supabase ${res.status}`);
+  const cr = res.headers.get("content-range");                       // "0-999/3636"
+  const total = cr && cr.includes("/") ? parseInt(cr.split("/")[1], 10) : NaN;
+  return { data: await res.json(), total: Number.isFinite(total) ? total : null };
+}
+// Supabase devuelve máx. 1000 filas por petición: pide la primera y el resto en paralelo.
+async function sbFetchAll(table, query, opts = {}){
+  const PAGE = 1000;
+  const first = await sbGet(`${table}?${query}&limit=${PAGE}&offset=0`, { ...opts, count: true });
+  let items = first.data;
+  const total = first.total != null ? first.total : items.length;
+  if(total > PAGE){
+    const offs = []; for(let o = PAGE; o < total; o += PAGE) offs.push(o);
+    const rest = await Promise.all(offs.map(o => sbGet(`${table}?${query}&limit=${PAGE}&offset=${o}`, opts).then(r => r.data)));
+    rest.forEach(p => { items = items.concat(p); });
+  }
+  return items;
+}
+function bookFromRow(r){
+  const ej = toInt(r.ejemplares), pr = toInt(r.en_prestamo);
+  return {
+    id: r.id, titulo: normalize(r.titulo), autor: normalize(r.autor), sinopsis: normalize(r.sinopsis),
+    editorial: normalize(r.editorial), categoria: normalize(r.categoria), clasif: normalize(r.clasificacion),
+    ejemplares: ej, prestamo: pr, disponible: (ej - pr) > 0 ? "Disponible" : "No disponible",
+    obs: "", portada: normalize(r.portada_url), coleccion: r.coleccion
+  };
+}
+function findBookByTitle(title){
+  const t = String(title || "").trim().toLowerCase();
+  if(typeof currentBook !== "undefined" && currentBook && String(currentBook.titulo || "").trim().toLowerCase() === t && currentBook.id) return currentBook;
+  return (state.all || []).find(b => String(b.titulo || "").trim().toLowerCase() === t) || null;
+}
+/***** === SUPABASE: sesión de administrador (login con Google) === *****/
+const SB_SESSION_KEY = "cth_sb_session_v1";
+function sbSetSession(j){
+  SB.accessToken = j.access_token; SB.refreshToken = j.refresh_token || null;
+  SB.expiresAt = j.expires_at || (Math.floor(Date.now()/1000) + (j.expires_in || 3600));
+  try{ sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ a: SB.accessToken, r: SB.refreshToken, e: SB.expiresAt })); }catch(_){}
+}
+function sbLoadSession(){
+  try{
+    const x = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
+    if(!x || !x.a) return false;
+    SB.accessToken = x.a; SB.refreshToken = x.r || null; SB.expiresAt = x.e || 0;
+    return true;
+  }catch(_){ return false; }
+}
+function sbSignOut(){
+  SB.accessToken = null; SB.refreshToken = null; SB.expiresAt = 0;
+  try{ sessionStorage.removeItem(SB_SESSION_KEY); }catch(_){}
+}
+// Cambia el token de Google (el del botón de login que ya existe) por una sesión de Supabase.
+async function sbSignInWithGoogle(idToken){
+  const res = await fetch(`${SB.url}/auth/v1/token?grant_type=id_token`, {
+    method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" },
+    body: JSON.stringify({ provider: "google", id_token: idToken })
+  });
+  const j = await res.json().catch(() => ({}));
+  if(!res.ok || !j.access_token) throw new Error(j.msg || j.error_description || j.message || ("Supabase auth " + res.status));
+  sbSetSession(j);
+  return j;
+}
+// Devuelve un token vigente (renovándolo si está por vencer) o null si no hay sesión.
+async function sbToken(){
+  if(!SB.accessToken) return null;
+  if(SB.expiresAt && SB.expiresAt - Math.floor(Date.now()/1000) < 60){
+    if(!SB.refreshToken){ sbSignOut(); return null; }
+    try{
+      const res = await fetch(`${SB.url}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST", headers: { apikey: SB.key, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: SB.refreshToken })
+      });
+      const j = await res.json();
+      if(!res.ok || !j.access_token) throw new Error("refresh");
+      sbSetSession(j);
+    }catch(_){ sbSignOut(); return null; }
+  }
+  return SB.accessToken;
+}
+async function sbRpc(fn, args){
+  const t = await sbToken();
+  if(!t) throw new Error("Tu sesión venció. Vuelve a iniciar sesión.");
+  const res = await fetch(`${SB.url}/rest/v1/rpc/${fn}`, {
+    method: "POST", headers: { apikey: SB.key, Authorization: "Bearer " + t, "Content-Type": "application/json" },
+    body: JSON.stringify(args)
+  });
+  const j = await res.json().catch(() => null);
+  if(!res.ok){ const e = new Error((j && (j.message || j.hint)) || ("Supabase " + res.status)); e.status = res.status; throw e; }
+  return j;
+}
+function dmyToIso(dmy){
+  const m = String(dmy || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}` : null;
+}
+// Los paneles de Registros y Estadísticas esperaban la respuesta del Sheet (formato gviz).
+// Esta función arma ese mismo formato con los datos de Supabase; solo funciona con sesión de admin (RLS).
+async function sbPrestamosGvizText(){
+  if(!(await sbToken())) throw new Error("Inicia sesión como administrador para ver los registros.");
+  const rows = await sbFetchAll("prestamos",
+    "select=fecha_prestamo,fecha_limite,fecha_devolucion,prestatario,grado,rol,estado,created_at,titulo_original,libros(titulo)&order=fecha_prestamo.desc,created_at.desc",
+    { auth: true });
+  const cols = ["FECHA DE PRESTAMO","FECHA DEVOLUCIÓN","NOMBRE","GRADO","ROL","TITULO","Estado","Timestamp"].map(label => ({ label, type: "string" }));
+  const cell = v => ({ v: v == null ? "" : String(v) });
+  const table = { cols, rows: rows.map(p => {
+    const devuelto = p.estado === "devuelto";
+    return { c: [
+      cell(p.fecha_prestamo),
+      cell(devuelto ? p.fecha_devolucion : p.fecha_limite),   // igual que el Sheet: en "En préstamo" la fecha era la límite
+      cell(p.prestatario), cell(p.grado), cell(p.rol),
+      cell((p.libros && p.libros.titulo) || p.titulo_original),
+      cell(devuelto ? "Devuelto" : "En préstamo"),
+      cell(p.created_at)
+    ] };
+  }) };
+  return "google.visualization.Query.setResponse(" + JSON.stringify({ version: "0.6", status: "ok", table }) + ");";
+}
+// Reemplaza al antiguo "loans-by-title" del Apps Script. Misma forma de respuesta: { ok, items:[{borrower, rol, grado, ...}] }
+//  · Público: solo el CONTEO (items sin datos personales).
+//  · Admin con sesión de Supabase: nombres reales (lo exige RLS en el servidor, no esta función).
+async function loansByTitle(title){
+  const book = findBookByTitle(title);
+  if(!book || !book.id) return { ok: true, items: [] };
+  if(SB.accessToken){
+    try{
+      const r = await sbGet(`prestamos?select=id,prestatario,grado,rol,fecha_prestamo&libro_id=eq.${book.id}&estado=eq.prestado&order=fecha_prestamo.desc`, { auth: true });
+      return { ok: true, items: r.data.map(p => ({ accion: "En préstamo", id: p.id, borrower: p.prestatario || "", rol: p.rol || "", grado: p.grado || "", updatedAt: p.fecha_prestamo || "" })) };
+    }catch(_){ /* sesión vencida: cae al conteo público */ }
+  }
+  const r = await sbGet(`catalogo?select=en_prestamo&id=eq.${book.id}`);
+  const n = toInt(r.data && r.data[0] ? r.data[0].en_prestamo : 0);
+  return { ok: true, items: Array.from({ length: n }, () => ({ accion: "En préstamo", borrower: "", rol: "", grado: "", updatedAt: "" })) };
+}
 
 // ── Frase del día ────────────────────────────────────────────────────────────
 (function(){
@@ -1884,11 +2030,10 @@ function openModal(b){
       _emEl.textContent = 'cargando…';
       _emRow.style.display = '';
       const _emTitulo = b.titulo || '';
-      if(_emTitulo && typeof LOOKUP_URL !== 'undefined'){
+      if(_emTitulo){
         (async()=>{
           try{
-            const _emRes  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(_emTitulo)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, {cache:'no-store'});
-            const _emData = await _emRes.json();
+            const _emData = await loansByTitle(_emTitulo);
             const _emItems = (Array.isArray(_emData.items) ? _emData.items : []);
             if(_emItems.length > 0){
               const _emGrouped = new Map();
@@ -2117,9 +2262,7 @@ function openModal(b){
         btns.innerHTML = '<span style="opacity:.7">cargando…</span>';
         (async () => {
           try{
-            const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
-            const res = await fetch(q, {cache:'no-store'});
-            const data = await res.json();
+            const data = await loansByTitle(tituloX);
             const items = (data && Array.isArray(data.items)) ? data.items : [];
             if(typeof loansCache !== 'undefined'){ loansCache.set(tituloX, items); }
             renderLoans(items);
@@ -2230,48 +2373,30 @@ function render(){
   document.getElementById("next").disabled = state.page>=max;
 }
 
-// ── Carga todos los préstamos activos de una vez para contar disponibles real ─
-async function syncLoanCounters(){
-  const LOANS_GID = '1311459646';
+// ── Refresca contadores de préstamos desde Supabase (columna en_prestamo, mantenida por trigger) ──
+let __sbLastSync = 0;
+async function syncLoanCounters(force){
+  if(!force && Date.now() - __sbLastSync < 30000) return;   // evita pedir lo mismo varias veces seguidas
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${LOANS_GID}&t=${Date.now()}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const txt = await res.text();
-    const start = txt.indexOf('{'), end = txt.lastIndexOf('}');
-    const json = JSON.parse(txt.slice(start, end + 1));
-    const cols = json.table.cols.map(c => (c.label || '').trim().toUpperCase());
-    const iEst = cols.findIndex(c => c === 'ESTADO');
-    const iDev = cols.findIndex(c => c.includes('DEVOLUCI'));
-    const iTit = cols.findIndex(c => c === 'TITULO');
-    if (iTit < 0) return;
-    // Contar préstamos activos por título (sin devolución y estado != devuelto)
-    const activeByTitle = {};
-    (json.table.rows || []).forEach(r => {
-      const cells = (r.c || []).map(c => c ? (c.f != null ? String(c.f) : (c.v != null ? String(c.v) : '')) : '');
-      const titulo = cells[iTit]?.trim();
-      if (!titulo) return;
-      const estado = iEst >= 0 ? String(cells[iEst] || '').trim().toLowerCase() : '';
-      const fDev   = iDev >= 0 ? String(cells[iDev] || '').trim() : '';
-      const isActive = !(estado === 'devuelto' || fDev);
-      if (isActive) activeByTitle[titulo.toLowerCase()] = (activeByTitle[titulo.toLowerCase()] || 0) + 1;
-    });
-    // Actualizar todos los libros con los préstamos reales
+    const rows = await sbFetchAll("catalogo", `select=id,ejemplares,en_prestamo&${SB_COL_FILTER}&order=id.asc`);
+    __sbLastSync = Date.now();
+    const m = new Map(rows.map(r => [r.id, r]));
     [state.all, state.rows].forEach(list => {
       (list || []).forEach(b => {
-        const key = (b.titulo || '').toLowerCase();
-        b.prestamo = activeByTitle[key] || 0;
-        const avail = (Number(b.ejemplares || 0) - b.prestamo) > 0;
-        b.disponible = avail ? 'Disponible' : 'No disponible';
+        const r = m.get(b.id); if(!r) return;
+        b.ejemplares = toInt(r.ejemplares);
+        b.prestamo   = toInt(r.en_prestamo);
+        b.disponible = (b.ejemplares - b.prestamo) > 0 ? "Disponible" : "No disponible";
       });
     });
     computeCounters(state.rows);
   } catch(e) {
-    console.warn('syncLoanCounters:', e);
+    console.warn("syncLoanCounters:", e);
   }
 }
 
 async function boot(){
-  const CACHE_KEY = 'cth_books_cache';
+  const CACHE_KEY = 'cth_books_cache_v2'; // v2: catálogo desde Supabase
   const CACHE_TTL = 5 * 60 * 1000; // 5 minutos máximo de antigüedad
 
   // ── 1. Mostrar datos en caché INMEDIATAMENTE si existen ──────────────────
@@ -2294,11 +2419,9 @@ async function boot(){
 
   // ── 2. Fetch en background (o inicial si no hay caché) ───────────────────
   try {
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const txt = await res.text();
-    const {cols, rows} = parseGViz(txt);
-    const items = rows.map(r=> asBook(cols, r))
+    const rows = await sbFetchAll("catalogo", `select=${SB_BOOK_COLS},fila_origen&${SB_COL_FILTER}&order=fila_origen.asc,id.asc`);
+    __sbLastSync = Date.now();                       // los contadores vienen frescos con el catálogo
+    const items = rows.map(bookFromRow)
                      .filter(b=> b.titulo && b.titulo!=="-" && !(b.titulo.length<=2 && !b.autor));
     // Guardar en caché
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items })); } catch(_){}
@@ -2395,12 +2518,8 @@ function pickDate({title='Selecciona una fecha', sub='Haz clic en el día del ca
   });
 }
 
-/***** === RESERVAS / DEVOLUCIONES (Apps Script) === *****/
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbys0nC2pKbfkwhYvm67h6q3AQQdgBZaauYu4190VOykcsxBxRQ4MsRzGXUhKMHiX8sc/exec";
-const LOOKUP_URL = "https://script.google.com/macros/s/AKfycbys0nC2pKbfkwhYvm67h6q3AQQdgBZaauYu4190VOykcsxBxRQ4MsRzGXUhKMHiX8sc/exec";
+/***** === RESERVAS / DEVOLUCIONES (Supabase) === *****/
 const loansCache = new Map();
-// Warm up Apps Script to avoid cold-start delay
-try{ fetch(LOOKUP_URL + '?ping=1', {method:'GET', cache:'no-store'}).catch(()=>{}); }catch(_){}
 
 
 let isUnlocked = false;
@@ -2443,6 +2562,7 @@ function restoreLoginSession(){
     const email = String(data.email || '').toLowerCase().trim();
     const token = String(data.token || '').trim();
     if(!email || !token || !ALLOWED_EMAILS.includes(email)) return false;
+    if(!sbLoadSession()){ try{ sessionStorage.removeItem(LOGIN_SESSION_KEY); }catch(_){} return false; }   // sesión vieja sin Supabase: pedir login de nuevo
     currentUserEmail = email;
     TOKEN_CACHE = token;
     isUnlocked = true;
@@ -2478,15 +2598,23 @@ function updateLoginBtn(){
 }
 
 // Callback que llama Google Identity Services tras autenticar
-function handleGoogleCredential(response){
+async function handleGoogleCredential(response){
   try{
     // Decodificar el JWT (payload en base64)
     const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
     const email = (payload.email||'').toLowerCase();
     if(!ALLOWED_EMAILS.includes(email)){
-      document.getElementById('googleLoginError').style.display = 'flex';
+      { const eb = document.getElementById('googleLoginError'); if(eb){ if(eb.dataset.orig) eb.innerHTML = eb.dataset.orig; eb.style.display = 'flex'; } }
       // Revocar la sesión de Google para que no quede logueado
       if(window.google && google.accounts && google.accounts.id) google.accounts.id.revoke(email, ()=>{});
+      return;
+    }
+    // Abre la sesión en Supabase: es la que realmente autoriza leer/escribir préstamos (RLS en el servidor)
+    try{ await sbSignInWithGoogle(response.credential); }
+    catch(err){
+      console.error('Supabase login:', err);
+      const eb = document.getElementById('googleLoginError');
+      if(eb){ if(!eb.dataset.orig) eb.dataset.orig = eb.innerHTML; eb.textContent = 'No se pudo abrir la sesión en la base de datos: ' + ((err && err.message) || err); eb.style.display = 'flex'; }
       return;
     }
     // Acceso concedido
@@ -2510,6 +2638,7 @@ document.getElementById('loginBtn')?.addEventListener('click', ()=>{
     isUnlocked = false;
     TOKEN_CACHE = null;
     currentUserEmail = null;
+    sbSignOut();
     try{ sessionStorage.removeItem(LOGIN_SESSION_KEY); }catch(_){}
     if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
     __applyPrivacyLock__();
@@ -2574,9 +2703,7 @@ openModal = function(b){
     try{
       const tituloX = b.titulo || document.getElementById('fTitulo')?.textContent?.trim() || '';
       if(!tituloX) return;
-      const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(tituloX)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
-      const res = await fetch(q, { cache:'no-store' });
-      const data = await res.json();
+      const data = await loansByTitle(tituloX);
       const items = (data && Array.isArray(data.items)) ? data.items : [];
       const activos = items.filter(isActiveLoan).length;
 
@@ -2592,14 +2719,35 @@ openModal = function(b){
   })();
 };
 
-// POST simple (text/plain) para evitar preflight CORS
+// Antes enviaba al Apps Script (Sheet). Ahora escribe en Supabase con la sesión del admin; el servidor
+// valida que sea admin (RLS), que haya ejemplares y que no se devuelva dos veces.
 async function postToWebApp(payload){
-  const res = await fetch(WEBAPP_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
-  return res.json();
+  try{
+    if(!(await sbToken())) return { ok: false, error: "Tu sesión venció. Vuelve a iniciar sesión." };
+    if(payload.action === "reserve"){
+      const book = findBookByTitle(payload.titulo);
+      if(!book || !book.id) return { ok: false, error: "No se encontró el libro en el catálogo." };
+      await sbRpc("prestar_libro", {
+        p_libro: book.id, p_prestatario: payload.estudiante, p_grado: payload.grado || "", p_rol: payload.rol || "",
+        p_fecha_limite: dmyToIso(payload.fechaEntrega), p_obs: payload.obs || null
+      });
+      await syncLoanCounters(true);
+      return { ok: true, message: "Reserva registrada" };
+    }
+    if(payload.action === "return"){
+      const { items } = await loansByTitle(payload.titulo);
+      const nombre = String(payload.estudiante || "").trim().toLowerCase();
+      const loan = items.find(i => String(i.borrower || "").trim().toLowerCase() === nombre) || (!nombre ? items[0] : null);
+      if(!loan || !loan.id) return { ok: false, error: "No se encontró un préstamo activo con ese nombre." };
+      await sbRpc("devolver_libro", { p_prestamo: loan.id });
+      await syncLoanCounters(true);
+      return { ok: true, message: "Devolución registrada" };
+    }
+    return { ok: false, error: "unknown action" };
+  }catch(e){
+    console.error("postToWebApp:", e);
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
 }
 
 async function reservarLibro(){
@@ -2725,9 +2873,7 @@ async function registrarDevolucion(){
 
   try{
     // 1) consultar prestamos activos sin pedir nombre
-    const q = `${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(titulo)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`;
-    const res = await fetch(q, { cache: 'no-store' });
-    const data = await res.json();
+    const data = await loansByTitle(titulo);
 
     if(!data.items || data.items.length === 0){
       uiAlert('Sin préstamos activos', 'No hay préstamos activos para este título.');
@@ -4088,12 +4234,12 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       __CTH_SHOW__ && __CTH_SHOW__('Registrando préstamo…','Por favor no cierres esta ventana');
       __showModalSpinner__ && __showModalSpinner__('Registrando préstamo…','No cierres esta ventana');
       try{
-        let _ok = true;
+        let _ok = true, _err = '';
         for(let _i = 0; _i < cantidad; _i++){
           const data = await postToWebApp(payload);
-          if(!data || !data.ok){ _ok = false; break; }
+          if(!data || !data.ok){ _ok = false; _err = (data && (data.error || data.message)) || ''; break; }
         }
-        const data = { ok: _ok };
+        const data = { ok: _ok, error: _err };
         if(data && data.ok){
           __CTH_HIDE__ && __CTH_HIDE__(); __hideModalSpinner__ && __hideModalSpinner__(); const __roleText = (/^Estudiante$/i.test(rol) && (grado||'').trim()) ? `Estudiante (Grado: ${(grado||'').trim()})` : (rol||'');
 await uiAlert('Reserva registrada', `Título: ${payload.titulo}
@@ -4358,8 +4504,7 @@ if (!window.uiPickBorrower) {
 
 async function refreshAvailabilityUI(title, ejemplares){
   try{
-    const res  = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, { cache:'no-store' });
-    const data = await res.json();
+    const data = await loansByTitle(title);
     const items   = Array.isArray(data.items) ? data.items : [];
     const activos = items.filter(isActiveLoan).length;
 
@@ -4427,27 +4572,13 @@ function updateCardStatus(title){
 
 async function updateVisibleCardsAvailability(){
   try{
-    const cards = Array.from(document.querySelectorAll('.card'));
-    // Concurrency control
-    const pool = 4;
-    let i = 0;
-    async function worker(){
-      while(i < cards.length){
-        const my = i++;
-        const el = cards[my];
-        const title = el?.getAttribute('data-title') || el?.getAttribute('aria-label') || el?.querySelector('.title')?.textContent || '';
-        if(!title) continue;
-        try{
-          const res = await fetch(`${LOOKUP_URL}?action=loans-by-title&title=${encodeURIComponent(title)}&token=${encodeURIComponent(typeof TOKEN_CACHE!=='undefined'&&TOKEN_CACHE?TOKEN_CACHE:'')}`, { cache: 'no-store' });
-          const data = await res.json();
-          const items  = Array.isArray(data.items) ? data.items : [];
-          const activos = items.filter(isActiveLoan).length;
-          setBookLoansInState(title, activos);
-          updateCardStatus(title);
-        }catch(e){ /*silencio*/ }
-      }
-    }
-    await Promise.all(new Array(Math.min(pool, cards.length)).fill(0).map(()=>worker()));
+    // Los contadores ya vienen en el catálogo (Supabase). Aquí solo se pintan las tarjetas visibles
+    // y, como máximo cada 30 s, se refrescan los números desde el servidor.
+    document.querySelectorAll('.card').forEach(el=>{
+      const title = el.getAttribute('data-title') || el.getAttribute('aria-label') || el.querySelector('.title')?.textContent || '';
+      if(title) updateCardStatus(title);
+    });
+    await syncLoanCounters();
   }catch(e){ console.warn('updateVisibleCardsAvailability', e); }
 }
 </script>
@@ -4755,8 +4886,6 @@ async function updateVisibleCardsAvailability(){
 <script>
 // === Registros: forzar openLogs y usar GViz por GID con parser robusto ===
 (function(){
-  const LOANS_GID = '1311459646'; // pestaña Prestamos
-
   function parseGVizRobusto(txt){
     const start = txt.indexOf('{'); const end = txt.lastIndexOf('}');
     if (start === -1 || end === -1) throw new Error('Respuesta GViz inesperada');
@@ -4806,9 +4935,8 @@ async function updateVisibleCardsAvailability(){
   }
 
   async function loadRecentLogs(limit = 30){
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${LOANS_GID}&t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    const txt = await res.text();
+    const url = '';
+    const txt = await sbPrestamosGvizText();
     const parse = (typeof parseGViz === 'function') ? (t=>{const p=parseGViz(t); return {cols:p.cols, rows:p.rows};}) : parseGVizRobusto;
     const data = parse(txt);
     // Normaliza a arrays de strings si viene del parseGViz original
@@ -4855,7 +4983,6 @@ async function updateVisibleCardsAvailability(){
     if(!dlg || !tbody){ console.warn('[logs] Falta el dialog'); return; }
     try{ dlg.showModal(); }catch(_){ dlg.setAttribute('open',''); dlg.style.display='block'; }
     tbody.innerHTML = '<tr><td style="padding:32px;text-align:center;color:#94a3b8;font-family:\'Inter\',sans-serif;font-size:14px;" colspan="7">⏳ Cargando registros…</td></tr>';
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${LOANS_GID}&t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
     try{
       // Pedimos un número alto de registros para abarcar todo el historial de préstamos
       const items = await loadRecentLogs(500);
@@ -4876,8 +5003,7 @@ async function updateVisibleCardsAvailability(){
         </tr>`).join('');
     }catch(e){
       console.error('[logs] Error cargando', e);
-      tbody.innerHTML = '<tr><td style="padding:12px" colspan="7">⚠️ Error cargando registros. '
-        + 'Prueba la URL: <a href="'+url+'" target="_blank" rel="noopener">GViz Prestamos</a></td></tr>';
+      tbody.innerHTML = '<tr><td style="padding:12px" colspan="7">⚠️ ' + esc((e && e.message) || 'Error cargando registros.') + '</td></tr>';
     }
   };
 
@@ -6059,7 +6185,6 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   if (window.__CTH_LOGS_FINAL_OVERRIDE__) return;
   window.__CTH_LOGS_FINAL_OVERRIDE__ = true;
 
-  const LOANS_GID = '1311459646'; // pestaña Prestamos
   const PAGE_SIZE = 25;
 
   // Parser robusto por si parseGViz no existe
@@ -6132,9 +6257,8 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   }
 
   async function fetchAllLogs(){
-    const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${LOANS_GID}&t=${Date.now()}&r=${Math.random().toString(36).slice(2)}`;
-    const res = await fetch(url, {cache:'no-store'});
-    const txt = await res.text();
+    const url = '';
+    const txt = await sbPrestamosGvizText();
     const parse = (typeof parseGViz === 'function') ? (t=>{const p=parseGViz(t); return {cols:p.cols, rows:p.rows};}) : parseGVizRobusto;
     const data = parse(txt);
     const cols = data.cols;
@@ -6361,9 +6485,8 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 </script>
 
 <script>
-// === Carga dinámica de tarjetas "Recomendado + Nuevos" desde AppScript ===
+// === Carga dinámica de tarjetas "Recomendado + Nuevos" desde Supabase ===
 (function(){
-  const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbys0nC2pKbfkwhYvm67h6q3AQQdgBZaauYu4190VOykcsxBxRQ4MsRzGXUhKMHiX8sc/exec";
   const TAGS   = ['Recomendación del mes', 'Libros nuevos'];
   const EMOJIS = ['📘', '📗'];
 
@@ -6388,14 +6511,15 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 
   async function loadRecomendados(){
     try{
-      const res  = await fetch(`${WEBAPP_URL}?action=recomendados`, {cache:'no-store'});
-      const data = await res.json();
+      const __e = (x) => String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      const rr = await sbGet('recomendados?select=titulo,portada_url,descripcion&activo=eq.true&order=orden.asc&limit=2');
+      const data = { ok: true, items: rr.data.map(d => ({ url: __e(d.portada_url), titulo: __e(d.titulo), desc: __e(d.descripcion) })) };
       if(!data.ok || !data.items || !data.items.length) return;
       const side = document.getElementById('promoSide');
       if(!side) return;
       side.innerHTML = data.items.slice(0,2).map((d,i) => buildCard(d,i)).join('');
     }catch(err){
-      console.warn('[recomendados] Error cargando desde AppScript:', err);
+      console.warn('[recomendados] Error cargando desde Supabase:', err);
     }
   }
 
@@ -6406,10 +6530,6 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 <script>
 // === Dashboard de Estadísticas ===
 (function(){
-  const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbys0nC2pKbfkwhYvm67h6q3AQQdgBZaauYu4190VOykcsxBxRQ4MsRzGXUhKMHiX8sc/exec";
-  const SHEET_ID   = "13SOXwd_TSub0vivKLerD_81VoJiuHnNTXZ6f6DK9xtE";
-  const LOANS_GID  = "1311459646";
-
   // El botón statsBtn lo maneja updateLoginBtn al hacer login
 
   function bar(pct, color){
@@ -6529,9 +6649,8 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     document.getElementById('statsContent').innerHTML = '<p style="color:#64748b;text-align:center;padding:40px 0;">Cargando estadísticas…</p>';
     try{
       // Reutilizamos el endpoint recent-loans que ya trae todos los registros
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${LOANS_GID}&t=${Date.now()}`;
-      const res = await fetch(url, {cache:'no-store'});
-      const txt = await res.text();
+      const url = '';
+    const txt = await sbPrestamosGvizText();
       const s = txt.indexOf('{'); const e = txt.lastIndexOf('}');
       const json = JSON.parse(txt.slice(s,e+1));
       const cols = (json.table.cols||[]).map(c=>String(c.label||'').trim().toLowerCase());
