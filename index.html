@@ -1994,7 +1994,9 @@ function validCover(url){
     if(m && m[1]){ return `https://drive.google.com/uc?export=view&id=${m[1]}`; }
     return url;
   }
-  // Proxy propio (Cloudflare Worker) para todas las URLs externas
+  // Portadas guardadas en nuestro Supabase Storage: se cargan directo (sin proxy)
+  if(url.startsWith(SB.url + "/storage/v1/object/public/portadas/")) return url;
+  // Proxy propio (Cloudflare Worker) para las URLs externas que aún no se copiaron
   if(/^https?:\/\//.test(url)){
     return `/img-proxy?url=${encodeURIComponent(url)}`;
   }
