@@ -1503,6 +1503,7 @@ html{ scroll-behavior: smooth; }
   <div class="header-actions">
     <button id="logsBtn" class="logs-header-btn" type="button" style="display:none">📒 Registros</button>
     <button id="statsBtn" class="logs-header-btn" type="button" style="display:none">📊 Estadísticas</button>
+    <a id="adminBtn" class="logs-header-btn" href="admin.html" style="display:none;text-decoration:none">⚙️ Administrar</a>
     <button id="loginBtn" class="login-btn" type="button">🔑 Login</button>
   </div>
   <div class="site-header-content">
@@ -2582,6 +2583,7 @@ function updateLoginBtn(){
   const btn = document.getElementById('loginBtn');
   const logsBtn = document.getElementById('logsBtn');
   const statsBtn = document.getElementById('statsBtn');
+  const adminBtn = document.getElementById('adminBtn');
   if(!btn) return;
   if(isUnlocked){
     const name = currentUserEmail ? currentUserEmail.split('@')[0] : 'Sesión';
@@ -2590,12 +2592,14 @@ function updateLoginBtn(){
     btn.title = 'Clic para cerrar sesión (' + (currentUserEmail||'') + ')';
     if(logsBtn)  logsBtn.style.display  = 'inline-flex';
     if(statsBtn) statsBtn.style.display = 'inline-flex';
+    if(adminBtn) adminBtn.style.display = 'inline-flex';
   } else {
     btn.innerHTML = '🔑 Login';
     btn.classList.remove('logged-in');
     btn.title = 'Ingresar con Google';
     if(logsBtn)  logsBtn.style.display  = 'none';
     if(statsBtn) statsBtn.style.display = 'none';
+    if(adminBtn) adminBtn.style.display = 'none';
   }
 }
 
@@ -6525,7 +6529,31 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }
   }
 
+  // Banner "Destacado de biblioteca": primera imagen activa de la tabla `destacados`.
+  // Si falla la consulta se deja el afiche que ya viene en el HTML; si no hay ninguno activo se oculta.
+  async function loadDestacado(){
+    try{
+      const r = await sbGet('destacados?select=imagen_url,texto_alt,titulo&activo=eq.true&order=orden.asc,created_at.desc&limit=1');
+      const main = document.querySelector('.promo-main');
+      if(!main) return;
+      if(!r.data.length){
+        main.style.display = 'none';
+        const g = document.querySelector('.promo-banner-grid'); if(g) g.style.gridTemplateColumns = '1fr';
+        return;
+      }
+      const d = r.data[0];
+      const img = main.querySelector('.promo-poster img');
+      if(img && d.imagen_url){
+        img.src = d.imagen_url;
+        img.alt = d.texto_alt || d.titulo || 'Destacado de biblioteca';
+      }
+    }catch(err){
+      console.warn('[destacado] Error cargando desde Supabase:', err);
+    }
+  }
+
   loadRecomendados();
+  loadDestacado();
 })();
 </script>
 

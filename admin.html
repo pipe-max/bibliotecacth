@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Administración — Biblioteca CTH</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f0f4f8; --card:#fff; --ink:#0c1523; --muted:#5b6678; --line:#e2e8f0;
+    --accent:#0284c7; --accent2:#0ea5e9; --accent-light:#e0f2fe;
+    --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --ring:rgba(2,132,199,.30); --shadow:0 4px 20px rgba(2,8,23,.07); --radius:14px; --radius-sm:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px 'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  header.top{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header.top h1{margin:0;font-size:19px;font-weight:800;flex:1;min-width:200px}
+  header.top .who{font-size:13px;opacity:.9}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:var(--radius-sm);font:600 14px 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#0369a1;color:#fff}
+  .btn.danger{color:var(--bad)} .btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  header.top .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4);color:#fff}
+  header.top .btn:hover{background:rgba(255,255,255,.28);color:#fff}
+  nav.tabs{display:flex;gap:4px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+  nav.tabs button{border:0;background:none;padding:14px 16px;font:700 14px 'Inter',sans-serif;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  nav.tabs .n{background:var(--accent-light);color:var(--accent);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:17px} .card h3{margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:13px;margin:2px 0 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{font:500 14px 'Inter',sans-serif;border:1px solid var(--line);border-radius:var(--radius-sm);padding:9px 11px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px var(--ring)}
+  textarea{resize:vertical;min-height:90px}
+  .row input[type=search],.row input[type=text]{flex:1;min-width:200px;width:auto} .row select{width:auto}
+  label.f{display:block;font-size:13px;font-weight:700;margin:0 0 4px;color:#334155}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px} .grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:9px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:hover td{background:#f8fafc}
+  .thumb{width:38px;height:54px;border-radius:5px;background:#e2e8f0 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .tit{font-weight:700} .sub{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#eef2ff;color:#4338ca}
+  .pill.ok{background:#dcfce7;color:#166534} .pill.off{background:#f1f5f9;color:#64748b} .pill.warn{background:#fef3c7;color:#92400e} .pill.bad{background:#fee2e2;color:#991b1b}
+  .empty{padding:26px;text-align:center;color:var(--muted)}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--muted);font-size:13px}
+  .items{display:flex;flex-direction:column}
+  .item{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
+  .item:last-child{border-bottom:0}
+  .item .body{flex:1;min-width:220px}
+  .item .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .poster{width:150px;height:84px;border-radius:8px;background:#e2e8f0;object-fit:cover}
+  dialog{border:0;border-radius:var(--radius);padding:0;box-shadow:0 20px 50px rgba(2,8,23,.3);width:min(720px,94vw);max-height:92vh}
+  dialog::backdrop{background:rgba(15,23,42,.55)}
+  dialog form{display:flex;flex-direction:column;max-height:92vh}
+  dialog .dh{padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
+  dialog .db{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  dialog .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#f8fafc}
+  .cover-edit{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .cover-edit .big{width:110px;height:158px;border-radius:8px;background:#e2e8f0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;flex:none}
+  .cover-edit .big img{width:100%;height:100%;object-fit:cover}
+  .picker{border:1px solid var(--line);border-radius:var(--radius-sm);max-height:170px;overflow:auto}
+  .picker button{display:block;width:100%;text-align:left;border:0;background:#fff;padding:8px 10px;cursor:pointer;font:500 14px 'Inter',sans-serif;border-bottom:1px solid #f1f5f9}
+  .picker button:hover{background:var(--accent-light)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+  #toast.show{opacity:1} #toast.err{background:#b91c1c}
+  .gate{max-width:480px;margin:12vh auto;text-align:center;padding:0 20px}
+  .gate .card{padding:30px}
+  .hidden{display:none!important}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate"><div class="card"><h2>Cargando…</h2></div></div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <h1>⚙️ Administración · Biblioteca CTH</h1>
+    <span class="who" id="who"></span>
+    <a class="btn" href="index.html">← Volver a la biblioteca</a>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="libros" class="on">📚 Libros</button>
+    <button data-tab="portadas">🖼️ Portadas por revisar <span class="n" id="nPortadas">·</span></button>
+    <button data-tab="home">⭐ Portada del sitio</button>
+    <button data-tab="raros">🔎 Casos raros</button>
+  </nav>
+  <main>
+    <section id="tab-libros"></section>
+    <section id="tab-portadas" class="hidden"></section>
+    <section id="tab-home" class="hidden"></section>
+    <section id="tab-raros" class="hidden"></section>
+  </main>
+</div>
+
+<!-- Diálogo: libro -->
+<dialog id="dlgLibro">
+  <form method="dialog" id="fLibro">
+    <div class="dh" id="dlgLibroTitulo">Editar libro</div>
+    <div class="db">
+      <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+      <div class="grid2">
+        <div><label class="f">Autor</label><input type="text" name="autor" maxlength="300"></div>
+        <div><label class="f">Editorial</label><input type="text" name="editorial" maxlength="300"></div>
+      </div>
+      <div class="grid3">
+        <div><label class="f">Categoría</label><input type="text" name="categoria" maxlength="200"></div>
+        <div><label class="f">Clasificación</label><input type="text" name="clasificacion" maxlength="100"></div>
+        <div><label class="f">Ejemplares</label><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"></div>
+      </div>
+      <div class="grid2">
+        <div><label class="f">Colección</label>
+          <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
+        <div><label class="f">Visible para el público</label>
+          <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
+      </div>
+      <div><label class="f">Sinopsis</label><textarea name="sinopsis" maxlength="5000"></textarea></div>
+      <div><label class="f">Notas internas (no las ve el público)</label><input type="text" name="observaciones" maxlength="1000"></div>
+      <div>
+        <label class="f">Portada</label>
+        <div class="cover-edit">
+          <div class="big" id="libroCoverBig">📖</div>
+          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+            <div class="row"><label class="btn sm">📤 Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
+              <button type="button" class="btn sm danger" id="libroQuitar">Quitar portada</button></div>
+            <div><label class="f" style="font-weight:600">…o pegar enlace de imagen</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+            <div class="sub" id="libroCoverInfo"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sub" id="libroEstado"></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="libroCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="libroSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: recomendado -->
+<dialog id="dlgRec">
+  <form method="dialog" id="fRec">
+    <div class="dh" id="dlgRecTitulo">Recomendado</div>
+    <div class="db">
+      <div><label class="f">Tomar datos de un libro del catálogo (opcional)</label>
+        <input type="search" id="recBuscar" placeholder="Escribe el título o autor…">
+        <div class="picker hidden" id="recPicker"></div></div>
+      <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+      <div><label class="f">Descripción (se muestra en la tarjeta)</label><textarea name="descripcion" maxlength="1500"></textarea></div>
+      <div>
+        <label class="f">Portada</label>
+        <div class="cover-edit">
+          <div class="big" id="recCoverBig">📘</div>
+          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
+            <div class="row"><label class="btn sm">📤 Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label></div>
+            <div><label class="f" style="font-weight:600">…o pegar enlace de imagen</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sub" id="recVinculo"></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="recCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="recSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: destacado -->
+<dialog id="dlgDest">
+  <form method="dialog" id="fDest">
+    <div class="dh">Nuevo afiche destacado</div>
+    <div class="db">
+      <div><label class="f">Título (solo para ti y para lectores de pantalla) *</label><input type="text" name="titulo" required maxlength="200"></div>
+      <div><label class="f">Imagen del afiche * (horizontal se ve mejor)</label>
+        <input type="file" id="destFile" accept="image/*" required></div>
+      <img id="destPrev" class="poster hidden" style="width:100%;height:auto;max-height:240px;object-fit:contain" alt="">
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="destCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="destSave">Publicar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+/* ===================== Sesión y API ===================== */
+const SB = {
+  url: "https://qovdxtlkapolxhboqkgb.supabase.co",
+  key: "sb_publishable_dKesSaswxpWWCyPHK7W_cw_05m1vOLj", // clave pública; los datos los protege RLS
+  accessToken: null, refreshToken: null, expiresAt: 0
+};
+const SB_SESSION_KEY = "cth_sb_session_v1";   // misma clave que usa index.html
+const PUB_PREFIX = SB.url + "/storage/v1/object/public/portadas/";
+
+function sbSetSession(j){
+  SB.accessToken = j.access_token; SB.refreshToken = j.refresh_token || null;
+  SB.expiresAt = j.expires_at || (Math.floor(Date.now()/1000) + (j.expires_in || 3600));
+  try{ sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ a: SB.accessToken, r: SB.refreshToken, e: SB.expiresAt })); }catch(_){}
+}
+function sbLoadSession(){
+  try{
+    const x = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
+    if(!x || !x.a) return false;
+    SB.accessToken = x.a; SB.refreshToken = x.r || null; SB.expiresAt = x.e || 0;
+    return true;
+  }catch(_){ return false; }
+}
+async function sbToken(){
+  if(!SB.accessToken) return null;
+  if(SB.expiresAt && SB.expiresAt - Math.floor(Date.now()/1000) < 60){
+    if(!SB.refreshToken) return null;
+    try{
+      const res = await fetch(`${SB.url}/auth/v1/token?grant_type=refresh_token`, {
+        method:"POST", headers:{ apikey:SB.key, "Content-Type":"application/json" },
+        body: JSON.stringify({ refresh_token: SB.refreshToken })
+      });
+      const j = await res.json();
+      if(!res.ok || !j.access_token) throw new Error("refresh");
+      sbSetSession(j);
+    }catch(_){ return null; }
+  }
+  return SB.accessToken;
+}
+async function authHeaders(extra){
+  const t = await sbToken();
+  if(!t) throw new Error("Tu sesión venció. Vuelve a la biblioteca e inicia sesión otra vez.");
+  return Object.assign({ apikey: SB.key, Authorization: "Bearer " + t }, extra || {});
+}
+// Llamada REST. Devuelve { data, total }.
+async function api(method, path, body, opts = {}){
+  const h = await authHeaders({ Accept: "application/json" });
+  if(body !== undefined) h["Content-Type"] = "application/json";
+  if(opts.count) h.Prefer = "count=exact";
+  else if(opts.returning) h.Prefer = "return=representation";
+  const res = await fetch(`${SB.url}/rest/v1/${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+  const txt = await res.text();
+  let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(_){}
+  if(!res.ok) throw new Error((j && (j.message || j.hint || j.details)) || ("Error " + res.status));
+  const cr = res.headers.get("content-range");
+  const total = cr && cr.includes("/") ? parseInt(cr.split("/")[1], 10) : null;
+  return { data: j, total: Number.isFinite(total) ? total : null };
+}
+const get   = (path, opts) => api("GET", path, undefined, opts);
+const patch = (path, body) => api("PATCH", path, body, { returning: true });
+const rpc   = (fn, args) => api("POST", "rpc/" + fn, args || {}).then(r => r.data);
+
+/* ===================== Utilidades ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = x => String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const nn = v => { v = String(v == null ? "" : v).trim(); return v === "" ? null : v; };
+function toast(msg, err){
+  const t = $("#toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "", err ? 5000 : 2600);
+}
+function safeUrl(u){ return /^https?:\/\/[^\s"'<>]+$/i.test(u || "") ? u : ""; }
+// Las portadas externas pasan por el proxy del sitio (como en la biblioteca pública); las de Storage van directas.
+function coverSrc(u){
+  u = safeUrl(u); if(!u) return "";
+  return u.startsWith(PUB_PREFIX) ? u : "/img-proxy?url=" + encodeURIComponent(u);
+}
+function coverHtml(u, emoji){
+  const s = coverSrc(u);
+  return s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('${emoji || "📖"}'))">` : (emoji || "📖");
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function daysAgo(iso){ return Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5); }
+function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
+function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l = btn.textContent; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.textContent = btn.dataset.l; } }
+
+// Reduce la imagen (máx. lado) y la convierte a JPEG para ahorrar espacio y cargar rápido.
+function resizeToJpeg(file, maxSide, quality){
+  return new Promise((resolve, reject) => {
+    if(!/^image\//.test(file.type)) return reject(new Error("El archivo no es una imagen."));
+    if(file.size > 25 * 1024 * 1024) return reject(new Error("La imagen pesa más de 25 MB."));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const k = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("No se pudo procesar la imagen.")), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("No se pudo leer la imagen (formato no soportado).")); };
+    img.src = url;
+  });
+}
+async function uploadPortada(path, blob){
+  const h = await authHeaders({ "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "max-age=31536000" });
+  const res = await fetch(`${SB.url}/storage/v1/object/portadas/${path}`, { method: "POST", headers: h, body: blob });
+  if(!res.ok){ const j = await res.json().catch(() => ({})); throw new Error(j.message || j.error || ("No se pudo subir la imagen (" + res.status + ")")); }
+  return `${PUB_PREFIX}${path}?v=${Date.now()}`;     // ?v= evita que el navegador/CDN muestren la portada vieja
+}
+async function deletePortadaObj(url){
+  if(!url || !url.startsWith(PUB_PREFIX)) return;
+  const path = url.slice(PUB_PREFIX.length).split("?")[0];
+  try{ const h = await authHeaders(); await fetch(`${SB.url}/storage/v1/object/portadas/${path}`, { method: "DELETE", headers: h }); }catch(_){}
+}
+const objPath = url => url && url.startsWith(PUB_PREFIX) ? url.slice(PUB_PREFIX.length).split("?")[0] : null;
+
+/* ===================== Arranque ===================== */
+function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $("#gate").classList.remove("hidden"); $("#app").classList.add("hidden"); }
+(async function init(){
+  if(!sbLoadSession()) return gate(`<h2>🔒 Acceso solo para administradores</h2><p class="hint">Inicia sesión desde la biblioteca (botón <b>Login</b>) y luego entra con <b>⚙️ Administrar</b>.</p><a class="btn primary" href="index.html">Ir a la biblioteca</a>`);
+  try{
+    const es = await rpc("soy_admin");
+    if(es !== true) return gate(`<h2>⛔ Sin permiso</h2><p class="hint">Esta cuenta no es administradora de la biblioteca.</p><a class="btn" href="index.html">Volver</a>`);
+  }catch(e){
+    return gate(`<h2>🔒 Sesión vencida</h2><p class="hint">${esc(e.message)}</p><a class="btn primary" href="index.html">Ir a la biblioteca</a>`);
+  }
+  try{ const p = JSON.parse(atob(SB.accessToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); $("#who").textContent = p.email || ""; }catch(_){}
+  $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  Libros.init(); Portadas.init(); Home.init(); Raros.init();
+  refreshBadge();
+})();
+function showTab(t){
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $$("main section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + t));
+  if(t === "portadas") Portadas.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
+}
+async function refreshBadge(){
+  try{ const r = await get("libros?select=id&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
+}
+
+/* ===================== Libros ===================== */
+const Libros = (() => {
+  const PAGE = 40; let page = 0, editing = null, newCover = null, coverRemoved = false;
+  const root = () => $("#tab-libros");
+  function init(){
+    root().innerHTML = `
+      <div class="card">
+        <div class="sec-title"><h2>Catálogo de libros</h2><button class="btn primary" id="lbNuevo">＋ Nuevo libro</button></div>
+        <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
+        <div class="row">
+          <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
+          <select id="lbCol"><option value="">Todas las colecciones</option><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select>
+          <select id="lbVis"><option value="">Visibles y ocultos</option><option value="true">Solo visibles</option><option value="false">Solo ocultos</option></select>
+          <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
+        </div>
+        <div id="lbList" style="margin-top:12px"></div>
+        <div class="pager" id="lbPager"></div>
+      </div>`;
+    const go = debounce(() => { page = 0; load(); }, 300);
+    $("#lbQ").oninput = go; ["lbCol","lbVis","lbCov"].forEach(i => $("#"+i).onchange = go);
+    $("#lbNuevo").onclick = () => openEdit(null);
+    $("#libroCancel").onclick = () => $("#dlgLibro").close();
+    $("#fLibro").onsubmit = save;
+    $("#libroFile").onchange = onFile;
+    $("#libroQuitar").onclick = () => { newCover = null; coverRemoved = true; $("#fLibro").portada_url.value = ""; paintCover(""); };
+    $("#fLibro").portada_url.oninput = e => { newCover = null; coverRemoved = !e.target.value.trim(); paintCover(e.target.value.trim()); };
+    load();
+  }
+  async function load(){
+    const q = $("#lbQ").value.trim().replace(/[%*,()]/g, " ").trim();
+    let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc&limit=${PAGE}&offset=${page*PAGE}`;
+    if(q) p += `&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)`;
+    const c = $("#lbCol").value, v = $("#lbVis").value, cv = $("#lbCov").value;
+    if(c) p += `&coleccion=eq.${c}`; if(v) p += `&activo=is.${v}`;
+    if(cv === "sin") p += `&portada_url=is.null`; if(cv === "error") p += `&portada_error=not.is.null`;
+    $("#lbList").innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get(p, { count: true });
+      if(!r.data.length){ $("#lbList").innerHTML = `<div class="empty">No hay libros con ese filtro.</div>`; $("#lbPager").innerHTML = ""; return; }
+      $("#lbList").innerHTML = `<table><thead><tr><th></th><th>Libro</th><th>Colección</th><th>Ejemplares</th><th>Estado</th><th></th></tr></thead><tbody>` +
+        r.data.map(b => `<tr>
+          <td><div class="thumb">${coverHtml(b.portada_url)}</div></td>
+          <td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td>
+          <td><span class="pill">${esc(b.coleccion)}</span></td>
+          <td>${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
+          <td>${b.activo ? `<span class="pill ok">Visible</span>` : `<span class="pill off">Oculto</span>`}${b.portada_error ? ` <span class="pill warn" title="${esc(b.portada_error)}">Portada con error</span>` : ""}</td>
+          <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
+      const tot = r.total ?? r.data.length, last = Math.max(0, Math.ceil(tot / PAGE) - 1);
+      $("#lbPager").innerHTML = `<span>${tot.toLocaleString("es")} libros · página ${page+1} de ${last+1}</span>
+        <button class="btn sm" id="pgA" ${page<=0?"disabled":""}>←</button><button class="btn sm" id="pgB" ${page>=last?"disabled":""}>→</button>`;
+      $("#pgA").onclick = () => { page--; load(); scrollTo(0,0); }; $("#pgB").onclick = () => { page++; load(); scrollTo(0,0); };
+    }catch(e){ $("#lbList").innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  function paintCover(url){ $("#libroCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url); }
+  async function onFile(e){
+    const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+    try{
+      const blob = await resizeToJpeg(f, 700, 0.85);
+      newCover = { blob, preview: URL.createObjectURL(blob) }; coverRemoved = false;
+      $("#fLibro").portada_url.value = ""; paintCover("");
+      $("#libroCoverInfo").textContent = `Imagen lista (${Math.round(blob.size/1024)} KB). Se sube al guardar.`;
+    }catch(err){ toast(err.message, true); }
+  }
+  async function openEdit(id){
+    newCover = null; coverRemoved = false; $("#libroCoverInfo").textContent = "";
+    const f = $("#fLibro");
+    if(id){
+      try{ const r = await get(`libros?select=*&id=eq.${id}`); editing = r.data[0]; }catch(e){ return toast(e.message, true); }
+      if(!editing) return toast("No se encontró el libro.", true);
+      $("#dlgLibroTitulo").textContent = "Editar libro";
+    }else{
+      editing = { id: crypto.randomUUID(), _nuevo: true, coleccion: "general", activo: true, ejemplares: 1 };
+      $("#dlgLibroTitulo").textContent = "Nuevo libro";
+    }
+    const b = editing;
+    f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || "";
+    f.categoria.value = b.categoria || ""; f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
+    f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false);
+    f.sinopsis.value = b.sinopsis || ""; f.observaciones.value = b.observaciones || "";
+    f.portada_url.value = b.portada_url && !b.portada_url.startsWith(PUB_PREFIX) ? b.portada_url : "";
+    paintCover(b.portada_url || "");
+    $("#libroCoverInfo").textContent = b.portada_url && b.portada_url.startsWith(PUB_PREFIX) ? "Portada guardada en nuestro servidor." : (b.portada_error ? "⚠️ " + b.portada_error : "");
+    $("#libroEstado").textContent = b._nuevo ? "" : `En préstamo ahora: ${b.en_prestamo} de ${b.ejemplares} ejemplares.`;
+    $("#dlgLibro").showModal();
+  }
+  async function save(ev){
+    ev.preventDefault();
+    const f = $("#fLibro"), btn = $("#libroSave"), b = editing;
+    const ej = parseInt(f.ejemplares.value, 10);
+    if(!Number.isInteger(ej) || ej < 0) return toast("Ejemplares debe ser un número entero (0 o más).", true);
+    if(!b._nuevo && ej < b.en_prestamo && !confirm(`Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`)) return;
+    const rows = {
+      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), categoria: nn(f.categoria.value),
+      clasificacion: nn(f.clasificacion.value), ejemplares: ej, coleccion: f.coleccion.value, activo: f.activo.value === "true",
+      sinopsis: nn(f.sinopsis.value), observaciones: nn(f.observaciones.value)
+    };
+    if(!rows.titulo) return toast("El título es obligatorio.", true);
+    const link = f.portada_url.value.trim();
+    if(link && !safeUrl(link)) return toast("El enlace de la portada debe empezar por http:// o https://", true);
+    busy(btn, true, "Guardando…");
+    try{
+      const old = b.portada_url || null;
+      if(newCover){ rows.portada_url = await uploadPortada(`libros/${b.id}.jpg`, newCover.blob); rows.portada_error = null; }
+      else if(link){ rows.portada_url = link; rows.portada_error = null; }
+      else if(coverRemoved){ rows.portada_url = null; rows.portada_error = null; }
+      if(b._nuevo) await api("POST", "libros", Object.assign({ id: b.id }, rows), { returning: true });
+      else await patch(`libros?id=eq.${b.id}`, rows);
+      if("portada_url" in rows && old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
+      $("#dlgLibro").close(); toast("✅ Guardado"); load(); refreshBadge();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+  return { init, load, openEdit, setFilter(o){ if(o.col) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; page = 0; load(); } };
+})();
+
+/* ===================== Portadas por revisar ===================== */
+const Portadas = (() => {
+  const root = () => $("#tab-portadas");
+  function init(){
+    root().innerHTML = `<div class="card"><div class="sec-title"><h2>Portadas por revisar</h2><button class="btn sm" id="pvRef">↻ Actualizar</button></div>
+      <p class="hint">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
+      <div id="pvList" class="items"></div><div class="pager" id="pvPager"></div></div>`;
+    $("#pvRef").onclick = load;
+  }
+  async function load(){
+    const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("libros?select=id,titulo,autor,portada_url,portada_origen,portada_error&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
+      $("#nPortadas").textContent = r.total ?? r.data.length;
+      if(!r.data.length){ L.innerHTML = `<div class="empty">🎉 No hay portadas por revisar.</div>`; $("#pvPager").innerHTML = ""; return; }
+      L.innerHTML = r.data.map(b => { const o = safeUrl(b.portada_origen || b.portada_url);
+        return `<div class="item" data-id="${b.id}">
+          <div class="thumb">📖</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div>
+            <div class="sub">⚠️ ${esc(b.portada_error)}${o ? ` · <a href="${esc(o)}" target="_blank" rel="noopener noreferrer">ver enlace</a>` : ""}</div></div>
+          <div class="acts">
+            <label class="btn sm">📤 Subir imagen<input type="file" accept="image/*" hidden data-up="${b.id}"></label>
+            <button class="btn sm" data-url="${b.id}">🔗 Otro enlace</button>
+            <button class="btn sm" data-skip="${b.id}" title="Dejar el libro sin portada y quitar el aviso">Descartar</button>
+            <button class="btn sm" data-edit="${b.id}">Editar libro</button>
+          </div></div>`; }).join("");
+      if(r.total > r.data.length) $("#pvPager").innerHTML = `Mostrando ${r.data.length} de ${r.total}. Resuelve estas y verás las siguientes.`; else $("#pvPager").innerHTML = "";
+      $$("#pvList [data-up]").forEach(i => i.onchange = () => upload(i));
+      $$("#pvList [data-url]").forEach(b => b.onclick = () => setUrl(b.dataset.url));
+      $$("#pvList [data-skip]").forEach(b => b.onclick = () => skip(b.dataset.skip));
+      $$("#pvList [data-edit]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.edit));
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); const n = parseInt($("#nPortadas").textContent, 10); if(!isNaN(n)) $("#nPortadas").textContent = Math.max(0, n-1); toast("✅ Listo"); };
+  async function upload(input){
+    const f = input.files[0]; if(!f) return; const id = input.dataset.up;
+    try{ toast("Subiendo…"); const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); done(id);
+    }catch(e){ toast(e.message, true); }
+  }
+  async function setUrl(id){
+    const u = (prompt("Pega el enlace de la imagen (https://…):") || "").trim(); if(!u) return;
+    if(!safeUrl(u)) return toast("El enlace debe empezar por http:// o https://", true);
+    try{ await patch(`libros?id=eq.${id}`, { portada_url: u, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
+  }
+  async function skip(id){
+    try{ await patch(`libros?id=eq.${id}`, { portada_url: null, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
+  }
+  return { init, load };
+})();
+
+/* ===================== Portada del sitio: banner + tarjetas ===================== */
+const Home = (() => {
+  const root = () => $("#tab-home"); let recs = [], editing = null, newCover = null;
+  const TAGS = ["Recomendación del mes", "Libros nuevos"];
+  function init(){
+    root().innerHTML = `
+      <div class="card"><div class="sec-title"><h2>Banner “Destacado de biblioteca”</h2><button class="btn primary" id="hmNewDest">＋ Nuevo afiche</button></div>
+        <p class="hint">Se muestra el afiche marcado como <b>En portada</b>. Para cambiar el banner: sube un afiche nuevo y se publica de inmediato.</p>
+        <div id="hmDest" class="items"></div></div>
+      <div class="card"><div class="sec-title"><h2>Tarjetas de la portada</h2><button class="btn primary" id="hmNewRec">＋ Nuevo recomendado</button></div>
+        <p class="hint">Las <b>dos primeras</b> (activas) son las que se ven en la portada: la 1.ª como “${TAGS[0]}” y la 2.ª como “${TAGS[1]}”. Usa ↑ ↓ para cambiar el orden. Las demás quedan guardadas.</p>
+        <div id="hmRec" class="items"></div></div>`;
+    $("#hmNewDest").onclick = openDest; $("#hmNewRec").onclick = () => openRec(null);
+    $("#destCancel").onclick = () => $("#dlgDest").close(); $("#fDest").onsubmit = saveDest;
+    $("#destFile").onchange = e => { const f = e.target.files[0], p = $("#destPrev"); if(f){ p.src = URL.createObjectURL(f); p.classList.remove("hidden"); } };
+    $("#recCancel").onclick = () => $("#dlgRec").close(); $("#fRec").onsubmit = saveRec;
+    $("#recFile").onchange = onRecFile;
+    $("#fRec").portada_url.oninput = e => { newCover = null; paintRec(e.target.value.trim()); };
+    $("#recBuscar").oninput = debounce(buscarLibro, 300);
+  }
+  function load(){ loadDest(); loadRec(); }
+
+  /* ---- Destacados ---- */
+  async function loadDest(){
+    const L = $("#hmDest"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("destacados?select=*&order=orden.asc,created_at.desc");
+      if(!r.data.length){ L.innerHTML = `<div class="empty">No hay afiches. Con la lista vacía, el banner se oculta en la biblioteca.</div>`; return; }
+      const first = r.data.find(d => d.activo);
+      L.innerHTML = r.data.map(d => `<div class="item">
+        <img class="poster" src="${esc(safeUrl(d.imagen_url) ? coverSrc(d.imagen_url) : d.imagen_url)}" alt="">
+        <div class="body"><div class="tit">${esc(d.titulo || "(sin título)")}</div>
+          <div class="sub">${first && first.id === d.id ? `<span class="pill ok">En portada</span>` : (d.activo ? `<span class="pill">Activo (detrás de otro)</span>` : `<span class="pill off">Oculto</span>`)}</div></div>
+        <div class="acts">
+          ${first && first.id === d.id ? "" : `<button class="btn sm" data-show="${d.id}">Mostrar este</button>`}
+          ${d.activo && first && first.id === d.id ? `<button class="btn sm" data-hide="${d.id}">Ocultar</button>` : ""}
+          <button class="btn sm danger" data-del="${d.id}">Eliminar</button></div></div>`).join("");
+      $$("#hmDest [data-show]").forEach(b => b.onclick = () => showDest(b.dataset.show));
+      $$("#hmDest [data-hide]").forEach(b => b.onclick = async () => { try{ await patch(`destacados?id=eq.${b.dataset.hide}`, { activo: false }); toast("Banner oculto"); loadDest(); }catch(e){ toast(e.message, true); } });
+      $$("#hmDest [data-del]").forEach(b => b.onclick = () => delDest(r.data.find(d => d.id === b.dataset.del)));
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  async function showDest(id){
+    try{
+      await patch(`destacados?id=neq.${id}`, { activo: false });
+      await patch(`destacados?id=eq.${id}`, { activo: true, orden: 0 });
+      toast("✅ Ya se muestra en la portada"); loadDest();
+    }catch(e){ toast(e.message, true); }
+  }
+  async function delDest(d){
+    if(!confirm(`¿Eliminar el afiche “${d.titulo}”?`)) return;
+    try{ await api("DELETE", `destacados?id=eq.${d.id}`); deletePortadaObj(d.imagen_url); toast("Eliminado"); loadDest(); }catch(e){ toast(e.message, true); }
+  }
+  function openDest(){ $("#fDest").reset(); $("#destPrev").classList.add("hidden"); $("#dlgDest").showModal(); }
+  async function saveDest(ev){
+    ev.preventDefault(); const btn = $("#destSave"), f = $("#destFile").files[0], titulo = $("#fDest").titulo.value.trim();
+    if(!f || !titulo) return; busy(btn, true, "Publicando…");
+    try{
+      const blob = await resizeToJpeg(f, 1800, 0.88), id = crypto.randomUUID();
+      const url = await uploadPortada(`destacados/${id}.jpg`, blob);
+      await patch("destacados?activo=is.true", { activo: false });
+      await api("POST", "destacados", { id, titulo, imagen_url: url, texto_alt: titulo, activo: true, orden: 0 }, { returning: true });
+      $("#dlgDest").close(); toast("✅ Banner publicado"); loadDest();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+
+  /* ---- Recomendados ---- */
+  async function loadRec(){
+    const L = $("#hmRec"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("recomendados?select=*&order=orden.asc,created_at.asc"); recs = r.data;
+      if(!recs.length){ L.innerHTML = `<div class="empty">Aún no hay recomendados.</div>`; return; }
+      let shown = 0;
+      L.innerHTML = recs.map((d, i) => {
+        const slot = d.activo && shown < 2 ? shown++ : -1;
+        return `<div class="item">
+          <div class="thumb">${coverHtml(d.portada_url, "📘")}</div>
+          <div class="body"><div class="tit">${esc(d.titulo)}</div>
+            <div class="sub">${esc((d.descripcion || "").slice(0, 110))}${(d.descripcion || "").length > 110 ? "…" : ""}</div>
+            <div style="margin-top:4px">${slot >= 0 ? `<span class="pill ok">En portada · ${TAGS[slot]}</span>` : (d.activo ? `<span class="pill">En reserva</span>` : `<span class="pill off">Oculto</span>`)}
+              ${d.libro_id ? "" : ` <span class="pill warn" title="No está enlazado a un libro del catálogo">Sin libro del catálogo</span>`}</div></div>
+          <div class="acts">
+            <button class="btn sm" data-up="${i}" ${i === 0 ? "disabled" : ""}>↑</button><button class="btn sm" data-dn="${i}" ${i === recs.length-1 ? "disabled" : ""}>↓</button>
+            <button class="btn sm" data-ed="${d.id}">Editar</button>
+            <button class="btn sm" data-tg="${d.id}">${d.activo ? "Ocultar" : "Activar"}</button>
+            <button class="btn sm danger" data-rm="${d.id}">Eliminar</button></div></div>`; }).join("");
+      $$("#hmRec [data-up]").forEach(b => b.onclick = () => move(+b.dataset.up, -1));
+      $$("#hmRec [data-dn]").forEach(b => b.onclick = () => move(+b.dataset.dn, 1));
+      $$("#hmRec [data-ed]").forEach(b => b.onclick = () => openRec(b.dataset.ed));
+      $$("#hmRec [data-tg]").forEach(b => b.onclick = async () => { const d = recs.find(x => x.id === b.dataset.tg); try{ await patch(`recomendados?id=eq.${d.id}`, { activo: !d.activo }); loadRec(); }catch(e){ toast(e.message, true); } });
+      $$("#hmRec [data-rm]").forEach(b => b.onclick = () => delRec(recs.find(x => x.id === b.dataset.rm)));
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  async function move(i, dir){
+    const j = i + dir; if(j < 0 || j >= recs.length) return;
+    const order = recs.map(d => d.id); [order[i], order[j]] = [order[j], order[i]];
+    try{ await Promise.all(order.map((id, k) => patch(`recomendados?id=eq.${id}`, { orden: k + 1 }))); loadRec(); }catch(e){ toast(e.message, true); }
+  }
+  async function delRec(d){
+    if(!confirm(`¿Eliminar “${d.titulo}” de los recomendados? (El libro del catálogo no se toca.)`)) return;
+    try{ await api("DELETE", `recomendados?id=eq.${d.id}`); deletePortadaObj(d.portada_url); toast("Eliminado"); loadRec(); }catch(e){ toast(e.message, true); }
+  }
+  function paintRec(url){ $("#recCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url, "📘"); }
+  function openRec(id){
+    newCover = null; const f = $("#fRec"); $("#recPicker").classList.add("hidden"); $("#recBuscar").value = "";
+    editing = id ? Object.assign({}, recs.find(x => x.id === id)) : { id: crypto.randomUUID(), _nuevo: true, libro_id: null, activo: true };
+    $("#dlgRecTitulo").textContent = id ? "Editar recomendado" : "Nuevo recomendado";
+    f.titulo.value = editing.titulo || ""; f.descripcion.value = editing.descripcion || "";
+    f.portada_url.value = editing.portada_url && !editing.portada_url.startsWith(PUB_PREFIX) ? editing.portada_url : "";
+    paintRec(editing.portada_url || ""); vinculo(); $("#dlgRec").showModal();
+  }
+  const vinculo = () => $("#recVinculo").textContent = editing.libro_id ? "🔗 Enlazado a un libro del catálogo." : "Sin enlace a un libro del catálogo (opcional).";
+  async function buscarLibro(){
+    const q = $("#recBuscar").value.trim().replace(/[%*,()]/g, " ").trim(), P = $("#recPicker");
+    if(q.length < 2){ P.classList.add("hidden"); return; }
+    try{
+      const r = await get(`libros?select=id,titulo,autor,sinopsis,portada_url&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)&activo=is.true&order=titulo.asc&limit=8`);
+      P.innerHTML = r.data.length ? r.data.map((b, i) => `<button type="button" data-i="${i}">${esc(b.titulo)} <span class="sub">· ${esc(b.autor || "—")}</span></button>`).join("") : `<div class="empty">Sin resultados</div>`;
+      P.classList.remove("hidden");
+      $$("#recPicker button").forEach(btn => btn.onclick = () => {
+        const b = r.data[+btn.dataset.i], f = $("#fRec");
+        editing.libro_id = b.id; f.titulo.value = b.titulo;
+        if(!f.descripcion.value.trim() && b.sinopsis) f.descripcion.value = b.sinopsis;
+        if(b.portada_url){ newCover = null; f.portada_url.value = b.portada_url; paintRec(b.portada_url); }
+        P.classList.add("hidden"); $("#recBuscar").value = ""; vinculo();
+      });
+    }catch(e){ toast(e.message, true); }
+  }
+  async function onRecFile(e){
+    const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+    try{ const blob = await resizeToJpeg(f, 700, 0.85); newCover = { blob, preview: URL.createObjectURL(blob) }; $("#fRec").portada_url.value = ""; paintRec(""); }
+    catch(err){ toast(err.message, true); }
+  }
+  async function saveRec(ev){
+    ev.preventDefault(); const f = $("#fRec"), btn = $("#recSave"), d = editing;
+    const rows = { titulo: f.titulo.value.trim(), descripcion: nn(f.descripcion.value), libro_id: d.libro_id || null };
+    if(!rows.titulo) return toast("El título es obligatorio.", true);
+    const link = f.portada_url.value.trim();
+    if(link && !safeUrl(link)) return toast("El enlace de la portada debe empezar por http:// o https://", true);
+    busy(btn, true, "Guardando…");
+    try{
+      const old = d.portada_url || null;
+      if(newCover) rows.portada_url = await uploadPortada(`recomendados/${d.id}.jpg`, newCover.blob);
+      else rows.portada_url = link || (old && old.startsWith(PUB_PREFIX) ? old : null);
+      rows.portada_error = null;
+      if(d._nuevo){ rows.orden = recs.length ? Math.max(...recs.map(x => x.orden)) + 1 : 1; await api("POST", "recomendados", Object.assign({ id: d.id }, rows), { returning: true }); }
+      else await patch(`recomendados?id=eq.${d.id}`, rows);
+      if(old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
+      $("#dlgRec").close(); toast("✅ Guardado"); loadRec();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+  return { init, load };
+})();
+
+/* ===================== Casos raros ===================== */
+const Raros = (() => {
+  const root = () => $("#tab-raros");
+  function init(){
+    root().innerHTML = `
+      <div class="card"><h2>Préstamos activos hace más de 180 días</h2>
+        <p class="hint">Probablemente ya fueron devueltos y nunca se registró. Revisa con la persona y marca como devuelto lo que corresponda.</p>
+        <div id="rrViejos"></div></div>
+      <div class="card"><h2>Fechas límite incoherentes</h2>
+        <p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p>
+        <div id="rrFechas"></div></div>
+      <div class="card"><h2>Libros ocultos</h2>
+        <p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error.</p>
+        <div id="rrOcultos"></div></div>
+      <div class="card"><h2>Anuarios e infantil</h2>
+        <p class="hint">Estas colecciones están guardadas pero <b>aún no se muestran al público</b> (hoy el catálogo público solo muestra la colección General). Aquí puedes revisarlas y corregirlas.</p>
+        <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver infantil</button></div></div>`;
+    $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", vis: "" }); };
+    $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "infantil", vis: "" }); };
+  }
+  async function load(){ viejos(); fechas(); ocultos(); }
+  async function viejos(){
+    const L = $("#rrViejos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const lim = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
+      const r = await get(`prestamos?select=id,prestatario,grado,rol,fecha_prestamo,titulo_original,libros(titulo)&estado=eq.prestado&fecha_prestamo=lt.${lim}&order=fecha_prestamo.asc&limit=200`, { count: true });
+      if(!r.data.length){ L.innerHTML = `<div class="empty">✅ Ninguno.</div>`; return; }
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} préstamos${r.total > r.data.length ? ` (mostrando ${r.data.length})` : ""}</div><table><thead><tr><th>Libro</th><th>Persona</th><th>Desde</th><th>Días</th><th></th></tr></thead><tbody>` +
+        r.data.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")} <span class="sub">${esc([p.grado, p.rol].filter(Boolean).join(" · "))}</span></td>
+          <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill warn">${daysAgo(p.fecha_prestamo)}</span></td>
+          <td><button class="btn sm" data-dev="${p.id}">Marcar devuelto</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrViejos [data-dev]").forEach(b => b.onclick = async () => {
+        if(!confirm("¿Marcar este préstamo como devuelto hoy?")) return;
+        try{ await rpc("devolver_libro", { p_prestamo: b.dataset.dev }); toast("✅ Devuelto"); viejos(); }catch(e){ toast(e.message, true); }
+      });
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  async function fechas(){
+    const L = $("#rrFechas"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get(`prestamos?select=id,prestatario,fecha_prestamo,fecha_limite,titulo_original,estado,libros(titulo)&fecha_limite=not.is.null&order=fecha_prestamo.desc&limit=1000`);
+      const bad = r.data.filter(p => p.fecha_limite < p.fecha_prestamo);
+      if(!bad.length){ L.innerHTML = `<div class="empty">✅ Ninguna.</div>`; return; }
+      L.innerHTML = `<table><thead><tr><th>Libro</th><th>Persona</th><th>Prestado</th><th>Límite</th><th></th></tr></thead><tbody>` +
+        bad.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")}</td>
+          <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill bad">${fmtDate(p.fecha_limite)}</span></td>
+          <td><button class="btn sm" data-fix="${p.id}" data-pr="${p.fecha_prestamo}">Corregir</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrFechas [data-fix]").forEach(b => b.onclick = async () => {
+        const v = (prompt("Nueva fecha límite (AAAA-MM-DD):", b.dataset.pr) || "").trim(); if(!v) return;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < b.dataset.pr) return toast("Fecha inválida (debe ser igual o posterior a la del préstamo).", true);
+        try{ await patch(`prestamos?id=eq.${b.dataset.fix}`, { fecha_limite: v }); toast("✅ Corregido"); fechas(); }catch(e){ toast(e.message, true); }
+      });
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  async function ocultos(){
+    const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&order=titulo.asc&limit=100", { count: true });
+      if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(b.coleccion)}</span></td>
+        <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrOcultos [data-on]").forEach(b => b.onclick = async () => { try{ await patch(`libros?id=eq.${b.dataset.on}`, { activo: true }); toast("✅ Visible"); ocultos(); }catch(e){ toast(e.message, true); } });
+      $$("#rrOcultos [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+    }catch(e){ L.innerHTML = `<div class="empty">⚠️ ${esc(e.message)}</div>`; }
+  }
+  return { init, load };
+})();
+</script>
+</body>
+</html>
