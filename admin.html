@@ -381,7 +381,7 @@ async function refreshBadge(){
 
 /* ===================== Libros ===================== */
 const Libros = (() => {
-  const PAGE = 40; let page = 0, editing = null, newCover = null, coverRemoved = false;
+  const PAGE = 20; let page = 0, editing = null, newCover = null, coverRemoved = false;
   const root = () => $("#tab-libros");
   function init(){
     root().innerHTML = `
@@ -423,7 +423,7 @@ const Libros = (() => {
           <td><div class="thumb">${coverHtml(b.portada_url)}</div></td>
           <td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td>
           <td><span class="pill">${esc(b.coleccion)}</span></td>
-          <td>${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
+          <td style="white-space:nowrap">${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
           <td>${b.activo ? `<span class="pill ok">Visible</span>` : `<span class="pill off">Oculto</span>`}${b.portada_error ? ` <span class="pill warn" title="${esc(b.portada_error)}">Portada con error</span>` : ""}</td>
           <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
