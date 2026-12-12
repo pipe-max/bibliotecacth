@@ -115,11 +115,38 @@
   .empty .ic{width:22px;height:22px;margin-right:4px}
   nav.tabs button .ic{margin-right:2px} .sub .ic{width:1em;height:1em}
   #toast .ic{margin-right:2px;vertical-align:-.25em}
+  dialog{width:min(920px,95vw)} #dlgDest{width:min(560px,94vw)}
+  dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)} dialog[open]::backdrop{animation:fade .2s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  dialog .dh{display:flex;align-items:center;gap:14px;padding:16px 20px 16px 22px;background:linear-gradient(120deg,rgba(29,78,216,.14),rgba(6,182,212,.10) 60%,rgba(255,255,255,0));border-bottom:1px solid rgba(255,255,255,.8)}
+  .dh-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);box-shadow:0 8px 18px rgba(29,78,216,.35)}
+  .dh-ico .ic{width:21px;height:21px}
+  .dh-t{flex:1;min-width:0;font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .dh-s{font-weight:500;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  dialog .x{border:0;background:rgba(255,255,255,.7);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 3px 10px rgba(30,41,59,.12);transition:all .15s}
+  dialog .x:hover{background:#fff;color:var(--bad);transform:rotate(90deg)}
+  dialog .db{padding:20px 22px;gap:0} dialog .db:focus,dialog .db:focus-visible{outline:0}
+  .split{display:grid!important;grid-template-columns:200px 1fr;gap:24px!important;align-items:start}
+  .fields{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .cover-col{display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+  .cover-col .big{width:100%;height:auto;aspect-ratio:2/3;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(203,213,225,.6));display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 14px 30px rgba(30,41,59,.30),0 0 0 1px rgba(255,255,255,.8)}
+  .cover-col .big img{width:100%;height:100%;object-fit:cover}
+  .cover-col .big .ic{width:54px;height:54px;color:#94a3b8}
+  .btn.block{width:100%;justify-content:center}
+  .linkbox{margin-top:4px}
+  .sect{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#475569;margin-top:6px}
+  .sect:first-child{margin-top:0}
+  .sect .ic{width:15px;height:15px;color:#1d4ed8} .sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(71,85,105,.35),transparent)}
+  .sect .sub{text-transform:none;letter-spacing:0;font-weight:500}
+  dialog .df{align-items:center;padding:14px 22px}
+  .grow{flex:1}
+  @media(max-width:720px){.split{grid-template-columns:1fr}.cover-col{position:static;max-width:200px;margin:0 auto}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol></defs></svg>
 
 <div id="gate" class="gate"><div class="card"><h2>Cargando…</h2></div></div>
 
@@ -146,43 +173,43 @@
 <!-- Diálogo: libro -->
 <dialog id="dlgLibro">
   <form method="dialog" id="fLibro">
-    <div class="dh" id="dlgLibroTitulo">Editar libro</div>
-    <div class="db">
-      <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
-      <div class="grid2">
-        <div><label class="f">Autor</label><input type="text" name="autor" maxlength="300"></div>
-        <div><label class="f">Editorial</label><input type="text" name="editorial" maxlength="300"></div>
-      </div>
-      <div class="grid3">
-        <div><label class="f">Categoría</label><input type="text" name="categoria" maxlength="200"></div>
-        <div><label class="f">Clasificación</label><input type="text" name="clasificacion" maxlength="100"></div>
-        <div><label class="f">Ejemplares</label><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"></div>
-      </div>
-      <div class="grid2">
-        <div><label class="f">Colección</label>
-          <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
-        <div><label class="f">Visible para el público</label>
-          <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
-      </div>
-      <div><label class="f">Sinopsis</label><textarea name="sinopsis" maxlength="5000"></textarea></div>
-      <div><label class="f">Notas internas (no las ve el público)</label><input type="text" name="observaciones" maxlength="1000"></div>
-      <div>
-        <label class="f">Portada</label>
-        <div class="cover-edit">
-          <div class="big" id="libroCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div>
-          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
-            <div class="row"><label class="btn sm"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
-              <button type="button" class="btn sm danger" id="libroQuitar">Quitar portada</button></div>
-            <div><label class="f" style="font-weight:600">…o pegar enlace de imagen</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
-            <div class="sub" id="libroCoverInfo"></div>
-          </div>
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div><div class="dh-t"><div id="dlgLibroTitulo">Editar libro</div><div class="dh-s" id="libroSub"></div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="db split">
+      <aside class="cover-col">
+        <div class="big" id="libroCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div>
+        <label class="btn sm block"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
+        <button type="button" class="btn sm danger block" id="libroQuitar"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg> Quitar portada</button>
+        <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+        <div class="sub" id="libroCoverInfo"></div>
+      </aside>
+      <div class="fields">
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Información</div>
+        <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+        <div class="grid2">
+          <div><label class="f">Autor</label><input type="text" name="autor" maxlength="300"></div>
+          <div><label class="f">Editorial</label><input type="text" name="editorial" maxlength="300"></div>
         </div>
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> Catálogo</div>
+        <div class="grid3">
+          <div><label class="f">Categoría</label><input type="text" name="categoria" maxlength="200"></div>
+          <div><label class="f">Clasificación</label><input type="text" name="clasificacion" maxlength="100"></div>
+          <div><label class="f">Ejemplares</label><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"></div>
+        </div>
+        <div class="grid2">
+          <div><label class="f">Colección</label>
+            <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
+          <div><label class="f">Visible para el público</label>
+            <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
+        </div>
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg> Contenido</div>
+        <div><label class="f">Sinopsis</label><textarea name="sinopsis" maxlength="5000"></textarea></div>
+        <div><label class="f">Notas internas <span class="sub">(no las ve el público)</span></label><input type="text" name="observaciones" maxlength="1000"></div>
       </div>
-      <div class="sub" id="libroEstado"></div>
     </div>
     <div class="df">
+      <span class="sub" id="libroEstado"></span><span class="grow"></span>
       <button type="button" class="btn" id="libroCancel">Cancelar</button>
-      <button type="submit" class="btn primary" id="libroSave">Guardar</button>
+      <button type="submit" class="btn primary" id="libroSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Guardar</button>
     </div>
   </form>
 </dialog>
@@ -190,28 +217,27 @@
 <!-- Diálogo: recomendado -->
 <dialog id="dlgRec">
   <form method="dialog" id="fRec">
-    <div class="dh" id="dlgRecTitulo">Recomendado</div>
-    <div class="db">
-      <div><label class="f">Tomar datos de un libro del catálogo (opcional)</label>
-        <input type="search" id="recBuscar" placeholder="Escribe el título o autor…">
-        <div class="picker hidden" id="recPicker"></div></div>
-      <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
-      <div><label class="f">Descripción (se muestra en la tarjeta)</label><textarea name="descripcion" maxlength="1500"></textarea></div>
-      <div>
-        <label class="f">Portada</label>
-        <div class="cover-edit">
-          <div class="big" id="recCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div>
-          <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px">
-            <div class="row"><label class="btn sm"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label></div>
-            <div><label class="f" style="font-weight:600">…o pegar enlace de imagen</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
-          </div>
-        </div>
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div><div class="dh-t"><div id="dlgRecTitulo">Recomendado</div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="db split">
+      <aside class="cover-col">
+        <div class="big" id="recCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div>
+        <label class="btn sm block"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label>
+        <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+      </aside>
+      <div class="fields">
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Tomar datos del catálogo <span class="sub">(opcional)</span></div>
+        <div><input type="search" id="recBuscar" placeholder="Escribe el título o autor…">
+          <div class="picker hidden" id="recPicker"></div></div>
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Tarjeta</div>
+        <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+        <div><label class="f">Descripción <span class="sub">(se muestra en la tarjeta)</span></label><textarea name="descripcion" maxlength="1500"></textarea></div>
+        <div class="sub" id="recVinculo"></div>
       </div>
-      <div class="sub" id="recVinculo"></div>
     </div>
     <div class="df">
+      <span class="grow"></span>
       <button type="button" class="btn" id="recCancel">Cancelar</button>
-      <button type="submit" class="btn primary" id="recSave">Guardar</button>
+      <button type="submit" class="btn primary" id="recSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Guardar</button>
     </div>
   </form>
 </dialog>
@@ -219,7 +245,7 @@
 <!-- Diálogo: destacado -->
 <dialog id="dlgDest">
   <form method="dialog" id="fDest">
-    <div class="dh">Nuevo afiche destacado</div>
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div><div class="dh-t"><div id="dlgDestTitulo">Nuevo afiche destacado</div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="db">
       <div><label class="f">Título (solo para ti y para lectores de pantalla) *</label><input type="text" name="titulo" required maxlength="200"></div>
       <div><label class="f">Imagen del afiche * (horizontal se ve mejor)</label>
@@ -368,6 +394,7 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   try{ const p = JSON.parse(atob(SB.accessToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); $("#who").textContent = p.email || ""; }catch(_){}
   $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
   $$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  document.addEventListener("click", e => { const x = e.target.closest("dialog .x"); if(x) x.closest("dialog").close(); });
   Libros.init(); Portadas.init(); Home.init(); Raros.init();
   refreshBadge();
 })();
@@ -450,10 +477,10 @@ const Libros = (() => {
     if(id){
       try{ const r = await get(`libros?select=*&id=eq.${id}`); editing = r.data[0]; }catch(e){ return toast(e.message, true); }
       if(!editing) return toast("No se encontró el libro.", true);
-      $("#dlgLibroTitulo").textContent = "Editar libro";
+      $("#dlgLibroTitulo").textContent = "Editar libro"; $("#libroSub").textContent = editing.titulo || "";
     }else{
       editing = { id: crypto.randomUUID(), _nuevo: true, coleccion: "general", activo: true, ejemplares: 1 };
-      $("#dlgLibroTitulo").textContent = "Nuevo libro";
+      $("#dlgLibroTitulo").textContent = "Nuevo libro"; $("#libroSub").textContent = "Completa los datos y guarda";
     }
     const b = editing;
     f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || "";
