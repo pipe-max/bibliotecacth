@@ -180,11 +180,56 @@
   .loan b{font-size:15px;font-weight:800}
   .loan .ic{width:16px;height:16px}
   dialog textarea{min-height:84px;height:84px}
+  /* ---- v3: cabeceras de tarjeta, segmentado, tarjetas de portadas y repetidos ---- */
+  dialog form{position:relative}
+  .chead{display:flex;align-items:center;gap:12px;min-width:0}
+  .cico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;box-shadow:0 8px 18px rgba(30,41,59,.25)}
+  .cico .ic{width:19px;height:19px}
+  .t-blue{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)} .t-gold{background:linear-gradient(135deg,#f5b014,#d98e04)}
+  .t-teal{background:linear-gradient(135deg,#0d9488,#2dd4bf)} .t-red{background:linear-gradient(135deg,#dc2626,#f97316)}
+  .ct h2{margin:0;font-size:18px} .csub{font-size:13px;color:var(--muted);font-weight:500;margin-top:1px}
+  .card .sec-title{margin-bottom:10px}
+  .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--glass-border);box-shadow:var(--inset)}
+  .seg button{border:0;background:none;padding:7px 15px;border-radius:999px;font:700 13px 'Inter',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(30,41,59,.15)}
+  .callout{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;margin:4px 0 14px;border-radius:16px;background:rgba(245,176,20,.14);border:1px solid rgba(217,142,4,.35)}
+  .callout .grow{flex:1;min-width:220px} .callout b{font-weight:800}
+  .cands{display:flex;gap:10px;flex-wrap:wrap;flex-basis:100%;padding-top:4px}
+  .cand{width:96px;cursor:pointer;border-radius:12px;padding:6px;background:rgba(255,255,255,.8);border:2px solid transparent;text-align:center;transition:all .15s;font-size:11px;color:var(--muted);line-height:1.25}
+  .cand:hover{border-color:#1d4ed8;transform:translateY(-2px);box-shadow:0 10px 20px rgba(30,41,59,.2)}
+  .cand img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px;background:#e2e8f0}
+  .cand.safe{border-color:rgba(34,197,94,.6)} .cand .tag{display:block;font-weight:800;color:#166534}
+  .cand span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .grp{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px}
+  .grp-h{display:flex;align-items:center;gap:10px;font-weight:800}
+  .prow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.7);cursor:pointer;border:2px solid transparent}
+  .prow:has(input:checked){border-color:rgba(2,132,199,.55);background:rgba(224,242,254,.8)}
+  .prow input{accent-color:#0284c7;width:18px;height:18px;flex:none}
+  .prow .body{flex:1;min-width:0}
+  .meta{font-size:12.5px;color:var(--muted)}
+  dialog .nv{border:0;background:rgba(255,255,255,.7);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 3px 10px rgba(30,41,59,.12);transition:all .15s}
+  dialog .nv:hover:not(:disabled){background:#fff;color:var(--accent);transform:scale(1.08)} dialog .nv:disabled{opacity:.35;cursor:default}
+  .navs{display:flex;gap:6px}
+  .stepper{display:flex;gap:6px;align-items:stretch}
+  .stepper button{width:38px;flex:none;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-strong);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 3px 8px rgba(30,41,59,.1)}
+  .stepper button:hover{color:var(--accent);background:#fff}
+  .stepper input{text-align:center;-moz-appearance:textfield;appearance:textfield;min-width:0}
+  .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .cover-col .big{cursor:pointer;position:relative;transition:box-shadow .15s}
+  .cover-col .big.drag{outline:3px dashed #1d4ed8;outline-offset:-8px;background:rgba(29,78,216,.12)}
+  .cover-hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.35}
+  dialog .df .meta{display:flex;align-items:center;gap:8px}
+  .histpop{position:absolute;left:18px;bottom:64px;width:min(460px,92%);max-height:300px;overflow:auto;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:1px solid var(--glass-border);box-shadow:0 24px 60px rgba(15,23,42,.35);z-index:3}
+  .histpop h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .hrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px}
+  .hrow:first-of-type{border-top:0}
+  .prog{height:8px;border-radius:999px;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:var(--inset);flex-basis:100%}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d4ed8,#0ea5e9);transition:width .2s}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol></defs></svg>
 
 <div id="gate" class="gate"><div class="card"><h2>Cargando…</h2></div></div>
 
@@ -197,12 +242,14 @@
   <nav class="tabs" id="tabs">
     <button data-tab="libros" class="on"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Libros</button>
     <button data-tab="portadas"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Portadas por revisar <span class="n" id="nPortadas">·</span></button>
+    <button data-tab="repetidos"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Repetidos <span class="n" id="nRep">·</span></button>
     <button data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> Portada del sitio</button>
     <button data-tab="raros"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Casos raros</button>
   </nav>
   <main>
     <section id="tab-libros"></section>
     <section id="tab-portadas" class="hidden"></section>
+    <section id="tab-repetidos" class="hidden"></section>
     <section id="tab-home" class="hidden"></section>
     <section id="tab-raros" class="hidden"></section>
   </main>
@@ -211,12 +258,13 @@
 <!-- Diálogo: libro -->
 <dialog id="dlgLibro">
   <form method="dialog" id="fLibro">
-    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div><div class="dh-t"><div id="dlgLibroTitulo">Editar libro</div><div class="dh-s" id="libroSub"></div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div><div class="dh-t"><div id="dlgLibroTitulo">Editar libro</div><div class="dh-s" id="libroSub"></div></div><div class="navs" id="libroNavs"><button type="button" class="nv" id="libroPrev" title="Libro anterior" aria-label="Libro anterior"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" class="nv" id="libroNext" title="Libro siguiente" aria-label="Libro siguiente"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="db split">
       <aside class="cover-col">
-        <div class="big" id="libroCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div>
+        <label class="big" id="libroCoverBig" for="libroFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></label>
         <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
         <button type="button" class="btn sm danger wide" id="libroQuitar"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg> Quitar portada</button>
+        <div class="cover-hint">Haz clic en la portada, arrastra una imagen o pégala con Cmd+V</div>
         <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
         <div class="sub" id="libroCoverInfo"></div>
       </aside>
@@ -240,7 +288,7 @@
               <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
             <div><label class="f">Visible al público</label>
               <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
-            <div><label class="f">Ejemplares</label><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"></div>
+            <div><label class="f">Ejemplares</label><div class="stepper"><button type="button" data-step="-1" aria-label="Menos"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"><button type="button" data-step="1" aria-label="Más"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
           </div>
         </section>
         <section class="block b-con">
@@ -251,9 +299,12 @@
       </div>
     </div>
     <div class="df">
+      <div class="meta" id="libroMeta"></div><span class="grow"></span>
+      <button type="button" class="btn sm" id="libroHistBtn"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg> Historial de préstamos</button>
       <button type="button" class="btn" id="libroCancel">Cancelar</button>
       <button type="submit" class="btn primary" id="libroSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Guardar</button>
     </div>
+    <div class="histpop hidden" id="libroHist"></div>
   </form>
 </dialog>
 
@@ -263,8 +314,9 @@
     <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div><div class="dh-t"><div id="dlgRecTitulo">Recomendado</div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="db split">
       <aside class="cover-col">
-        <div class="big" id="recCoverBig"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div>
+        <label class="big" id="recCoverBig" for="recFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></label>
         <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label>
+        <div class="cover-hint">Haz clic en la portada, arrastra una imagen o pégala con Cmd+V</div>
         <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
       </aside>
       <div class="fields">
@@ -387,10 +439,16 @@ function coverHtml(u, kind){
   const s = coverSrc(u);
   return s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="imgFail(this,'${kind || "book-open"}')">` : ic(kind || "book-open");
 }
+const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
+function closeDlg(d){
+  if(d._dirty && d._dirty() && !confirm("Hay cambios sin guardar. ¿Cerrar sin guardar?")) return false;
+  d.close(); return true;
+}
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 function daysAgo(iso){ return Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5); }
 function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
-function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l = btn.textContent; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.textContent = btn.dataset.l; } }
+function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l = btn.innerHTML; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.innerHTML = btn.dataset.l; } }
 
 // Reduce la imagen (máx. lado) y la convierte a JPEG para ahorrar espacio y cargar rápido.
 function resizeToJpeg(file, maxSide, quality){
@@ -437,14 +495,36 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   try{ const p = JSON.parse(atob(SB.accessToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); $("#who").textContent = p.email || ""; }catch(_){}
   $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
   $$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-  document.addEventListener("click", e => { const x = e.target.closest("dialog .x"); if(x) x.closest("dialog").close(); });
-  Libros.init(); Portadas.init(); Home.init(); Raros.init();
+  document.addEventListener("click", e => { const x = e.target.closest("dialog .x"); if(x) closeDlg(x.closest("dialog")); });
+  // Esc con cambios sin guardar
+  $$("dialog").forEach(d => d.addEventListener("cancel", ev => { if(d._dirty && d._dirty() && !confirm("Hay cambios sin guardar. ¿Cerrar sin guardar?")) ev.preventDefault(); }));
+  // Cmd/Ctrl+S guarda el diálogo abierto
+  document.addEventListener("keydown", e => {
+    if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s"){
+      const d = $$("dialog[open]").pop(); if(!d) return;
+      e.preventDefault(); const f = $("form", d); if(f) f.requestSubmit();
+    }
+  });
+  // Pegar una imagen (Cmd+V) o arrastrarla sobre la portada
+  const imgFrom = dt => { const it = [...(dt.items || [])].find(i => i.kind === "file" && /^image\//.test(i.type)); return it ? it.getAsFile() : ((dt.files && [...dt.files].find(f => /^image\//.test(f.type))) || null); };
+  document.addEventListener("paste", e => {
+    const d = $$("dialog[open]").pop(); if(!d || !d._onFile) return;
+    if(/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && !(e.clipboardData.files && e.clipboardData.files.length)) return;
+    const f = imgFrom(e.clipboardData); if(f){ e.preventDefault(); d._onFile(f); }
+  });
+  $$("dialog .cover-col").forEach(col => {
+    const d = col.closest("dialog"), big = $(".big", col);
+    ["dragenter","dragover"].forEach(t => col.addEventListener(t, e => { e.preventDefault(); big.classList.add("drag"); }));
+    ["dragleave","drop"].forEach(t => col.addEventListener(t, e => { e.preventDefault(); if(t === "dragleave" && col.contains(e.relatedTarget)) return; big.classList.remove("drag"); }));
+    col.addEventListener("drop", e => { const f = imgFrom(e.dataTransfer); if(f && d._onFile) d._onFile(f); else toast("Eso no parece una imagen.", true); });
+  });
+  Libros.init(); Portadas.init(); Repetidos.init(); Home.init(); Raros.init();
   refreshBadge();
 })();
 function showTab(t){
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   $$("main section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + t));
-  if(t === "portadas") Portadas.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
+  if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
 }
 async function refreshBadge(){
   try{ const r = await get("libros?select=id&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
@@ -452,12 +532,13 @@ async function refreshBadge(){
 
 /* ===================== Libros ===================== */
 const Libros = (() => {
-  const PAGE = 20; let page = 0, editing = null, newCover = null, coverRemoved = false;
-  const root = () => $("#tab-libros");
+  const PAGE = 20; let page = 0, lastPage = 0, ids = [], editing = null, newCover = null, coverRemoved = false, navOn = false, snap = "";
+  const root = () => $("#tab-libros"), dlg = () => $("#dlgLibro");
+  const sig = () => JSON.stringify([...new FormData($("#fLibro")).entries()]) + "|" + (newCover ? 1 : 0) + (coverRemoved ? 1 : 0);
   function init(){
     root().innerHTML = `
       <div class="card">
-        <div class="sec-title"><h2>Catálogo de libros</h2><button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
+        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
         <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
@@ -471,16 +552,23 @@ const Libros = (() => {
     const go = debounce(() => { page = 0; load(); }, 300);
     $("#lbQ").oninput = go; ["lbCol","lbVis","lbCov"].forEach(i => $("#"+i).onchange = go);
     $("#lbNuevo").onclick = () => openEdit(null);
-    $("#libroCancel").onclick = () => $("#dlgLibro").close();
+    const d = dlg();
+    d._dirty = () => d.open && sig() !== snap;
+    d._onFile = setCoverFile;
+    $("#libroCancel").onclick = () => closeDlg(d);
     $("#fLibro").onsubmit = save;
-    $("#libroFile").onchange = onFile;
+    $("#libroFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; setCoverFile(f); };
     $("#libroQuitar").onclick = () => { newCover = null; coverRemoved = true; $("#fLibro").portada_url.value = ""; paintCover(""); };
     $("#fLibro").portada_url.oninput = e => { newCover = null; coverRemoved = !e.target.value.trim(); paintCover(e.target.value.trim()); };
+    $("#libroPrev").onclick = () => navigate(-1); $("#libroNext").onclick = () => navigate(1);
+    $$("#fLibro .stepper button").forEach(b => b.onclick = () => { const i = $("#fLibro").ejemplares; i.value = Math.max(0, Math.min(999, (parseInt(i.value, 10) || 0) + (+b.dataset.step))); });
+    $("#libroHistBtn").onclick = e => { e.stopPropagation(); $("#libroHist").classList.toggle("hidden"); };
+    d.addEventListener("click", e => { if(!e.target.closest("#libroHist,#libroHistBtn")) $("#libroHist").classList.add("hidden"); });
     load();
   }
   async function load(){
     const q = $("#lbQ").value.trim().replace(/[%*,()]/g, " ").trim();
-    let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc&limit=${PAGE}&offset=${page*PAGE}`;
+    let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc,id.asc&limit=${PAGE}&offset=${page*PAGE}`;
     if(q) p += `&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)`;
     const c = $("#lbCol").value, v = $("#lbVis").value, cv = $("#lbCov").value;
     if(c) p += `&coleccion=eq.${c}`; if(v) p += `&activo=is.${v}`;
@@ -488,7 +576,8 @@ const Libros = (() => {
     $("#lbList").innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       const r = await get(p, { count: true });
-      if(!r.data.length){ $("#lbList").innerHTML = `<div class="empty">No hay libros con ese filtro.</div>`; $("#lbPager").innerHTML = ""; return; }
+      ids = r.data.map(b => b.id);
+      if(!r.data.length){ $("#lbList").innerHTML = `<div class="empty">No hay libros con ese filtro.</div>`; $("#lbPager").innerHTML = ""; lastPage = 0; return; }
       $("#lbList").innerHTML = `<table><thead><tr><th></th><th>Libro</th><th>Colección</th><th>Ejemplares</th><th>Estado</th><th></th></tr></thead><tbody>` +
         r.data.map(b => `<tr>
           <td><div class="thumb">${coverHtml(b.portada_url)}</div></td>
@@ -497,16 +586,16 @@ const Libros = (() => {
           <td style="white-space:nowrap">${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
           <td>${b.activo ? `<span class="pill ok">Visible</span>` : `<span class="pill off">Oculto</span>`}${b.portada_error ? ` <span class="pill warn" title="${esc(b.portada_error)}">Portada con error</span>` : ""}</td>
           <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
-      $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id));
-      const tot = r.total ?? r.data.length, last = Math.max(0, Math.ceil(tot / PAGE) - 1);
-      $("#lbPager").innerHTML = `<span>${tot.toLocaleString("es")} libros · página ${page+1} de ${last+1}</span>
-        <button class="btn sm" id="pgA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="pgB" ${page>=last?"disabled":""}>${ic('arrow-right')}</button>`;
+      $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id, true));
+      const tot = r.total ?? r.data.length; lastPage = Math.max(0, Math.ceil(tot / PAGE) - 1);
+      $("#lbPager").innerHTML = `<span>${tot.toLocaleString("es")} libros · página ${page+1} de ${lastPage+1}</span>
+        <button class="btn sm" id="pgA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="pgB" ${page>=lastPage?"disabled":""}>${ic('arrow-right')}</button>`;
       $("#pgA").onclick = () => { page--; load(); scrollTo(0,0); }; $("#pgB").onclick = () => { page++; load(); scrollTo(0,0); };
     }catch(e){ $("#lbList").innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
   function paintCover(url){ $("#libroCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url); }
-  async function onFile(e){
-    const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  async function setCoverFile(f){
+    if(!f) return;
     try{
       const blob = await resizeToJpeg(f, 700, 0.85);
       newCover = { blob, preview: URL.createObjectURL(blob) }; coverRemoved = false;
@@ -514,15 +603,42 @@ const Libros = (() => {
       $("#libroCoverInfo").textContent = `Imagen lista (${Math.round(blob.size/1024)} KB). Se sube al guardar.`;
     }catch(err){ toast(err.message, true); }
   }
-  async function openEdit(id){
+  async function navigate(dir){
+    if(!editing || editing._nuevo) return;
+    if(dlg()._dirty() && !confirm("Hay cambios sin guardar. ¿Pasar a otro libro sin guardar?")) return;
+    let i = ids.indexOf(editing.id) + dir;
+    if(i < 0){ if(page <= 0) return; page--; await load(); i = ids.length - 1; }
+    else if(i >= ids.length){ if(page >= lastPage) return; page++; await load(); i = 0; }
+    if(ids[i]) openEdit(ids[i], true);
+  }
+  function navState(){
+    $("#libroNavs").classList.toggle("hidden", !navOn);
+    if(!navOn) return;
+    const i = ids.indexOf(editing.id);
+    $("#libroPrev").disabled = (i <= 0 && page <= 0);
+    $("#libroNext").disabled = (i >= ids.length - 1 && page >= lastPage);
+  }
+  async function loadHist(id){
+    const H = $("#libroHist"); H.innerHTML = `<h4>${ic('history')} Préstamos recientes</h4><div class="sub">Cargando…</div>`;
+    try{
+      const r = await get(`prestamos?select=prestatario,grado,rol,fecha_prestamo,fecha_devolucion,estado&libro_id=eq.${id}&order=fecha_prestamo.desc,created_at.desc&limit=8`, { count: true });
+      if(!editing || editing.id !== id) return;
+      H.innerHTML = `<h4>${ic('history')} Préstamos recientes <span class="sub">(${r.total ?? r.data.length} en total)</span></h4>` + (r.data.length ? r.data.map(p => `<div class="hrow">
+        <div><b>${esc(p.prestatario || "—")}</b> <span class="sub">${esc([p.grado, p.rol].filter(Boolean).join(" · "))}</span></div>
+        <div style="white-space:nowrap">${p.estado === "prestado" ? `<span class="pill warn">En préstamo desde ${fmtDate(p.fecha_prestamo)}</span>` : `<span class="sub">${fmtDate(p.fecha_prestamo)} → ${fmtDate(p.fecha_devolucion)}</span>`}</div></div>`).join("") : `<div class="sub">Este libro todavía no se ha prestado.</div>`);
+    }catch(e){ H.innerHTML = `<h4>${ic('history')} Préstamos recientes</h4><div class="sub">${esc(e.message)}</div>`; }
+  }
+  async function openEdit(id, nav){
     newCover = null; coverRemoved = false; $("#libroCoverInfo").textContent = "";
     const f = $("#fLibro");
     if(id){
-      try{ const r = await get(`libros?select=*&id=eq.${id}`); editing = r.data[0]; }catch(e){ return toast(e.message, true); }
-      if(!editing) return toast("No se encontró el libro.", true);
+      let row = null;
+      try{ const r = await get(`libros?select=*&id=eq.${id}`); row = r.data[0]; }catch(e){ return toast(e.message, true); }
+      if(!row) return toast("No se encontró el libro.", true);
+      editing = row; navOn = !!nav;
       $("#dlgLibroTitulo").textContent = "Editar libro"; $("#libroSub").textContent = editing.titulo || "";
     }else{
-      editing = { id: crypto.randomUUID(), _nuevo: true, coleccion: "general", activo: true, ejemplares: 1 };
+      editing = { id: crypto.randomUUID(), _nuevo: true, coleccion: "general", activo: true, ejemplares: 1 }; navOn = false;
       $("#dlgLibroTitulo").textContent = "Nuevo libro"; $("#libroSub").textContent = "Completa los datos y guarda";
     }
     const b = editing;
@@ -535,7 +651,13 @@ const Libros = (() => {
     $("#libroCoverInfo").innerHTML = b.portada_url && b.portada_url.startsWith(PUB_PREFIX) ? "" : (b.portada_error ? ic("triangle-alert","warn") + " " + esc(b.portada_error) : "");
     { const n = b.en_prestamo, t = b.ejemplares, cls = n <= 0 ? "ok" : (n >= t ? "bad" : "warn");
       $("#libroEstado").innerHTML = b._nuevo ? "" : `<span class="loan ${cls}">${ic("library")} En préstamo ahora: <b>${n}</b> de <b>${t}</b> ejemplares</span>`; }
-    $("#dlgLibro").showModal();
+    $("#libroMeta").innerHTML = b._nuevo ? "" : `${ic("clock")} Creado ${fmtDate(b.created_at)} · Modificado ${fmtDate(b.updated_at)}`;
+    $("#libroHistBtn").classList.toggle("hidden", !!b._nuevo);
+    $("#libroHist").classList.add("hidden");
+    snap = sig(); navState();
+    if(!dlg().open) dlg().showModal();
+    $(".db", dlg()).scrollTop = 0;
+    if(!b._nuevo) loadHist(b.id);
   }
   async function save(ev){
     ev.preventDefault();
@@ -560,23 +682,49 @@ const Libros = (() => {
       if(b._nuevo) await api("POST", "libros", Object.assign({ id: b.id }, rows), { returning: true });
       else await patch(`libros?id=eq.${b.id}`, rows);
       if("portada_url" in rows && old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
-      $("#dlgLibro").close(); toast("Guardado"); load(); refreshBadge();
+      snap = sig(); dlg().close(); toast("Guardado"); load(); refreshBadge();
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
   }
-  return { init, load, openEdit, setFilter(o){ if(o.col) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; page = 0; load(); } };
+  return { init, load, openEdit, setFilter(o){ if(o.col !== undefined) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; page = 0; load(); } };
 })();
 
-/* ===================== Portadas por revisar ===================== */
+/* ===================== Portadas: con error + búsqueda automática ===================== */
 const Portadas = (() => {
   const root = () => $("#tab-portadas");
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, rows = new Map(), token = 0;
   function init(){
-    root().innerHTML = `<div class="card"><div class="sec-title"><h2>Portadas por revisar</h2><button class="btn sm" id="pvRef">${ic('refresh-cw')} Actualizar</button></div>
-      <p class="hint">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
-      <div id="pvList" class="items"></div><div class="pager" id="pvPager"></div></div>`;
-    $("#pvRef").onclick = load;
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
+        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error</button><button data-m="auto">Sin portada · buscar automáticamente</button></div></div>
+      <div id="pvErrBox">
+        <div class="row" style="justify-content:space-between"><p class="hint" style="margin:0">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
+          <button class="btn sm" id="pvRef">${ic('refresh-cw')} Actualizar</button></div>
+        <div id="pvList" class="items" style="margin-top:12px"></div><div class="pager" id="pvPager"></div>
+      </div>
+      <div id="pvAutoBox" class="hidden">
+        <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Open Library</b> por título y autor y te muestra posibles portadas. Las marcadas <b>Segura</b> coinciden en título y autor; revisa igual las demás antes de elegir. Al aceptar, la imagen se copia a nuestro servidor.</div></div>
+        <div class="row" style="margin-bottom:12px">
+          <select id="paCol"><option value="general">Colección General (la que ve el público)</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option><option value="">Todas</option></select>
+          <button class="btn primary" id="paSafe">${ic('check')} Aprobar las seguras de esta página</button>
+          <span class="grow"></span><span class="sub" id="paCount"></span>
+        </div>
+        <div id="paList" class="items"></div><div class="pager" id="paPager"></div>
+      </div></div>`;
+    $("#pvRef").onclick = loadErr;
+    $$("#pvSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+    $("#paCol").onchange = () => { aPage = 0; loadAuto(); };
+    $("#paSafe").onclick = approveSafe;
   }
-  async function load(){
+  function setMode(m){
+    mode = m; $$("#pvSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    $("#pvErrBox").classList.toggle("hidden", m !== "err"); $("#pvAutoBox").classList.toggle("hidden", m !== "auto");
+    load();
+  }
+  function load(){ return mode === "err" ? loadErr() : loadAuto(); }
+
+  /* ---------- Con error ---------- */
+  async function loadErr(){
     const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       const r = await get("libros?select=id,titulo,autor,portada_url,portada_origen,portada_error&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
@@ -593,7 +741,7 @@ const Portadas = (() => {
             <button class="btn sm" data-skip="${b.id}" title="Dejar el libro sin portada y quitar el aviso">Descartar</button>
             <button class="btn sm" data-edit="${b.id}">Editar libro</button>
           </div></div>`; }).join("");
-      if(r.total > r.data.length) $("#pvPager").innerHTML = `Mostrando ${r.data.length} de ${r.total}. Resuelve estas y verás las siguientes.`; else $("#pvPager").innerHTML = "";
+      $("#pvPager").innerHTML = r.total > r.data.length ? `Mostrando ${r.data.length} de ${r.total}. Resuelve estas y verás las siguientes.` : "";
       $$("#pvList [data-up]").forEach(i => i.onchange = () => upload(i));
       $$("#pvList [data-url]").forEach(b => b.onclick = () => setUrl(b.dataset.url));
       $$("#pvList [data-skip]").forEach(b => b.onclick = () => skip(b.dataset.skip));
@@ -615,26 +763,137 @@ const Portadas = (() => {
   async function skip(id){
     try{ await patch(`libros?id=eq.${id}`, { portada_url: null, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
   }
+
+  /* ---------- Sin portada: búsqueda automática en Open Library ---------- */
+  function authorQuery(a){
+    a = String(a || "").split(/[;\/&]| y /)[0];
+    if(a.includes(",")){ const [ap, no] = a.split(",", 2); return `${no} ${ap}`.replace(/\s+/g, " ").trim(); }
+    return a.trim();
+  }
+  const stripSub = t => String(t || "").replace(/[¡!¿?]/g, "").split(/[:\/(]/)[0].trim();
+  function titleScore(a, b){
+    a = norm(stripSub(a)); b = norm(stripSub(b)); if(!a || !b) return 0;
+    if(a === b) return 3;
+    if(a.startsWith(b + " ") || b.startsWith(a + " ")) return 2;
+    const ta = new Set(a.split(" ")), tb = b.split(" "); const hit = tb.filter(t => ta.has(t)).length;
+    return hit / Math.max(ta.size, tb.length) >= 0.8 ? 1 : 0;
+  }
+  function authorOk(ours, theirs){
+    const toks = norm(ours).split(" ").filter(t => t.length > 2); if(!toks.length) return false;
+    const T = norm((theirs || []).join(" "));
+    return toks.some(t => T.includes(t));
+  }
+  async function olSearch(book){
+    const mk = withAuthor => { const p = new URLSearchParams({ title: stripSub(book.titulo), limit: "8", fields: "title,author_name,cover_i,first_publish_year" });
+      const au = authorQuery(book.autor); if(withAuthor && au) p.set("author", au); return "https://openlibrary.org/search.json?" + p; };
+    const run = async u => { const r = await fetch(u); if(!r.ok) throw new Error("Open Library respondió " + r.status); return (await r.json()).docs || []; };
+    let docs = await run(mk(true));
+    if(!docs.filter(d => d.cover_i).length && book.autor) docs = await run(mk(false));
+    const seen = new Set(), out = [];
+    for(const d of docs){
+      if(!d.cover_i || seen.has(d.cover_i)) continue; seen.add(d.cover_i);
+      const ts = titleScore(book.titulo, d.title), au = authorOk(book.autor, d.author_name);
+      out.push({ cover: d.cover_i, title: d.title, author: (d.author_name || [])[0] || "", year: d.first_publish_year || "", score: ts, safe: ts >= 2 && au });
+    }
+    out.sort((x, y) => (y.safe - x.safe) || (y.score - x.score));
+    return out.slice(0, 4);
+  }
+  async function loadAuto(){
+    const my = ++token; rows = new Map();
+    const L = $("#paList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const col = $("#paCol").value;
+      const r = await get(`libros?select=id,titulo,autor&activo=is.true&portada_url=is.null${col ? "&coleccion=eq." + col : ""}&order=titulo.asc,id.asc&limit=${APAGE}&offset=${aPage*APAGE}`, { count: true });
+      aTotal = r.total ?? r.data.length;
+      $("#paCount").textContent = `${aTotal.toLocaleString("es")} libros sin portada`;
+      const last = Math.max(0, Math.ceil(aTotal / APAGE) - 1);
+      $("#paPager").innerHTML = `<span>Página ${aPage+1} de ${last+1}</span><button class="btn sm" id="paA" ${aPage<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="paB" ${aPage>=last?"disabled":""}>${ic('arrow-right')}</button>`;
+      $("#paA").onclick = () => { aPage--; loadAuto(); }; $("#paB").onclick = () => { aPage++; loadAuto(); };
+      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No quedan libros sin portada en esta colección.</div>`; return; }
+      L.innerHTML = r.data.map(b => `<div class="item" data-id="${b.id}">
+          <div class="thumb">${ic('book-open')}</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div><div class="sub st">Buscando…</div></div>
+          <div class="acts"><label class="btn sm">${ic('upload')} Subir yo<input type="file" accept="image/*" hidden data-aup="${b.id}"></label>
+            <button class="btn sm" data-aed="${b.id}">Editar libro</button></div>
+          <div class="cands"></div></div>`).join("");
+      $$("#paList [data-aup]").forEach(i => i.onchange = () => autoUpload(i));
+      $$("#paList [data-aed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.aed));
+      // búsquedas de 3 en 3, sin pasarse del límite de Open Library
+      const queue = r.data.slice();
+      await Promise.all([0,1,2].map(async () => {
+        while(queue.length && my === token){
+          const b = queue.shift(), el = $(`#paList .item[data-id="${b.id}"]`); if(!el) continue;
+          try{
+            const cands = await olSearch(b); if(my !== token) return;
+            rows.set(b.id, { book: b, cands });
+            $(".st", el).innerHTML = cands.length ? (cands.some(c => c.safe) ? `${ic('circle-check','ok')} Coincidencia segura encontrada` : `Posibles portadas (elige la correcta):`) : `No se encontró en Open Library`;
+            $(".cands", el).innerHTML = cands.map((c, i) => `<div class="cand ${c.safe ? "safe" : ""}" data-b="${b.id}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)} ${c.year}">
+                <img src="https://covers.openlibrary.org/b/id/${c.cover}-M.jpg?default=false" alt="" loading="lazy" referrerpolicy="no-referrer">
+                ${c.safe ? `<span class="tag">Segura</span>` : ""}<span class="t">${esc(c.title)}</span><span class="t">${esc(c.author)} ${c.year ? "· " + c.year : ""}</span></div>`).join("");
+            $$(".cand", el).forEach(cd => cd.onclick = () => applyCand(b.id, +cd.dataset.i));
+          }catch(e){ const s = $(".st", el); if(s) s.innerHTML = `${ic('triangle-alert','warn')} ${esc(e.message)}`; }
+        }
+      }));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function fetchBlob(url){
+    try{ const r = await fetch(url); if(r.ok){ const b = await r.blob(); if(b.size > 3000) return b; } }catch(_){}
+    const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url));
+    if(!r2.ok) throw new Error("No se pudo descargar la imagen");
+    const b2 = await r2.blob(); if(b2.size < 3000) throw new Error("La imagen está vacía");
+    return b2;
+  }
+  async function applyCand(id, i, quiet){
+    const row = rows.get(id), c = row && row.cands[i], el = $(`#paList .item[data-id="${id}"]`);
+    if(!c || !el || el.dataset.busy) return false;
+    el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{
+      const src = `https://covers.openlibrary.org/b/id/${c.cover}-L.jpg?default=false`;
+      const raw = await fetchBlob(src), blob = await resizeToJpeg(raw, 700, 0.85);
+      const url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: src });
+      el.remove(); rows.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`;
+      if(!quiet) toast("Portada guardada");
+      return true;
+    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); return false; }
+  }
+  async function autoUpload(input){
+    const f = input.files[0]; if(!f) return; const id = input.dataset.aup, el = $(`#paList .item[data-id="${id}"]`);
+    try{ if(el) el.style.opacity = ".55"; const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); if(el) el.remove(); rows.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada");
+    }catch(e){ if(el) el.style.opacity = ""; toast(e.message, true); }
+  }
+  async function approveSafe(){
+    const todo = [...rows.entries()].map(([id, r]) => [id, r.cands.findIndex(c => c.safe)]).filter(([, i]) => i >= 0);
+    if(!todo.length) return toast("No hay coincidencias seguras en esta página (o todavía se están buscando).", true);
+    if(!confirm(`Se guardarán ${todo.length} portadas marcadas como “Segura”. ¿Continuar?`)) return;
+    const btn = $("#paSafe"); btn.disabled = true; let ok = 0;
+    for(const [id, i] of todo){ if(await applyCand(id, i, true)) ok++; }
+    btn.disabled = false; toast(`${ok} portadas guardadas`);
+    if(!$$("#paList .item").length) loadAuto();
+  }
   return { init, load };
 })();
 
 /* ===================== Portada del sitio: banner + tarjetas ===================== */
 const Home = (() => {
-  const root = () => $("#tab-home"); let recs = [], editing = null, newCover = null;
+  const root = () => $("#tab-home"); let recs = [], editing = null, newCover = null, recSnap = "";
+  const recSig = () => JSON.stringify([...new FormData($("#fRec")).entries()]) + "|" + (newCover ? 1 : 0) + "|" + (editing ? editing.libro_id : "");
   const TAGS = ["Recomendación del mes", "Libros nuevos"];
   function init(){
     root().innerHTML = `
-      <div class="card"><div class="sec-title"><h2>Banner “Destacado de biblioteca”</h2><button class="btn primary" id="hmNewDest">${ic('plus')} Nuevo afiche</button></div>
+      <div class="card"><div class="sec-title">${chead('image','blue','Banner “Destacado de biblioteca”','El afiche grande de la portada')}<button class="btn primary" id="hmNewDest">${ic('plus')} Nuevo afiche</button></div>
         <p class="hint">Se muestra el afiche marcado como <b>En portada</b>. Para cambiar el banner: sube un afiche nuevo y se publica de inmediato.</p>
         <div id="hmDest" class="items"></div></div>
-      <div class="card"><div class="sec-title"><h2>Tarjetas de la portada</h2><button class="btn primary" id="hmNewRec">${ic('plus')} Nuevo recomendado</button></div>
+      <div class="card"><div class="sec-title">${chead('star','gold','Tarjetas de la portada','Recomendación del mes y Libros nuevos')}<button class="btn primary" id="hmNewRec">${ic('plus')} Nuevo recomendado</button></div>
         <p class="hint">Las <b>dos primeras</b> (activas) son las que se ven en la portada: la 1.ª como “${TAGS[0]}” y la 2.ª como “${TAGS[1]}”. Usa ${ic('arrow-up')} ${ic('arrow-down')} para cambiar el orden. Las demás quedan guardadas.</p>
         <div id="hmRec" class="items"></div></div>`;
     $("#hmNewDest").onclick = openDest; $("#hmNewRec").onclick = () => openRec(null);
     $("#destCancel").onclick = () => $("#dlgDest").close(); $("#fDest").onsubmit = saveDest;
     $("#destFile").onchange = e => { const f = e.target.files[0], p = $("#destPrev"); if(f){ p.src = URL.createObjectURL(f); p.classList.remove("hidden"); } };
-    $("#recCancel").onclick = () => $("#dlgRec").close(); $("#fRec").onsubmit = saveRec;
-    $("#recFile").onchange = onRecFile;
+    $("#recCancel").onclick = () => closeDlg($("#dlgRec")); $("#fRec").onsubmit = saveRec;
+    $("#recFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; setRecFile(f); };
+    $("#dlgRec")._onFile = setRecFile; $("#dlgRec")._dirty = () => $("#dlgRec").open && recSig() !== recSnap;
     $("#fRec").portada_url.oninput = e => { newCover = null; paintRec(e.target.value.trim()); };
     $("#recBuscar").oninput = debounce(buscarLibro, 300);
   }
@@ -728,7 +987,7 @@ const Home = (() => {
     $("#dlgRecTitulo").textContent = id ? "Editar recomendado" : "Nuevo recomendado";
     f.titulo.value = editing.titulo || ""; f.descripcion.value = editing.descripcion || "";
     f.portada_url.value = editing.portada_url && !editing.portada_url.startsWith(PUB_PREFIX) ? editing.portada_url : "";
-    paintRec(editing.portada_url || ""); vinculo(); $("#dlgRec").showModal();
+    paintRec(editing.portada_url || ""); vinculo(); recSnap = recSig(); $("#dlgRec").showModal();
   }
   const vinculo = () => $("#recVinculo").innerHTML = editing.libro_id ? ic("link") + " Enlazado a un libro del catálogo." : "Sin enlace a un libro del catálogo (opcional).";
   async function buscarLibro(){
@@ -747,8 +1006,8 @@ const Home = (() => {
       });
     }catch(e){ toast(e.message, true); }
   }
-  async function onRecFile(e){
-    const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  async function setRecFile(f){
+    if(!f) return;
     try{ const blob = await resizeToJpeg(f, 700, 0.85); newCover = { blob, preview: URL.createObjectURL(blob) }; $("#fRec").portada_url.value = ""; paintRec(""); }
     catch(err){ toast(err.message, true); }
   }
@@ -767,9 +1026,99 @@ const Home = (() => {
       if(d._nuevo){ rows.orden = recs.length ? Math.max(...recs.map(x => x.orden)) + 1 : 1; await api("POST", "recomendados", Object.assign({ id: d.id }, rows), { returning: true }); }
       else await patch(`recomendados?id=eq.${d.id}`, rows);
       if(old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
-      $("#dlgRec").close(); toast("Guardado"); loadRec();
+      recSnap = recSig(); $("#dlgRec").close(); toast("Guardado"); loadRec();
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
+  }
+  return { init, load };
+})();
+
+/* ===================== Repetidos ===================== */
+const Repetidos = (() => {
+  const root = () => $("#tab-repetidos"); const PER = 8;
+  let groups = [], page = 0, loaded = false, ign = new Set();
+  try{ ign = new Set(JSON.parse(localStorage.getItem("cth_dup_ign") || "[]")); }catch(_){}
+  const saveIgn = () => { try{ localStorage.setItem("cth_dup_ign", JSON.stringify([...ign])); }catch(_){} };
+  const toks = s => norm(s).split(" ").filter(t => t.length > 2);
+  const compat = (a, b) => { const x = toks(a), y = toks(b); return !x.length || !y.length || x.some(t => y.includes(t)); };
+  const rank = r => (r.coleccion === "general" ? 1000 : 0) + (r.portada_url ? 100 : 0) + r.en_prestamo * 10 + r.ejemplares;
+  function init(){
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('copy','gold','Libros repetidos','El mismo título aparece más de una vez en el catálogo')}<button class="btn sm" id="rpRef">${ic('refresh-cw')} Buscar de nuevo</button></div>
+      <p class="hint">Elige cuál se conserva. Los préstamos del repetido pasan al que conservas, y el repetido queda oculto (no se borra).</p>
+      <div id="rpAuto"></div><div id="rpList" class="items"></div><div class="pager" id="rpPager"></div></div>`;
+    $("#rpRef").onclick = () => load(true);
+  }
+  async function fetchAll(){
+    const cols = "id,titulo,autor,coleccion,ejemplares,en_prestamo,portada_url,titulo_norm";
+    const q = o => `libros?select=${cols}&activo=is.true&order=id.asc&limit=1000&offset=${o}`;
+    const first = await get(q(0), { count: true }); let rows = first.data; const total = first.total || rows.length;
+    const offs = []; for(let o = 1000; o < total; o += 1000) offs.push(o);
+    (await Promise.all(offs.map(o => get(q(o)).then(r => r.data)))).forEach(p => { rows = rows.concat(p); });
+    return rows;
+  }
+  async function load(force){
+    if(loaded && !force){ render(); return; }
+    $("#rpList").innerHTML = `<div class="empty">Buscando repetidos en todo el catálogo…</div>`; $("#rpAuto").innerHTML = ""; $("#rpPager").innerHTML = "";
+    try{
+      const rows = await fetchAll(), map = new Map();
+      for(const r of rows){ const k = r.titulo_norm; if(!k || k.length < 3) continue; if(!map.has(k)) map.set(k, []); map.get(k).push(r); }
+      groups = [...map.entries()].filter(([k, g]) => g.length > 1 && !ign.has(k)).map(([k, g]) => ({ key: k, rows: g.sort((a, b) => rank(b) - rank(a)) }))
+        .sort((a, b) => a.rows[0].titulo.localeCompare(b.rows[0].titulo, "es"));
+      loaded = true; page = 0; render();
+    }catch(e){ $("#rpList").innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  // Pares "seguros": una copia General y una Infantil, mismo autor, y los préstamos caben en un solo ejemplar de la General
+  const safePairs = () => groups.filter(g => g.rows.length === 2 && g.rows[0].coleccion === "general" && g.rows[1].coleccion === "infantil"
+    && compat(g.rows[0].autor, g.rows[1].autor) && (g.rows[0].en_prestamo + g.rows[1].en_prestamo) <= g.rows[0].ejemplares);
+  function render(){
+    $("#nRep").textContent = groups.length;
+    const sp = safePairs();
+    $("#rpAuto").innerHTML = sp.length ? `<div class="callout">${ic('sparkles')}<div class="grow"><b>${sp.length}</b> pares son claramente la misma copia (una en General y otra en Infantil, mismo autor y sin préstamos en conflicto).
+      Puedo fusionarlos todos: se conserva la de General con su portada y sus datos, y la de Infantil queda oculta.</div><button class="btn primary" id="rpGo">${ic('copy')} Fusionar los ${sp.length} pares seguros</button></div><div class="prog hidden" id="rpProg"><i></i></div>` : "";
+    if(sp.length) $("#rpGo").onclick = () => autoMerge(sp);
+    const L = $("#rpList");
+    if(!groups.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay libros repetidos.</div>`; $("#rpPager").innerHTML = ""; return; }
+    const last = Math.max(0, Math.ceil(groups.length / PER) - 1); if(page > last) page = last;
+    const slice = groups.slice(page * PER, page * PER + PER);
+    L.innerHTML = slice.map((g, gi) => `<div class="grp" data-k="${esc(g.key)}">
+      <div class="grp-h">${esc(g.rows[0].titulo)} <span class="pill warn">${g.rows.length} copias</span></div>
+      ${g.rows.map((r, i) => `<label class="prow"><input type="radio" name="k${gi}" value="${r.id}" ${i === 0 ? "checked" : ""}>
+        <div class="thumb" style="width:30px;height:42px">${coverHtml(r.portada_url)}</div>
+        <div class="body"><div><span class="pill">${esc(r.coleccion)}</span> <b>${esc(r.titulo)}</b></div><div class="meta">${esc(r.autor || "—")} · ${r.en_prestamo}/${r.ejemplares} en préstamo</div></div>
+        <span class="sub">${i === 0 ? "Sugerido para conservar" : ""}</span></label>`).join("")}
+      <div class="acts">
+        <button class="btn sm primary" data-m="0" data-g="${gi}">${ic('copy')} Es la misma copia: fusionar</button>
+        <button class="btn sm" data-m="1" data-g="${gi}">${ic('plus')} Son copias distintas: fusionar y sumar ejemplares</button>
+        <button class="btn sm" data-n="${gi}">No son repetidos</button></div></div>`).join("");
+    $("#rpPager").innerHTML = `<span>${groups.length.toLocaleString("es")} grupos · página ${page+1} de ${last+1}</span><button class="btn sm" id="rpA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="rpB" ${page>=last?"disabled":""}>${ic('arrow-right')}</button>`;
+    $("#rpA").onclick = () => { page--; render(); scrollTo(0, 0); }; $("#rpB").onclick = () => { page++; render(); scrollTo(0, 0); };
+    $$("#rpList [data-m]").forEach(b => b.onclick = () => mergeGroup(slice[+b.dataset.g], +b.dataset.g, b.dataset.m === "1", b));
+    $$("#rpList [data-n]").forEach(b => b.onclick = () => { const g = slice[+b.dataset.n]; ign.add(g.key); saveIgn(); groups = groups.filter(x => x !== g); render(); toast("Marcado como no repetido"); });
+  }
+  async function mergeGroup(g, gi, sumar, btn){
+    const keep = $(`#rpList input[name="k${gi}"]:checked`).value, others = g.rows.filter(r => r.id !== keep);
+    if(sumar && !confirm(`Se sumarán los ejemplares de ${others.length} copia(s) a la que conservas. ¿Continuar?`)) return;
+    $$(`#rpList .grp[data-k="${CSS.escape(g.key)}"] button`).forEach(b => b.disabled = true);
+    try{
+      for(const o of others) await rpc("fusionar_libros", { p_conservar: keep, p_duplicado: o.id, p_sumar: sumar });
+      groups = groups.filter(x => x !== g); render(); toast("Fusionados");
+    }catch(e){ toast(e.message, true); $$(`#rpList .grp button`).forEach(b => b.disabled = false); }
+  }
+  async function autoMerge(sp){
+    if(!confirm(`Se fusionarán ${sp.length} pares (se conserva la copia de General, la de Infantil queda oculta y sus préstamos pasan a la General). ¿Continuar?`)) return;
+    const btn = $("#rpGo"), bar = $("#rpProg"); btn.disabled = true; bar.classList.remove("hidden");
+    let n = 0, fail = 0, firstErr = ""; const queue = sp.slice(), ok = new Set();
+    await Promise.all([0,1,2,3].map(async () => {
+      while(queue.length){
+        const g = queue.shift();
+        try{ await rpc("fusionar_libros", { p_conservar: g.rows[0].id, p_duplicado: g.rows[1].id, p_sumar: false }); ok.add(g); }
+        catch(e){ fail++; firstErr = firstErr || e.message; }
+        n++; $("i", bar).style.width = Math.round(n / sp.length * 100) + "%";
+      }
+    }));
+    groups = groups.filter(g => !ok.has(g)); render();
+    toast(fail ? `${ok.size} fusionados, ${fail} con error: ${firstErr}` : `${ok.size} pares fusionados`, !!fail);
   }
   return { init, load };
 })();
@@ -779,16 +1128,16 @@ const Raros = (() => {
   const root = () => $("#tab-raros");
   function init(){
     root().innerHTML = `
-      <div class="card"><h2>Préstamos activos hace más de 180 días</h2>
+      <div class="card">${chead('clock','gold','Préstamos activos hace más de 180 días')}
         <p class="hint">Probablemente ya fueron devueltos y nunca se registró. Revisa con la persona y marca como devuelto lo que corresponda.</p>
         <div id="rrViejos"></div></div>
-      <div class="card"><h2>Fechas límite incoherentes</h2>
+      <div class="card">${chead('triangle-alert','red','Fechas límite incoherentes')}
         <p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p>
         <div id="rrFechas"></div></div>
-      <div class="card"><h2>Libros ocultos</h2>
-        <p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error.</p>
+      <div class="card">${chead('eye-off','teal','Libros ocultos')}
+        <p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error. (Los repetidos que fusionaste no se listan aquí.)</p>
         <div id="rrOcultos"></div></div>
-      <div class="card"><h2>Anuarios e infantil</h2>
+      <div class="card">${chead('library','blue','Anuarios e infantil')}
         <p class="hint">Estas colecciones están guardadas pero <b>aún no se muestran al público</b> (hoy el catálogo público solo muestra la colección General). Aquí puedes revisarlas y corregirlas.</p>
         <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver infantil</button></div></div>`;
     $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", vis: "" }); };
@@ -831,7 +1180,7 @@ const Raros = (() => {
   async function ocultos(){
     const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&order=titulo.asc&limit=100", { count: true });
+      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.Fusionado*)&order=titulo.asc&limit=100", { count: true });
       if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
       L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(b.coleccion)}</span></td>
         <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
