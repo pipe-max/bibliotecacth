@@ -135,7 +135,7 @@
   .cb-g{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:6px 2px 2px;padding:6px 8px;border-radius:10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569;background:linear-gradient(90deg,#eef2f7,#f8fafc)}
   .cb-g b{font-size:11px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;letter-spacing:.02em}
   .cb-o{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;border:0;background:none;text-align:left;width:100%;color:var(--ink)}
-  .cb-o .tx{flex:1;min-width:0} .cb-o small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+  .cb-o .tx{flex:1;min-width:0;white-space:nowrap} .cb-o .tx small{white-space:normal;max-width:320px} .cb-o small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
   .cb-o .ic{width:16px;height:16px;color:var(--accent);visibility:hidden;flex:none} .cb-o.sel .ic{visibility:visible} .cb-o.sel{background:rgba(29,78,216,.10);font-weight:700}
   .cb-o:hover,.cb-o.act{background:rgba(29,78,216,.08)} .cb-o.sel.act,.cb-o.sel:hover{background:rgba(29,78,216,.15)}
   .cb-o.legacy{background:linear-gradient(135deg,#fff7dd,#ffefb8);color:#7a4d00} .cb-o.empty{color:var(--muted)}
@@ -541,7 +541,7 @@ function enhanceSelect(sel, o = {}){
     const r = btn.getBoundingClientRect(), vh = innerHeight, vw = innerWidth;
     const w = Math.min(Math.max(r.width, o.minWidth || 280), vw - 24), left = Math.min(Math.max(12, r.left), vw - w - 12);
     const below = vh - r.bottom - 12, above = r.top - 12, up = below < 240 && above > below, maxH = Math.max(200, Math.min(380, up ? above : below));
-    pan.style.width = w + "px"; pan.style.left = left + "px"; pan.style.maxHeight = maxH + "px";
+    pan.style.minWidth = w + "px"; pan.style.width = "max-content"; pan.style.maxWidth = (vw - 24) + "px"; pan.style.left = left + "px"; pan.style.maxHeight = maxH + "px";
     if(up){ pan.style.top = "auto"; pan.style.bottom = (vh - r.top + 6) + "px"; } else { pan.style.bottom = "auto"; pan.style.top = (r.bottom + 6) + "px"; }
     list.style.maxHeight = (maxH - (o.search ? 62 : 20)) + "px";
   };
@@ -549,6 +549,7 @@ function enhanceSelect(sel, o = {}){
   const open = () => {
     readItems(); inp.value = ""; draw(); place();
     if(native) pan.showPopover(); else pan.classList.add("open");
+    { const ow = pan.offsetWidth, l = parseFloat(pan.style.left); if(l + ow > innerWidth - 12) pan.style.left = Math.max(12, innerWidth - 12 - ow) + "px"; }
     btn.setAttribute("aria-expanded", "true");
     const cur = list.querySelector(".cb-o.sel"); if(cur) cur.scrollIntoView({ block: "center" });
     setTimeout(() => (o.search ? inp : list).focus(), 20);
