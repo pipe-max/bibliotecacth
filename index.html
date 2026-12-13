@@ -818,7 +818,8 @@
   #dlg .cover-wrap .kv-btn .value{font-weight:800}
   @media(min-width:821px){
     #dlg .detail{ align-items:flex-start !important; }
-    #dlg .detail .fields{ align-self:flex-start !important; }
+    /* la columna de tarjetas se estira hasta la altura de la tarjeta de la portada; la sinopsis absorbe el espacio sobrante */
+    #dlg .detail .fields{ align-self:stretch !important; margin-top:0; row-gap:20px; grid-template-rows:auto 1fr; }
   }
   .avail{display:none;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
   .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -4136,7 +4137,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-step:hover:not([disabled]){ border-color:#b8c9e0; box-shadow:0 2px 8px rgba(2,8,23,.12); }
 #reserveDlg .rv-step:active:not([disabled]){ transform:translateY(1px); }
 #reserveDlg .rv-step[disabled]{ opacity:.4; cursor:not-allowed; box-shadow:none; }
-#reserveDlg .rv-actions{ justify-content:flex-end; gap:8px; margin-top:14px; }
+#reserveDlg .rv-actions{ justify-content:flex-end; gap:8px; margin-top:20px; }
 #reserveDlg .rv-btn{
   height:40px; padding:0 22px; border-radius:var(--radius-sm,12px); font-family:'Inter',sans-serif; font-size:13px; font-weight:700;
   border:1px solid #dde3ed; background:#f8fafc; color:#0f172a; transition:background .15s, border-color .15s, box-shadow .15s;
@@ -4267,13 +4268,12 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         </label>
       </div>
 
-      <div class="rv-actions">
-        <button type="button" id="rvOk" class="rv-btn primary">Reservar</button>
-        <button type="button" id="rvCancel" class="rv-btn ghost">Cancelar</button>
-      </div>
-
     </section>
     </div>
+    </div>
+    <div class="rv-actions">
+      <button type="button" id="rvOk" class="rv-btn primary">Reservar</button>
+      <button type="button" id="rvCancel" class="rv-btn ghost">Cancelar</button>
     </div>
   </div>
 
