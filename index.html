@@ -775,7 +775,11 @@
   .kv b{color:#374151;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:3px;}
   .kv .value{color:var(--ink);font-size:14px;font-weight:500;}
   .kv.full{grid-column:1/-1}
-  .kv-dup{display:none !important}
+  .kv-dup, #dlg .kv-disp{display:none !important}
+  @media(min-width:821px){
+    #dlg .detail{ align-items:flex-start !important; }
+    #dlg .detail .fields{ align-self:flex-start !important; }
+  }
   .avail{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
   .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
   .avail.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
@@ -1629,7 +1633,7 @@ html{ scroll-behavior: smooth; }
         <div class="kv full"><b>Sinopsis</b><span class="value" id="fSinopsis"></span></div>
         <div class="kv stat"><b>Ejemplares: </b><span class="value" id="fEjem"></span></div>
         <div class="kv"><b>Categoría</b><span class="value" id="fCat"></span></div>
-        <div class="kv stat"><b>Disponibilidad</b><span class="value" id="fDisp"></span></div>
+        <div class="kv stat kv-disp"><b>Disponibilidad</b><span class="value" id="fDisp"></span></div>
         <div class="kv stat"><b>En préstamo: </b><span class="value" id="fPrestamo"></span></div>
         <div class="kv full" id="kvEnManosDeRow" style="display:none"><b>En manos de</b><span class="value" id="fEnManosde">—</span></div>
         <div class="kv full"><b>Observaciones</b><span class="value" id="fObs"></span></div>
