@@ -936,12 +936,13 @@ const Portadas = (() => {
       seen.add(cover);
       const pub = e && e.publisher ? e.publisher[0] : "";
       const same = !!(e && e.cover_i && pub && et.some(w => norm(pub).split(" ").includes(w)));
-      out.push({ img: `https://covers.openlibrary.org/b/id/${cover}-M.jpg?default=false`, full: `https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`, from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
+      out.push({ urls: [`https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`], from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
     }
     out.sort((x, y) => (y.same - x.same) || (y.ts - x.ts));
     return out.slice(0, 6);
   }
 
+  const isbn13to10 = i => { if(!/^978\d{10}$/.test(i)) return ""; const d = i.slice(3, 12); let sum = 0; for(let k = 0; k < 9; k++) sum += (10 - k) * +d[k]; const c = (11 - sum % 11) % 11; return d + (c === 10 ? "X" : c); };
   async function gbFind(book){
     const t = stripSub(book.titulo).replace(/"/g, ""), sur = norm(String(book.autor || "").split(",")[0]).split(" ").filter(w => w.length > 2)[0] || "", et = edTokens(book.editorial);
     const run = async q => { const r = await fetch("https://www.google.com/books/feeds/volumes?" + new URLSearchParams({ q, alt: "json", "max-results": "10" })); if(!r.ok) throw new Error("Google Libros respondió " + r.status); const j = await r.json(); return (j.feed && j.feed.entry) || []; };
@@ -950,33 +951,64 @@ const Portadas = (() => {
     if(ents.length < 3 && sur) ents = ents.concat(await run(`intitle:"${t}"`));
     const seen = new Set(), out = [];
     for(const e of ents){
-      const th = (e.link || []).find(l => /thumbnail$/.test(l.rel)); if(!th) continue;
-      const m = /[?&]id=([\w-]+)/.exec(th.href); if(!m || seen.has(m[1])) continue;
+      const ids = (e.dc$identifier || []).map(T), gid = ids.find(x => /^[\w-]{12}$/.test(x)); if(!gid || seen.has(gid)) continue;
       const title = T(e.title), ts = titleScore(book.titulo, title); if(ts < 1) continue;
       const auths = (e.dc$creator || e.author || []).map(a => T(a.name || a)).filter(Boolean);
       if(book.autor && auths.length && !authorOk(book.autor, auths)) continue;
-      seen.add(m[1]);
+      seen.add(gid);
+      const i13 = (ids.find(x => /^ISBN:97[89]\d{10}$/.test(x)) || "").slice(5), i10 = (ids.find(x => /^ISBN:\d{9}[\dX]$/.test(x)) || "").slice(5) || isbn13to10(i13), isbn = i13 || i10;
       const pub = T((e.dc$publisher || [])[0]), year = (T((e.dc$date || [])[0]).match(/\d{4}/) || [""])[0];
-      const base = `https://books.google.com/books/content?id=${m[1]}&printsec=frontcover&img=1&source=gbs_api`;
-      out.push({ img: base + "&zoom=1", full: base + "&zoom=3", from: "Google Libros", title, author: auths[0] || "", pub, year, same: !!(pub && et.some(w => norm(pub).split(" ").includes(w))), ts });
+      const g = `https://books.google.com/books/content?printsec=frontcover&img=1&zoom=3&source=gbs_api&`;
+      // misma edición (mismo ISBN) por varias fuentes; se usa la primera que traiga una imagen real
+      const urls = [g + "id=" + gid, ...(isbn ? [g + "vid=ISBN" + isbn] : []), ...(i10 ? [`https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`] : []), ...(isbn ? [`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`] : [])];
+      out.push({ urls, from: "Google Libros", title, author: auths[0] || "", pub, year, isbn, same: !!(pub && et.some(w => norm(pub).split(" ").includes(w))), ts });
     }
     return out;
   }
+  // Google devuelve un gris "image not available" cuando no tiene portada: se detecta por los píxeles (solo grises claros sobre blanco).
+  async function isPlaceholder(blob){
+    if(blob.size === 9103 || blob.size === 246264) return true;
+    try{
+      const bmp = await createImageBitmap(blob), W = 48, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(bmp, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, n = W * H; let gray = 0, white = 0, dark = 0; const R = [], G = [], B = [];
+      for(let k = 0; k < d.length; k += 4){ const mx = Math.max(d[k], d[k+1], d[k+2]), mn = Math.min(d[k], d[k+1], d[k+2]); if(mx - mn < 10) gray++; if(mn > 235) white++; if(mx < 110) dark++; R.push(d[k]); G.push(d[k+1]); B.push(d[k+2]); }
+      if(dark) return false;
+      if(gray / n > .99 && white / n > .6) return true;                       // "image not available": letras gris claro sobre blanco
+      const med = a => a.sort((p, q) => p - q)[a.length >> 1], mr = med(R), mg = med(G), mb = med(B);
+      let near = 0; for(let k = 0; k < d.length; k += 4) if(Math.abs(d[k] - mr) + Math.abs(d[k+1] - mg) + Math.abs(d[k+2] - mb) < 60) near++;
+      return near / n > .93 && Math.max(mr, mg, mb) - Math.min(mr, mg, mb) < 40;  // portada "genérica" gris azulada de Google
+    }catch(_){ return false; }
+  }
+  async function getImg(url){
+    let b = null;
+    try{ const r = await fetch(url); if(r.ok) b = await r.blob(); }catch(_){}
+    if(!b || b.size < 1500){ try{ const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url)); if(r2.ok) b = await r2.blob(); else b = null; }catch(_){ b = null; } }
+    return b && b.size >= 1500 && /^image\//.test(b.type || "image/") ? b : null;
+  }
+  async function resolveCand(c){
+    for(const u of c.urls){ const b = await getImg(u); if(b && !await isPlaceholder(b)){ c.blob = b; c.src = u; c.view = URL.createObjectURL(b); return true; } }
+    return false;
+  }
   async function findCover(id){
     const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
-    const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Open Library…</div>`;
+    const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Google Libros y Open Library…</div>`;
     try{
       const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
       if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
-      const cands = rs.flatMap(x => x.status === "fulfilled" ? x.value : []).sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 8); errCands.set(id, cands);
+      const all = rs.flatMap(x => x.status === "fulfilled" ? x.value : []).sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 12);
+      box.innerHTML = `<div class="sub" style="flex-basis:100%">Comprobando ${all.length} resultados…</div>`;
+      const queue = all.slice(), good = [];
+      await Promise.all([0, 1, 2, 3].map(async () => { while(queue.length){ const c = queue.shift(); if(await resolveCand(c)) good.push(c); } }));
+      const cands = all.filter(c => good.includes(c)).slice(0, 8); errCands.set(id, cands);
       const gimg = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([b.titulo, b.autor, b.editorial, "portada"].filter(Boolean).join(" "));
       const more = `<div class="sub" style="flex-basis:100%"><a href="${gimg}" target="_blank" rel="noopener noreferrer">Buscar más en Google Imágenes</a> · descarga la que sea igual a tu ejemplar y súbela con “Subir imagen”.</div>`;
       const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
-      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year} (${c.from})">
-          <img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}${c.isbn ? " · ISBN " + c.isbn : ""} (${c.from})">
+          <img src="${c.view}" alt="">
           ${c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
           <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year || "—"} · ${c.from}</span></div>`).join("") + more
-        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció una portada confiable. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
+        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció ninguna portada real de este libro. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
       $$(".cand", box).forEach(cd => cd.onclick = () => applyErrCand(id, +cd.dataset.i));
     }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
@@ -986,10 +1018,9 @@ const Portadas = (() => {
     if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
     el.dataset.busy = "1"; el.style.opacity = ".55";
     try{
-      const src = c.full;
-      const raw = await fetchBlob(src), blob = await resizeToJpeg(raw, 700, 0.85);
+      const blob = await resizeToJpeg(c.blob, 700, 0.85);
       const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: src }); done(id);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); done(id);
     }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
   const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); const n = parseInt($("#nPortadas").textContent, 10); if(!isNaN(n)) $("#nPortadas").textContent = Math.max(0, n-1); toast("Listo"); };
