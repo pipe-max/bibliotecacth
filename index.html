@@ -6980,18 +6980,21 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     </style></head><body><h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></body></html>`;
   }
 
-  function exportLogsPdf(mode){
+  function exportLogsPdf(mode, btn){
     const filtered = applyFilters().filter(it => {
       if(mode === 'prestamo') return stateMatch(it.estado, 'En préstamo');
       if(mode === 'devuelto') return stateMatch(it.estado, 'Devuelto');
       return true;
     });
     const label = mode === 'prestamo' ? 'En préstamo' : mode === 'devuelto' ? 'Devueltos' : 'Todos';
-    const doc = buildPdfDoc(
+    const mk = () => buildPdfDoc(
       `Registros de biblioteca — ${label}`,
       `${new Date().toLocaleString('es-CO')} · ${filtered.length} registros`,
       filtered
     );
+    // con la animación: el botón se transforma y se imprime desde la misma página (sin ventana emergente)
+    if(btn && typeof window.cthMorphPrint === 'function'){ window.cthMorphPrint(btn, mk); return; }
+    const doc = mk();
     const w = window.open('', '_blank');
     if(!w){ alert('Permite ventanas emergentes para exportar el PDF.'); return; }
     w.document.open();
@@ -7091,11 +7094,11 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
         reset.__bound = true;
       }
       if (pdfPrest && !pdfPrest.__bound){
-        pdfPrest.addEventListener('click', ()=> exportLogsPdf('prestamo'));
+        pdfPrest.addEventListener('click', ()=> exportLogsPdf('prestamo', pdfPrest));
         pdfPrest.__bound = true;
       }
       if (pdfDev && !pdfDev.__bound){
-        pdfDev.addEventListener('click', ()=> exportLogsPdf('devuelto'));
+        pdfDev.addEventListener('click', ()=> exportLogsPdf('devuelto', pdfDev));
         pdfDev.__bound = true;
       }
       render();
@@ -7462,6 +7465,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     window.cthMorph.reset(btn);
     printHtml(html);
   }
+  window.cthMorphPrint = morphPrint;
   function exportReview(){ morphPrint(document.getElementById('stVPrint'), reviewHTML); }
 
   // Morosos por grado: para pasarle a cada director de grupo la lista de sus estudiantes con libros vencidos
