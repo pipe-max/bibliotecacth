@@ -1631,7 +1631,7 @@ const Raros = (() => {
   async function ocultos(){
     const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.Fusionado*)&order=titulo.asc&limit=100", { count: true });
+      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.*Fusionado*)&order=titulo.asc&limit=100", { count: true });
       setN("ocultos", r.total);
       if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
       L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
