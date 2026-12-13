@@ -292,7 +292,7 @@
         <section class="block b-cat">
           <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> <span>Catálogo</span><span class="line"></span></div>
           <div class="grid2">
-            <div><label class="f">Categoría</label><input type="text" name="categoria" maxlength="200"></div>
+            <div><label class="f">Categoría</label><select name="categoria"></select></div>
             <div><label class="f">Clasificación</label><input type="text" name="clasificacion" maxlength="100"></div>
           </div>
           <div class="grid3e">
@@ -458,9 +458,18 @@ function coverHtml(u, kind){
 const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
 // Colecciones: salen de la tabla public.colecciones (la bibliotecaria solo elige, no inventa)
-let COLS = [];
+let COLS = [], CATS = [];
 const colName = id => (COLS.find(c => c.id === id) || {}).nombre || id || "—";
 const colOpts = (allLabel, sel) => (allLabel ? `<option value="">${esc(allLabel)}</option>` : "") + COLS.map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
+// Categorías (materias Dewey) desde la tabla public.categorias, agrupadas
+function catOptions(actual){
+  const grupos = []; CATS.forEach(c => { let g = grupos.find(x => x.n === c.grupo); if(!g) grupos.push(g = { n: c.grupo, l: [] }); g.l.push(c.nombre); });
+  const cur = (actual || "").trim(), hit = CATS.find(c => norm(c.nombre) === norm(cur));
+  let h = `<option value="">— Sin categoría —</option>`;
+  if(cur && !hit) h += `<option value="${esc(cur)}" selected>${esc(cur)} (actual · por reclasificar)</option>`;
+  h += grupos.map(g => `<optgroup label="${esc(g.n)}">${g.l.map(n => `<option value="${esc(n)}"${hit && hit.nombre === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  return h;
+}
 // Diálogos propios (reemplazan confirm() y prompt() del navegador)
 function askDlg({ title, msg, ok = "Aceptar", cancel = "Cancelar", tone = "warn", icon = "triangle-alert", input = null }){
   const d = $("#dlgAsk"), inp = $("#askInput");
@@ -559,6 +568,7 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   });
   try{ COLS = await get("colecciones?select=id,nombre,descripcion,orden,activa&activa=is.true&order=orden.asc"); }catch(_){ COLS = [{ id: "general", nombre: "General" }]; }
   if(Array.isArray(COLS) === false) COLS = (COLS && COLS.data) || [];
+  try{ const r = await get("categorias?select=nombre,grupo,orden&activa=is.true&order=id.asc"); CATS = Array.isArray(r) ? r : (r.data || []); }catch(_){ CATS = []; }
   $("#fLibro select[name=coleccion]").innerHTML = colOpts();
   Libros.init(); Portadas.init(); Repetidos.init(); Home.init(); Raros.init();
   refreshBadge();
@@ -687,7 +697,7 @@ const Libros = (() => {
     }
     const b = editing;
     f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || "";
-    f.categoria.value = b.categoria || ""; f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
+    f.categoria.innerHTML = catOptions(b.categoria); f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
     f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false);
     f.sinopsis.value = b.sinopsis || ""; f.observaciones.value = b.observaciones || "";
     f.portada_url.value = b.portada_url && !b.portada_url.startsWith(PUB_PREFIX) ? b.portada_url : "";

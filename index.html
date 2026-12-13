@@ -1648,9 +1648,10 @@ const SB = {
   key: "sb_publishable_dKesSaswxpWWCyPHK7W_cw_05m1vOLj", // clave pública: segura en el navegador; los datos los protege RLS
   accessToken: null, refreshToken: null, expiresAt: 0      // se llenan cuando un admin inicia sesión
 };
-// Colecciones visibles en el catálogo público. Para mostrar más: ["general","infantil","anuarios"]
+// Colecciones visibles en el catálogo público: salen de la tabla "colecciones" (columna publica).
+// Si no se puede leer, se usa esta lista de respaldo.
 const SB_COLECCIONES = ["general", "infantil"];
-const SB_COL_FILTER  = `coleccion=in.(${SB_COLECCIONES.join(",")})`;
+let __sbColFilter = null;
 const SB_BOOK_COLS   = "id,titulo,autor,sinopsis,editorial,categoria,clasificacion,portada_url,ejemplares,en_prestamo,coleccion";
 
 async function sbGet(path, opts = {}){
@@ -1664,6 +1665,16 @@ async function sbGet(path, opts = {}){
   return { data: await res.json(), total: Number.isFinite(total) ? total : null };
 }
 // Supabase devuelve máx. 1000 filas por petición: pide la primera y el resto en paralelo.
+async function sbColFilter(){
+  if(__sbColFilter) return __sbColFilter;
+  let ids = SB_COLECCIONES;
+  try{
+    const r = await sbGet("colecciones?select=id&publica=is.true&activa=is.true");
+    const l = (r.data || []).map(x => x.id).filter(id => /^[a-z0-9_]+$/.test(id));
+    if(l.length) ids = l;
+  }catch(_){}
+  return (__sbColFilter = `coleccion=in.(${ids.join(",")})`);
+}
 async function sbFetchAll(table, query, opts = {}){
   const PAGE = 1000;
   const first = await sbGet(`${table}?${query}&limit=${PAGE}&offset=0`, { ...opts, count: true });
@@ -2382,7 +2393,7 @@ let __sbLastSync = 0;
 async function syncLoanCounters(force){
   if(!force && Date.now() - __sbLastSync < 30000) return;   // evita pedir lo mismo varias veces seguidas
   try {
-    const rows = await sbFetchAll("catalogo", `select=id,ejemplares,en_prestamo&${SB_COL_FILTER}&order=id.asc`);
+    const rows = await sbFetchAll("catalogo", `select=id,ejemplares,en_prestamo&${await sbColFilter()}&order=id.asc`);
     __sbLastSync = Date.now();
     const m = new Map(rows.map(r => [r.id, r]));
     [state.all, state.rows].forEach(list => {
@@ -2423,7 +2434,7 @@ async function boot(){
 
   // ── 2. Fetch en background (o inicial si no hay caché) ───────────────────
   try {
-    const rows = await sbFetchAll("catalogo", `select=${SB_BOOK_COLS},fila_origen&${SB_COL_FILTER}&order=fila_origen.asc,id.asc`);
+    const rows = await sbFetchAll("catalogo", `select=${SB_BOOK_COLS},fila_origen&${await sbColFilter()}&order=fila_origen.asc,id.asc`);
     __sbLastSync = Date.now();                       // los contadores vienen frescos con el catálogo
     const items = rows.map(bookFromRow)
                      .filter(b=> b.titulo && b.titulo!=="-" && !(b.titulo.length<=2 && !b.autor));
