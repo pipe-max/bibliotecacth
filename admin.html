@@ -1100,7 +1100,7 @@ const Portadas = (() => {
   const edTokens = ed => norm(ed).split(" ").filter(w => w.length >= 2 && !ED_STOP.has(w));
   async function olFindEd(book){
     const t = stripSub(book.titulo).replace(/"/g, ""), au = authorQuery(book.autor).replace(/"/g, ""), et = edTokens(book.editorial);
-    const F = "key,title,author_name,first_publish_year,cover_i,editions,editions.publisher,editions.cover_i,editions.publish_year";
+    const F = "key,title,author_name,first_publish_year,cover_i,isbn,editions,editions.publisher,editions.cover_i,editions.publish_year,editions.isbn";
     const mk = withPub => { const q = [`title:"${t}"`, au ? `author:"${au}"` : "", withPub && et[0] ? `publisher:"${et[0]}"` : ""].filter(Boolean).join(" ");
       return "https://openlibrary.org/search.json?" + new URLSearchParams({ q, fields: F, limit: "8" }); };
     const run = async u => { const r = await fetch(u); if(!r.ok) throw new Error("Open Library respondió " + r.status); return (await r.json()).docs || []; };
@@ -1108,13 +1108,16 @@ const Portadas = (() => {
     const seen = new Set(), out = [];
     for(const d of docs){
       const e = (d.editions && d.editions.docs && d.editions.docs[0]) || null;
-      const cover = (e && e.cover_i) || d.cover_i; if(!cover || seen.has(cover)) continue;
+      // ISBN de la edición (Open Library los trae): con él también se prueba la portada de Amazon y la de Google de esa misma edición
+      const isbnOf = a => (a || []).map(isbnClean).find(isbnValid) || "";
+      const isbn = isbnOf(e && e.isbn) || isbnOf(d.isbn);
+      const cover = (e && e.cover_i) || d.cover_i; if((!cover && !isbn) || seen.has(cover || isbn)) continue;
       const ts = titleScore(book.titulo, d.title); if(ts < 1) continue;
       if(book.autor && !authorOk(book.autor, d.author_name)) continue;
-      seen.add(cover);
+      seen.add(cover || isbn);
       const pub = e && e.publisher ? e.publisher[0] : "";
       const same = !!(e && e.cover_i && pub && et.some(w => norm(pub).split(" ").includes(w)));
-      out.push({ urls: [`https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`], from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
+      out.push({ urls: [...(cover ? [`https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`] : []), ...(isbn ? isbnCoverUrls(isbn) : [])], isbn, from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
     }
     out.sort((x, y) => (y.same - x.same) || (y.ts - x.ts));
     return out.slice(0, 6);
@@ -1144,7 +1147,9 @@ const Portadas = (() => {
   }
   async function resolveCand(c){
     const r = await firstRealImage(c.urls); if(!r) return false;
-    c.blob = r.blob; c.src = r.src; c.view = URL.createObjectURL(r.blob); return true;
+    c.blob = r.blob; c.src = r.src; c.view = URL.createObjectURL(r.blob);
+    if(!c.exact && /amazon/.test(r.src)) c.from = "Amazon";
+    return true;
   }
   // Busca portadas (Google Libros + Open Library + ISBN) y se queda solo con las que tienen imagen real.
   async function searchCands(b, max){
