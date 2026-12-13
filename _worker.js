@@ -112,7 +112,7 @@ async function handlePersonas(request, env, url) {
   if (!env.BIBLIOTECA_KEY) return jsonOut(503, { ok: false, error: 'no_configurado' });
 
   const cache = caches.default;
-  const cacheKey = new Request('https://cache.bibliotecacth.internal/personas-v1');
+  const cacheKey = new Request('https://cache.bibliotecacth.internal/personas-v2');
   let body = null;
   try { const hit = await cache.match(cacheKey); if (hit) body = await hit.text(); } catch (_) {}
   if (!body) {
