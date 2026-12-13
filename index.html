@@ -7727,11 +7727,11 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
   animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
 .mb-morph.mb-shake{ animation:mbShake .42s ease; }
-.mb-notrans{ transition:none !important; }
+.mb-morph.mb-notrans:not(#mbx):not(#mby), .mb-notrans{ transition:none !important; }
 .mb-morph .mb-pilltxt:not(#mbx):not(#mby){ position:absolute; left:var(--mb-h,40px); top:50%; transform:translateY(-50%); color:#fff !important; font:800 14px/1 'Inter',system-ui,sans-serif; white-space:nowrap; text-shadow:none; animation:mbPillIn .5s ease .3s both; }
 .mb-morph.mb-pill.mb-ok:not(#mbx):not(#mby)::after{ left:calc(var(--mb-h,40px) / 2); }
 @keyframes mbPillIn{ from{ opacity:0; } to{ opacity:1; } }
-.mb-msg{ align-self:center; margin:0 14px 0 0; font:800 17px/1.2 'Inter',system-ui,sans-serif; color:#22a559; white-space:nowrap; animation:mbMsgIn .55s ease both; }
+.mb-msg{ align-self:center; margin:0 14px 0 0; font:800 17px/1.2 'Inter',system-ui,sans-serif; color:#22a559; white-space:nowrap; animation:mbMsgIn .5s ease .35s both; }
 @keyframes mbMsgIn{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:none; } }
 @keyframes mbSpin{ to{ transform:rotate(360deg); } }
 @keyframes mbFade{ from{ opacity:0; } to{ opacity:1; } }
