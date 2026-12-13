@@ -4711,12 +4711,12 @@ ${message||''}`); return Promise.resolve(); }
   (function(){
     const box = dlg.querySelector('#nMsg');
     const text = String(message || '');
-    box.classList.remove('nf-list');
+    box.classList.remove('nf-list','nf-many');
     box.textContent = '';
     const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
     const rows = lines.map(l=>{ const m = l.match(/^([^:]{1,30}):\s+(.+)$/); return m ? [m[1], m[2]] : null; });
     if(lines.length >= 2 && rows.every(Boolean)){
-      box.classList.add('nf-list');
+      box.classList.add('nf-list'); if(rows.length > 3) box.classList.add('nf-many');
       rows.forEach(([k,v])=>{
         const row = document.createElement('div'); row.className = 'nf-row';
         const ke = document.createElement('span'); ke.className = 'nf-k'; ke.textContent = k;
@@ -5013,6 +5013,17 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg .nf-split .nf-v{ font-size:24px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#566280; }
 #notifyDlg .nf-split .nf-k{ font-size:13px; font-weight:600; color:#6b7690; }
 #notifyDlg .nf-split .nf-actions{ justify-content:center; margin-top:24px; }
+/* Portada con su proporción natural (no se estira ni se recorta) y centrada */
+#notifyDlg .nf-split .nf-cover{ min-height:0; align-self:center; padding:10px; }
+#notifyDlg .nf-split .nf-cover img{ position:static; inset:auto; width:100%; height:auto; display:block; }
+/* Muchos datos (p. ej. reserva): se acomodan en 2 columnas y más compactos */
+#notifyDlg .nf-split .nf-many{ display:grid; grid-template-columns:1fr 1fr; column-gap:20px; row-gap:2px; }
+#notifyDlg .nf-split .nf-many .nf-row:first-child{ grid-column:1 / -1; }
+#notifyDlg .nf-split .nf-many .nf-row:last-child:nth-child(even){ grid-column:1 / -1; }
+#notifyDlg .nf-split .nf-many .nf-v{ font-size:19px; }
+#notifyDlg .nf-split .nf-many .nf-row:first-child .nf-v{ font-size:24px; }
+#notifyDlg .nf-split .nf-many .nf-k{ font-size:12px; }
+#notifyDlg .nf-split .nf-many .nf-row{ padding:9px 0; }
 @media(max-width:640px){
   #notifyDlg .nf-card.nf-split{ grid-template-columns:1fr; row-gap:20px; padding:28px 22px 24px; }
   #notifyDlg .nf-split .nf-cover{ min-height:220px; }
