@@ -4494,9 +4494,9 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         if(data && data.ok){
           __CTH_HIDE__ && __CTH_HIDE__(); __hideModalSpinner__ && __hideModalSpinner__(); const __roleText = (/^Estudiante$/i.test(rol) && (grado||'').trim()) ? `Estudiante (Grado: ${(grado||'').trim()})` : (rol||'');
 await uiAlert('Reserva registrada', `Título: ${payload.titulo}
-Ejemplares: ${cantidad}
 Reservado por: ${estudiante}
-Rol: ${__roleText}${observaciones ? '\nObs: ' + observaciones : ''}`);
+Rol: ${__roleText}
+Ejemplares: ${cantidad}${observaciones ? '\nObservaciones: ' + observaciones : ''}`);
 try{ if(typeof loansCache!=='undefined' && currentBook?.titulo){ loansCache.delete(currentBook.titulo); } }catch(_){}
           try{ const _na=Number(currentBook.prestamo||0)+cantidad; setBookLoansInState(currentBook.titulo,_na); updateCardStatus(currentBook.titulo); }catch(_){}
           boot();
