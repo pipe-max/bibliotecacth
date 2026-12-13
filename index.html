@@ -7705,20 +7705,20 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 
 <style id="mbCss">
 /* === Botón que se transforma: círculo que gira -> círculo verde con visto === */
-.mb-morph{ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
+.mb-morph:not(#mbx):not(#mby){ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
   transition:width .75s cubic-bezier(.65,0,.35,1), height .75s cubic-bezier(.65,0,.35,1), padding .75s cubic-bezier(.65,0,.35,1), min-width .75s cubic-bezier(.65,0,.35,1), background-color .5s ease, box-shadow .5s ease, color .2s ease, transform .75s cubic-bezier(.65,0,.35,1) !important; }
-.mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; outline:none !important; border-color:transparent !important; }
-.mb-morph.mb-busy{ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
-.mb-morph.mb-ok{ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
-.mb-morph.mb-busy::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-s,20px); height:var(--mb-s,20px); margin:calc(var(--mb-s,20px) / -2) 0 0 calc(var(--mb-s,20px) / -2); box-sizing:border-box;
+.mb-morph.mb-busy:not(#mbx):not(#mby), .mb-morph.mb-ok:not(#mbx):not(#mby){ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; outline:none !important; border-color:transparent !important; }
+.mb-morph.mb-busy:not(#mbx):not(#mby){ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-ok:not(#mbx):not(#mby){ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-busy:not(#mbx):not(#mby)::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-s,20px); height:var(--mb-s,20px); margin:calc(var(--mb-s,20px) / -2) 0 0 calc(var(--mb-s,20px) / -2); box-sizing:border-box;
   border-radius:50%; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; animation:mbSpin .75s linear infinite, mbFade .35s ease .45s both; }
-.mb-morph.mb-ok::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-c,22px); height:var(--mb-c,22px); margin:calc(var(--mb-c,22px) / -2) 0 0 calc(var(--mb-c,22px) / -2);
+.mb-morph.mb-ok:not(#mbx):not(#mby)::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-c,22px); height:var(--mb-c,22px); margin:calc(var(--mb-c,22px) / -2) 0 0 calc(var(--mb-c,22px) / -2);
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
   animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
 .mb-morph.mb-shake{ animation:mbShake .42s ease; }
 .mb-notrans{ transition:none !important; }
-.mb-morph .mb-pilltxt{ position:absolute; left:var(--mb-h,40px); top:50%; transform:translateY(-50%); color:#fff !important; font:800 14px/1 'Inter',system-ui,sans-serif; white-space:nowrap; text-shadow:none; animation:mbPillIn .5s ease .3s both; }
-.mb-morph.mb-pill.mb-ok::after{ left:calc(var(--mb-h,40px) / 2); }
+.mb-morph .mb-pilltxt:not(#mbx):not(#mby){ position:absolute; left:var(--mb-h,40px); top:50%; transform:translateY(-50%); color:#fff !important; font:800 14px/1 'Inter',system-ui,sans-serif; white-space:nowrap; text-shadow:none; animation:mbPillIn .5s ease .3s both; }
+.mb-morph.mb-pill.mb-ok:not(#mbx):not(#mby)::after{ left:calc(var(--mb-h,40px) / 2); }
 @keyframes mbPillIn{ from{ opacity:0; } to{ opacity:1; } }
 .mb-msg{ align-self:center; margin:0 14px 0 0; font:800 17px/1.2 'Inter',system-ui,sans-serif; color:#22a559; white-space:nowrap; animation:mbMsgIn .55s ease both; }
 @keyframes mbMsgIn{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:none; } }
