@@ -8126,6 +8126,18 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
   if(!logs || !tabBtn || !pane) return;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+  // Nombre en dos líneas: arriba los nombres, abajo los apellidos (une partículas: "de la", "del"…)
+  function nombre2(n){
+    const raw = String(n || '').trim().split(/\s+/).filter(Boolean), t = [];
+    for(let i = 0; i < raw.length; i++){
+      let w = raw[i];
+      while(/^(de|del|la|las|los|y)$/i.test(raw[i]) && i + 1 < raw.length){ i++; w += ' ' + raw[i]; }
+      t.push(w);
+    }
+    if(t.length < 2) return esc(t.join(' '));
+    const k = t.length === 2 ? 1 : t.length === 3 ? 1 : 2;
+    return esc(t.slice(0, k).join(' ')) + '<br>' + esc(t.slice(k).join(' '));
+  }
   const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   const fmtC = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if(!m) return '—'; return +m[3] + ' ' + MES[+m[2] - 1] + (+m[1] === new Date().getFullYear() ? '' : ' ' + m[1]); };
   const ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>';
@@ -8186,7 +8198,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     if(p){
       cls = p.vencido ? 'st-late' : 'st-out';
       pill = p.vencido ? '<span class="lg-pill bad">Vencido</span>' : '<span class="lg-pill warn">Prestado</span>';
-      who = '<strong>' + esc(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '')
+      who = '<strong>' + nombre2(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '')
         + '<div class="cb-dates"><div><span>Se lo llevó</span><b>' + fmtC(p.fecha_prestamo) + '</b></div>'
         + '<div><span>Debe volver</span><b' + (p.vencido ? ' class="late"' : '') + '>' + fmtC(p.fecha_devolucion_esperada) + '</b></div></div>'
         + (p.vencido ? '<div class="cb-late">' + p.dias + (p.dias === 1 ? ' día' : ' días') + ' de retraso</div>' : '');
