@@ -1292,20 +1292,31 @@ const Portadas = (() => {
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); after();
     }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
-  const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); if(cntErr != null) cntErr--; paintCounts(); toast("Listo"); };
+  const done = (id, quiet) => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); if(cntErr != null) cntErr--; paintCounts(); if(!quiet) toast("Listo"); };
+  // El botón se transforma mientras trabaja: círculo que gira -> visto verde (si falla, se sacude y avisa)
+  async function mbTask(btn, task){
+    if(!btn || !window.cthMorph || btn.__mb) return task();
+    cthMorph.start(btn);
+    try{ const r = await task(); await cthMorph.end(btn, true, 550); return r; }
+    catch(e){ cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); throw e; }
+  }
   async function upload(input){
     const f = input.files[0]; if(!f) return; const id = input.dataset.up;
-    try{ toast("Subiendo…"); const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); done(id);
-    }catch(e){ toast(e.message, true); }
+    try{
+      await mbTask(input.closest("label"), async () => {
+        const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+        await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null });
+      });
+      done(id, true);
+    }catch(e){ input.value = ""; toast(e.message, true); }
   }
   async function setUrl(id){
     const u = ((await askText("Enlace de la imagen", "Pega la dirección de la imagen (empieza por https://).", { placeholder: "https://…" })) || "").trim(); if(!u) return;
     if(!safeUrl(u)) return toast("El enlace debe empezar por http:// o https://", true);
-    try{ await patch(`libros?id=eq.${id}`, { portada_url: u, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
+    try{ await mbTask($(`#pvList [data-url="${id}"]`), () => patch(`libros?id=eq.${id}`, { portada_url: u, portada_error: null })); done(id, true); }catch(e){ toast(e.message, true); }
   }
   async function skip(id){
-    try{ await patch(`libros?id=eq.${id}`, { portada_url: null, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
+    try{ await mbTask($(`#pvList [data-skip="${id}"]`), () => patch(`libros?id=eq.${id}`, { portada_url: null, portada_error: null })); done(id, true); }catch(e){ toast(e.message, true); }
   }
 
   /* ---------- Sin portada: búsqueda automática en Open Library ---------- */
@@ -1327,7 +1338,7 @@ const Portadas = (() => {
     const T = norm((theirs || []).join(" "));
     return toks.some(t => T.includes(t));
   }
-  const autoDone = id => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; if(cntSin != null) cntSin--; paintCounts(); $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada"); };
+  const autoDone = (id, quiet) => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; if(cntSin != null) cntSin--; paintCounts(); $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; if(!quiet) toast("Portada guardada"); };
   function autoFilter(){
     const col = $("#paCol").value, pri = $("#paPri").value; let sel = "id,titulo,autor,editorial,isbn", q = "";
     if(col) q += "&coleccion=eq." + col;
@@ -1373,9 +1384,13 @@ const Portadas = (() => {
   }
   async function autoUpload(input){
     const f = input.files[0]; if(!f) return; const id = input.dataset.aup, el = $(`#paList .item[data-id="${id}"]`);
-    try{ if(el) el.style.opacity = ".55"; const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); autoDone(id);
-    }catch(e){ if(el) el.style.opacity = ""; toast(e.message, true); }
+    try{
+      await mbTask(input.closest("label"), async () => {
+        const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+        await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null });
+      });
+      autoDone(id, true);
+    }catch(e){ input.value = ""; toast(e.message, true); }
   }
   /* ---------- Búsqueda en lote: deja las sugerencias "para revisar" (nunca pone portadas solas) ---------- */
   function pickSuggestion(b, cands){
