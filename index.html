@@ -8218,7 +8218,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       btn = '<button type="button" class="cb-go" disabled>No disponible</button>';
     }
     return '<div class="cb-unit ' + cls + '"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span>' + pill + '</div>'
-      + '<div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small></div>'
+      + '<div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small>' + (e.serial ? '<small class="cb-sn">Serial ' + esc(e.serial) + '</small>' : '') + '</div>'
       + (who ? '<div class="cb-who">' + who + '</div>' : '') + btn + '</div>';
   }
   function paint(){
