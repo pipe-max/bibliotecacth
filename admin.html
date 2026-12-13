@@ -1574,7 +1574,7 @@ const Raros = (() => {
       acc("fechas", "triangle-alert", "red", "Fechas límite incoherentes", true,
         `<p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p><div id="rrFechas"></div>`) +
       acc("ocultos", "eye-off", "teal", "Libros ocultos", true,
-        `<p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error. (Los repetidos que fusionaste no se listan aquí.)</p><div id="rrOcultos"></div>`) +
+        `<p class="hint">No aparecen en el catálogo público: anuarios que no existen y títulos que se prestaron pero no estaban en el catálogo. Reactívalos solo si el libro sí existe. (Los repetidos que fusionaste no se listan aquí.)</p><div id="rrOcultos"></div>`) +
       acc("otros", "library", "blue", "Anuarios, infantil y sin categoría", false,
         `<p class="hint">Los libros infantiles viven en la colección <b>Infantil</b> y los anuarios en <b>Anuarios</b> (estos últimos aún no se muestran al público). Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
         <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div>`);
@@ -1628,13 +1628,19 @@ const Raros = (() => {
       });
     }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
+  function motivo(o){
+    o = String(o || "");
+    if(/SIN EXISTENCIA/i.test(o)) return `<div class="sub" style="color:var(--muted);font-style:italic">Motivo: la hoja de la bibliotecaria dice "sin existencia" (no está en la biblioteca)</div>`;
+    if(/Creado en la migraci/i.test(o)) return `<div class="sub" style="color:var(--muted);font-style:italic">Motivo: alguien lo prestó, pero ese título no estaba en el catálogo. Si el libro existe, edítalo (autor, ejemplares) y hazlo visible.</div>`;
+    return "";
+  }
   async function ocultos(){
     const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.*Fusionado*)&order=titulo.asc&limit=100", { count: true });
+      const r = await get("libros?select=id,titulo,autor,coleccion,observaciones&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.*Fusionado*)&order=titulo.asc&limit=100", { count: true });
       setN("ocultos", r.total);
       if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
-      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div>${motivo(b.observaciones)}</td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
         <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#rrOcultos [data-on]").forEach(b => b.onclick = async () => { try{ await patch(`libros?id=eq.${b.dataset.on}`, { activo: true }); toast("Visible"); ocultos(); }catch(e){ toast(e.message, true); } });
       $$("#rrOcultos [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
