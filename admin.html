@@ -246,6 +246,7 @@
   .cand{width:96px;cursor:pointer;border-radius:12px;padding:6px;background:rgba(255,255,255,.8);border:2px solid transparent;text-align:center;transition:all .15s;font-size:11px;color:var(--muted);line-height:1.25}
   .cand:hover{border-color:#1d4ed8;transform:translateY(-2px);box-shadow:0 10px 20px rgba(30,41,59,.2)}
   .cand img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px;background:#e2e8f0}
+  .sug .sgcov img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;background:#e2e8f0;box-shadow:0 6px 16px rgba(30,41,59,.18)} .sug .sgcov{flex:0 0 auto} .sug .body{flex:1;min-width:220px} .sug .acts{display:flex;flex-direction:column;gap:8px}
   .cand.ed{width:118px} .cand.safe{border-color:rgba(34,197,94,.6)} .cand .tag{display:block;font-weight:800;color:#166534}
   .cand span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .grp{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px}
@@ -344,7 +345,7 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <rect x="9" y="9" width="6" height="6" rx="1" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol></defs></svg>
 
 <div id="gate" class="gate"><div class="card"><h2>Cargando…</h2></div></div>
 
@@ -1008,12 +1009,13 @@ const Libros = (() => {
 /* ===================== Portadas: con error + búsqueda automática ===================== */
 const Portadas = (() => {
   const root = () => $("#tab-portadas");
-  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map(), cntErr = null, cntSin = null;
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map(), cntErr = null, cntSin = null, nSug = null, sugAll = [], sugShown = 0, batchRun = false, batchStop = false;
+  const SPAGE = 12;
   // Cuántos libros necesitan portada: los que fallaron (con error) + los que nunca tuvieron.
   function paintCounts(){
     const fmt = n => n == null ? "·" : Math.max(0, n).toLocaleString("es");
-    const a = $("#pvNErr"), b = $("#pvNSin"), t = $("#nPortadas");
-    if(a) a.textContent = fmt(cntErr); if(b) b.textContent = fmt(cntSin);
+    const a = $("#pvNErr"), b = $("#pvNSin"), t = $("#nPortadas"), g = $("#pvNSug");
+    if(a) a.textContent = fmt(cntErr); if(b) b.textContent = fmt(cntSin); if(g) g.textContent = fmt(nSug);
     if(t) t.textContent = (cntErr == null || cntSin == null) ? "?" : fmt(cntErr + cntSin);
   }
   async function counts(){
@@ -1021,12 +1023,13 @@ const Portadas = (() => {
       const [e, n] = await Promise.all([get("libros?select=id&activo=is.true&portada_error=not.is.null&limit=1", { count: true }), get("libros?select=id&activo=is.true&portada_url=is.null&limit=1", { count: true })]);
       cntErr = e.total ?? 0; cntSin = n.total ?? 0;
     }catch(_){ cntErr = cntSin = null; }
+    try{ nSug = (await get("portada_sugerencias?select=libro_id&estado=eq.pendiente&limit=1", { count: true })).total ?? 0; }catch(_){ nSug = null; }
     paintCounts();
   }
   function init(){
     root().innerHTML = `<div class="card">
       <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
-        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error <span class="n" id="pvNErr">·</span></button><button data-m="auto">Sin portada · buscar automáticamente <span class="n" id="pvNSin">·</span></button></div></div>
+        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error <span class="n" id="pvNErr">·</span></button><button data-m="auto">Sin portada · buscar automáticamente <span class="n" id="pvNSin">·</span></button><button data-m="sug">Sugeridas para revisar <span class="n" id="pvNSug">·</span></button></div></div>
       <div id="pvErrBox">
         <div class="row" style="justify-content:space-between"><p class="hint" style="margin:0">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
           <button class="btn sm" id="pvRef">${ic('refresh-cw')} Actualizar</button></div>
@@ -1035,23 +1038,33 @@ const Portadas = (() => {
       <div id="pvAutoBox" class="hidden">
         <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Google Libros, Amazon y Open Library</b> con el título, autor, editorial e ISBN, y te muestra las portadas que existen. <b>Nada se guarda solo</b>: elige la que sea igual a tu ejemplar. Las de <b>“Misma editorial”</b> o <b>“ISBN exacto”</b> son las más seguras; las de “Edición sin confirmar” pueden ser de otra edición.</div></div>
         <div class="row" style="margin-bottom:12px">
+          <button class="btn primary" id="paBatch">${ic('sparkles')} Buscar sugerencias para todos</button>
+          <span class="sub grow" id="paBatchSt">Recorre los libros sin portada y deja lo que encuentre en <b>“Sugeridas para revisar”</b>. Nada se guarda solo. Mantén esta pestaña abierta mientras busca; puedes detenerla cuando quieras.</span>
+        </div>
+        <div class="row" style="margin-bottom:12px">
           <select id="paPri"><option value="prestados">Prestados alguna vez primero</option><option value="infantil">Infantil y juvenil</option><option value="editorial">Con editorial anotada</option><option value="">Todos (A-Z)</option></select>
           <select id="paCol">${colOpts("Todas las colecciones", "")}</select>
           <span class="grow"></span><span class="sub" id="paCount"></span>
         </div>
         <div id="paList" class="items"></div><div class="pager" id="paPager"></div>
+      </div>
+      <div id="pvSugBox" class="hidden">
+        <div class="callout">${ic('sparkles')}<div class="grow">Estas portadas las encontró la búsqueda automática, pero <b>todavía no están puestas</b>. Compara <b>“Tu libro”</b> con <b>“Encontrado”</b> (título, autor, editorial). Si es la misma edición, pulsa <b>Es la correcta</b>; si no, <b>No es</b> y no vuelve a aparecer. Las de “ISBN exacto” y “Misma editorial” son las más seguras; las de “Solo título y autor” pueden ser de otra edición.</div></div>
+        <div class="row" style="margin:12px 0"><span class="grow"></span><span class="sub" id="psCount"></span></div>
+        <div id="psList" class="items"></div><div class="pager" id="psPager"></div>
       </div></div>`;
     $("#pvRef").onclick = loadErr;
     $$("#pvSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+    $("#paBatch").onclick = runBatch;
     $("#paCol").onchange = () => { aPage = 0; loadAuto(); };
     $("#paPri").onchange = () => { aPage = 0; loadAuto(); };
   }
   function setMode(m){
     mode = m; $$("#pvSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
-    $("#pvErrBox").classList.toggle("hidden", m !== "err"); $("#pvAutoBox").classList.toggle("hidden", m !== "auto");
+    $("#pvErrBox").classList.toggle("hidden", m !== "err"); $("#pvAutoBox").classList.toggle("hidden", m !== "auto"); $("#pvSugBox").classList.toggle("hidden", m !== "sug");
     load();
   }
-  function load(){ return mode === "err" ? loadErr() : loadAuto(); }
+  function load(){ return mode === "err" ? loadErr() : mode === "sug" ? loadSug() : loadAuto(); }
 
   /* ---------- Con error ---------- */
   async function loadErr(){
@@ -1258,6 +1271,105 @@ const Portadas = (() => {
     try{ if(el) el.style.opacity = ".55"; const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); autoDone(id);
     }catch(e){ if(el) el.style.opacity = ""; toast(e.message, true); }
+  }
+  /* ---------- Búsqueda en lote: deja las sugerencias "para revisar" (nunca pone portadas solas) ---------- */
+  function pickSuggestion(b, cands){
+    for(const c of cands){ if(c.exact) return { c, conf: "isbn" }; if(c.same && c.ts >= 2) return { c, conf: "editorial" }; }
+    if(b.autor){ for(const c of cands){ if(c.ts >= 2) return { c, conf: "titulo" }; } }   // título igual + autor coincide (ya filtrado)
+    return null;
+  }
+  async function runBatch(){
+    const btn = $("#paBatch"), st = $("#paBatchSt");
+    if(batchRun){ batchStop = true; btn.textContent = "Deteniendo…"; return; }
+    batchRun = true; batchStop = false; btn.innerHTML = ic('circle-stop') + " Detener búsqueda";
+    const say = t => st.innerHTML = t;
+    try{
+      say("Preparando la lista…");
+      const have = new Set();
+      for(let off = 0; ; off += 1000){ const r = await get(`portada_sugerencias?select=libro_id&limit=1000&offset=${off}`); r.data.forEach(x => have.add(x.libro_id)); if(r.data.length < 1000) break; }
+      const todo = [], seen = new Set();
+      for(let off = 0; ; off += 1000){
+        const r = await get(`${autoFilter()}&limit=1000&offset=${off}`);
+        r.data.forEach(b => { if(!have.has(b.id) && !seen.has(b.id)){ seen.add(b.id); todo.push(b); } });
+        if(r.data.length < 1000) break;
+      }
+      if(!todo.length){ say("No hay libros nuevos por buscar con este filtro."); return; }
+      let n = 0, found = 0, none = 0, errs = 0, consec = 0;
+      const paint = () => say(`Buscando… <b>${n}</b> de ${todo.length} · <b>${found}</b> sugerencias · ${none} sin resultado seguro${errs ? ` · ${errs} con error` : ""}`);
+      paint();
+      const queue = todo.slice();
+      await Promise.all([0, 1].map(async () => {
+        while(queue.length && !batchStop){
+          const b = queue.shift();
+          try{
+            const cands = await searchCands(b, 3), pk = pickSuggestion(b, cands);
+            const row = pk
+              ? { libro_id: b.id, src: pk.c.src, fuente: pk.c.from, titulo_enc: pk.c.title || null, autor_enc: pk.c.author || null, editorial_enc: pk.c.pub || null, anio: String(pk.c.year || "") || null, isbn: pk.c.isbn || null, confianza: pk.conf, estado: "pendiente" }
+              : { libro_id: b.id, src: "", fuente: "sin-resultado", confianza: "titulo", estado: "rechazada" };
+            try{ await api("POST", "portada_sugerencias", row, { returning: true }); }catch(e){ if(!/duplicate|unique/i.test(e.message)) throw e; }
+            if(pk) found++; else none++; consec = 0;
+          }catch(e){ errs++; if(++consec >= 6){ batchStop = true; say(`${ic('triangle-alert','warn')} Se detuvo: hay muchos errores seguidos (${esc(e.message)}). Prueba de nuevo en unos minutos.`); } }
+          n++; if(consec < 6) paint();
+        }
+      }));
+      if(consec < 6) say(`${batchStop ? "Detenida" : "Terminó"}: ${n} de ${todo.length} revisados · <b>${found}</b> sugerencias para revisar · ${none} sin resultado seguro${errs ? ` · ${errs} con error` : ""}.`);
+      toast(found ? `${found} sugerencias listas para revisar` : "Búsqueda terminada");
+    }catch(e){ say(`${ic('triangle-alert','warn')} ${esc(e.message)}`); }
+    finally{ batchRun = false; batchStop = false; btn.innerHTML = ic('sparkles') + " Buscar sugerencias para todos"; counts(); }
+  }
+
+  /* ---------- Sugeridas para revisar ---------- */
+  const CONF = { isbn: ["ISBN exacto", "Muy seguro: es la edición de tu ISBN."], editorial: ["Misma editorial", "Seguro: título, autor y editorial coinciden."], titulo: ["Solo título y autor", "Revisa que sea tu edición: la editorial no está confirmada."] };
+  async function loadSug(){
+    const L = $("#psList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("portada_sugerencias?select=libro_id,src,fuente,titulo_enc,autor_enc,editorial_enc,anio,isbn,confianza,libros(titulo,autor,editorial)&estado=eq.pendiente&limit=2000", { count: true });
+      const ord = { isbn: 0, editorial: 1, titulo: 2 };
+      sugAll = r.data.filter(x => x.libros).sort((a, b) => (ord[a.confianza] - ord[b.confianza]) || String(a.libros.titulo).localeCompare(b.libros.titulo, "es"));
+      nSug = sugAll.length; paintCounts(); sugShown = 0; L.innerHTML = "";
+      if(!sugAll.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay sugerencias por revisar. Usa “Buscar sugerencias para todos” en la pestaña de al lado.</div>`; $("#psCount").textContent = ""; $("#psPager").innerHTML = ""; return; }
+      moreSug();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function moreSug(){
+    const L = $("#psList"), part = sugAll.slice(sugShown, sugShown + SPAGE); sugShown += part.length;
+    L.insertAdjacentHTML("beforeend", part.map(s => { const b = s.libros, cf = CONF[s.confianza] || CONF.titulo;
+      return `<div class="item sug" data-id="${s.libro_id}">
+        <div class="sgcov"><img src="${esc(coverSrc(s.src))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;sub&quot;>Imagen no disponible</span>'"></div>
+        <div class="body">
+          <div class="sub"><b>Tu libro:</b></div><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}</div>
+          <div class="sub" style="margin-top:8px"><b>Encontrado</b> (${esc(s.fuente || "")}):</div>
+          <div class="sub">${esc(s.titulo_enc || "—")} — ${esc(s.autor_enc || "—")}${s.editorial_enc ? ` · <b>${esc(s.editorial_enc)}</b>` : ""}${s.anio ? " · " + esc(s.anio) : ""}${s.isbn ? " · ISBN " + esc(s.isbn) : ""}</div>
+          <div class="sub" style="margin-top:6px"><span class="pill ${s.confianza === "titulo" ? "warn" : "ok"}">${cf[0]}</span> ${cf[1]}</div>
+        </div>
+        <div class="acts"><button class="btn sm primary" data-ok="${s.libro_id}">${ic('check')} Es la correcta</button><button class="btn sm" data-no="${s.libro_id}">No es</button></div></div>`; }).join(""));
+    $$("#psList [data-ok]").forEach(x => x.onclick = () => acceptSug(x.dataset.ok));
+    $$("#psList [data-no]").forEach(x => x.onclick = () => rejectSug(x.dataset.no));
+    $("#psCount").textContent = `${(nSug ?? sugAll.length).toLocaleString("es")} por revisar`;
+    $("#psPager").innerHTML = sugShown < sugAll.length ? `<button class="btn sm" id="psMore">Mostrar más</button>` : "";
+    if($("#psMore")) $("#psMore").onclick = moreSug;
+  }
+  function sugGone(id){
+    const el = $(`#psList .item[data-id="${id}"]`); if(el) el.remove();
+    sugAll = sugAll.filter(x => x.libro_id !== id); sugShown = Math.max(0, sugShown - 1); if(nSug != null) nSug--; paintCounts();
+    $("#psCount").textContent = `${Math.max(0, nSug ?? 0).toLocaleString("es")} por revisar`;
+    if(!$$("#psList .item").length) loadSug();
+  }
+  async function acceptSug(id){
+    const s = sugAll.find(x => x.libro_id === id), el = $(`#psList .item[data-id="${id}"]`); if(!s || !el || el.dataset.busy) return;
+    el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{
+      const img = await firstRealImage([s.src]); if(!img) throw new Error("Esa imagen ya no está disponible. Pulsa “No es” o súbela tú.");
+      const blob = await resizeToJpeg(img.blob, 700, 0.85), url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: s.src });
+      await api("DELETE", `portada_sugerencias?libro_id=eq.${id}`);
+      if(cntSin != null) cntSin--; sugGone(id); toast("Portada guardada");
+    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
+  }
+  async function rejectSug(id){
+    const el = $(`#psList .item[data-id="${id}"]`); if(!el || el.dataset.busy) return; el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{ await api("PATCH", `portada_sugerencias?libro_id=eq.${id}`, { estado: "rechazada" }); sugGone(id); }
+    catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
   return { init, load, counts };
 })();
