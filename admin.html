@@ -1075,7 +1075,7 @@ const Repetidos = (() => {
     && compat(g.rows[0].autor, g.rows[1].autor) && (g.rows[0].en_prestamo + g.rows[1].en_prestamo) <= g.rows[0].ejemplares);
   function render(){
     $("#nRep").textContent = groups.length;
-    const sp = safePairs();
+    const sp = []; // aviso de "pares seguros General+Infantil" desactivado: Infantil vuelve a ser una colección propia
     $("#rpAuto").innerHTML = sp.length ? `<div class="callout">${ic('sparkles')}<div class="grow"><b>${sp.length}</b> pares son claramente la misma copia (una en General y otra en Infantil, mismo autor y sin préstamos en conflicto).
       Puedo fusionarlos todos: se conserva la de General con su portada y sus datos, y la de Infantil queda oculta.</div><button class="btn primary" id="rpGo">${ic('copy')} Fusionar los ${sp.length} pares seguros</button></div><div class="prog hidden" id="rpProg"><i></i></div>` : "";
     if(sp.length) $("#rpGo").onclick = () => autoMerge(sp);
