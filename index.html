@@ -2998,7 +2998,7 @@ const __rol   = __loan.rol || __loan.Rol || '';
 const __grado = __loan.grado || __loan.Grado || '';
 const __roleText = (/^Estudiante$/i.test(__rol) && (__grado||'').trim()) ? `Estudiante (Grado: ${(__grado||'').trim()})` : (__rol||'');
 await uiAlert('Devolución registrada', `Título: ${titulo}
-Devuelto por: ${nombre}${__roleText?`
+Devolvió: ${nombre}${__roleText?`
 Rol: ${__roleText}`:''}`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
         
     await refreshAvailabilityUI(currentBook.titulo, Number(currentBook.ejemplares||0));
@@ -3101,7 +3101,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       if(_allOk){
         try{ loansCache.delete(titulo); }catch(_){}
         try{ setBookLoansInState(titulo, Math.max(0, Number(currentBook.prestamo||0)-cnt)); updateCardStatus(titulo); }catch(_){}
-        await uiAlert('Devolución registrada', `Título: ${titulo}\nDevuelto por: ${n} (${cnt} ejemplares)`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
+        await uiAlert('Devolución registrada', `Título: ${titulo}\nDevolvió: ${n} (${cnt} ejemplares)`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
         boot();
       } else { uiAlert('Error', 'No se pudo registrar alguna devolución.'); }
     };
@@ -4666,6 +4666,7 @@ function uiAlert(title, message, variant, opts){
   if(!dlg) { alert(`${title}
 ${message||''}`); return Promise.resolve(); }
   opts = opts || {};
+  try{ dlg.querySelectorAll('.nf-bar').forEach(e=>e.remove()); }catch(_){}
   if(opts.hideOk){ try{ dlg.classList.add('no-ok'); }catch(_){ } }
   try{
     dlg.classList.toggle('error', variant === 'error');
@@ -4723,6 +4724,7 @@ ${message||''}`); return Promise.resolve(); }
     let t = null;
     function cleanup(){
       if(ok) ok.onclick=null;
+      try{ dlg.querySelectorAll('.nf-bar').forEach(e=>e.remove()); }catch(_){}
       try{ dlg.close(); }catch(_){}
       try{ dlg.classList.remove('no-ok'); dlg.classList.remove('error'); dlg.classList.remove('login-toast'); }catch(_){}
       if(t){ clearTimeout(t); t=null; }
@@ -4733,6 +4735,14 @@ ${message||''}`); return Promise.resolve(); }
     try{ dlg.showModal(); }catch(_){ alert(`${title}
 ${message||''}`); resolve(); return; }
     if(typeof opts.autoCloseMs === 'number' && opts.autoCloseMs > 0){
+      try{
+        const _card = document.getElementById('notifyCard');
+        if(_card){
+          const bar = document.createElement('div'); bar.className = 'nf-bar';
+          const fill = document.createElement('i'); fill.style.animationDuration = opts.autoCloseMs + 'ms';
+          bar.appendChild(fill); _card.appendChild(bar);
+        }
+      }catch(_){}
       t = setTimeout(() => { cleanup(); resolve(); }, opts.autoCloseMs);
     }
   });
@@ -4946,6 +4956,11 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg, #confirmDlg, #notifyDlg .rv-card{ outline:none; }
 /* Avisos que se cierran solos no llevan botón (mi regla anterior lo había vuelto a mostrar) */
 #notifyDlg.no-ok .nf-actions{ display:none !important; }
+/* Barra fina que se vacía mientras el aviso se cierra solo */
+#notifyDlg .nf-card{ position:relative; overflow:hidden; }
+#notifyDlg .nf-bar{ position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(34,165,89,.15); }
+#notifyDlg .nf-bar i{ display:block; height:100%; width:100%; background:#22a559; transform-origin:left center; animation:nfBar linear forwards; }
+@keyframes nfBar{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
 /* Aviso con portada: igual que el diálogo de confirmar devolución */
 #notifyDlg .nf-cover{ display:none; }
 #notifyDlg .nf-card.nf-split{
@@ -4963,12 +4978,12 @@ async function updateVisibleCardsAvailability(){
 }
 #notifyDlg .nf-split .nf-main{ display:flex; flex-direction:column; justify-content:center; align-items:stretch; min-width:0; text-align:center; }
 #notifyDlg .nf-split .nf-ico{ width:56px; height:56px; border-radius:18px; margin:0 auto 14px; }
-#notifyDlg .nf-split .nf-title{ font-size:22px; margin:0 0 22px; color:#2f3a55; }
+#notifyDlg .nf-split .nf-title{ font-size:22px; margin:0 0 22px; color:#566280; }
 #notifyDlg .nf-split .nf-msg{ margin:0; }
 #notifyDlg .nf-split .nf-list{ padding:0; }
 #notifyDlg .nf-split .nf-row{ flex-direction:column-reverse; align-items:center; justify-content:center; gap:3px; padding:11px 0; border:none; }
 #notifyDlg .nf-split .nf-row:last-child{ border:none; }
-#notifyDlg .nf-split .nf-v{ font-size:24px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#2f3a55; }
+#notifyDlg .nf-split .nf-v{ font-size:24px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#566280; }
 #notifyDlg .nf-split .nf-k{ font-size:13px; font-weight:600; color:#6b7690; }
 #notifyDlg .nf-split .nf-actions{ justify-content:center; margin-top:24px; }
 @media(max-width:640px){
@@ -5067,7 +5082,7 @@ async function updateVisibleCardsAvailability(){
   padding:12px 0; border:none;
 }
 #confirmDlg .cf-split .nf-row:last-child{ border:none; }
-#confirmDlg .cf-split .nf-v{ font-size:26px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#2f3a55; }
+#confirmDlg .cf-split .nf-v{ font-size:26px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#566280; }
 #confirmDlg .cf-split .nf-k{ font-size:13px; font-weight:600; color:#6b7690; }
 #confirmDlg .cf-split .cf-actions{ margin-top:0; justify-content:center; }
 #confirmDlg .cf-split .cf-btn.cf-primary{ flex:0 1 auto; min-width:300px; }
