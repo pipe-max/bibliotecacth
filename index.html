@@ -4294,7 +4294,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 
         <label class="rv-field is-disabled" id="rvGradeField">
           <span class="rv-labelrow"><span class="rv-label">Grado</span><small class="rv-hint">solo si eres estudiante</small></span>
-          <input id="rvGrade" class="rv-input" placeholder="Ej: 9°" autocomplete="off" disabled/>
+          <input id="rvGrade" class="rv-input" placeholder="Ej: 9° Alef" autocomplete="off" disabled/>
         </label>
         <label class="rv-field is-required">
           <span class="rv-label">Fecha de devolución</span>
@@ -7844,9 +7844,9 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 .rs-box{ position:fixed; z-index:2147483000; display:none; background:#fff; border:1px solid #dde3ec; border-radius:14px; padding:6px;
   box-shadow:8px 8px 22px rgba(120,132,160,.28), -4px -4px 12px rgba(255,255,255,.9); max-height:300px; overflow-y:auto; font-family:'Inter',system-ui,sans-serif; }
 .rs-box.open{ display:block; }
-.rs-box .rs-item{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#38425c; font-size:15px; }
+.rs-box .rs-item{ display:flex; flex-direction:column; align-items:flex-start; gap:5px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#38425c; font-size:15px; }
 .rs-box .rs-item.on, .rs-box .rs-item:hover{ background:#edf0f6; }
-.rs-box .rs-name{ font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rs-box .rs-name{ font-weight:700; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
 .rs-box .rs-name b{ color:#0284c7; font-weight:800; }
 .rs-box .rs-meta{ flex:none; font-size:12px; font-weight:700; color:#6b7690; background:#e6ebf4; border-radius:999px; padding:3px 10px; }
 .rs-box .rs-foot{ padding:6px 12px 4px; font-size:12px; color:#8a94ab; }
@@ -7988,7 +7988,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       </label>
       <label class="cb-field" id="cbGradeField">
         <span class="cb-label">Grado <small>solo si es estudiante</small></span>
-        <input id="cbGrade" class="cb-input" placeholder="Ej: 9°" autocomplete="off" maxlength="10" disabled/>
+        <input id="cbGrade" class="cb-input" placeholder="Ej: 9° Alef" autocomplete="off" maxlength="14" disabled/>
       </label>
       <label class="cb-field">
         <span class="cb-label">Debe devolverlo el</span>
