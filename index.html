@@ -4049,6 +4049,16 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-input:focus, #reserveDlg .rv-select:focus{ border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2); }
 #reserveDlg .rv-select{ padding-right:40px; background-position:calc(100% - 20px) calc(50% - 3px), calc(100% - 14px) calc(50% - 3px); background-size:6px 6px, 6px 6px; }
 #reserveDlg .rv-disabled{ opacity:.6; background:#f1f5f9; }
+#reserveDlg .rv-stepper{ display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:8px; align-items:stretch; }
+#reserveDlg .rv-stepper .rv-input{ text-align:center; -moz-appearance:textfield; appearance:textfield; }
+#reserveDlg .rv-stepper .rv-input::-webkit-outer-spin-button, #reserveDlg .rv-stepper .rv-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+#reserveDlg .rv-step{
+  border:1px solid #e2e8f0; background:#fff; border-radius:10px; font:700 20px/1 'Inter',sans-serif; color:#0f172a; cursor:pointer;
+  box-shadow:0 2px 6px rgba(2,8,23,.06); transition:background .15s, border-color .15s, box-shadow .15s;
+}
+#reserveDlg .rv-step:hover:not([disabled]){ border-color:#b8c9e0; box-shadow:0 2px 8px rgba(2,8,23,.12); }
+#reserveDlg .rv-step:active:not([disabled]){ transform:translateY(1px); }
+#reserveDlg .rv-step[disabled]{ opacity:.4; cursor:not-allowed; box-shadow:none; }
 #reserveDlg .rv-actions{ justify-content:flex-end; gap:8px; margin-top:14px; }
 #reserveDlg .rv-btn{
   height:40px; padding:0 22px; border-radius:var(--radius-sm,12px); font-family:'Inter',sans-serif; font-size:13px; font-weight:700;
@@ -4119,10 +4129,14 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
           <span class="rv-label">Fecha de devolución</span>
           <input id="rvDate" class="rv-input" type="date"/>
         </label>
-        <label class="rv-field is-required">
-          <span class="rv-labelrow"><span class="rv-label">Cantidad de ejemplares</span><small class="rv-hint" id="rvQtyNote">disponibles: —</small></span>
-          <input id="rvQty" class="rv-input" type="number" min="1" value="1"/>
-        </label>
+        <div class="rv-field is-required">
+          <span class="rv-labelrow"><label class="rv-label" for="rvQty">Cantidad de ejemplares</label><small class="rv-hint" id="rvQtyNote">disponibles: —</small></span>
+          <div class="rv-stepper">
+            <button type="button" id="rvQtyMinus" class="rv-step" aria-label="Menos ejemplares">−</button>
+            <input id="rvQty" class="rv-input" type="number" min="1" value="1" inputmode="numeric"/>
+            <button type="button" id="rvQtyPlus" class="rv-step" aria-label="Más ejemplares">+</button>
+          </div>
+        </div>
         <label class="rv-field">
           <span class="rv-label">Observaciones</span>
           <input id="rvObs" class="rv-input" placeholder="Opcional" autocomplete="off"/>
@@ -4165,6 +4179,24 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
     }
   }
 
+  // Botones − / + de la cantidad de ejemplares
+  function rvSyncQty(){
+    const q = document.getElementById('rvQty'), m = document.getElementById('rvQtyMinus'), pl = document.getElementById('rvQtyPlus');
+    if(!q || !m || !pl) return;
+    const v = parseInt(q.value || '1', 10) || 1, max = parseInt(q.max || '99', 10) || 99;
+    m.disabled = v <= 1; pl.disabled = v >= max;
+  }
+  document.addEventListener('click', function(e){
+    const b = e.target.closest && e.target.closest('#rvQtyMinus, #rvQtyPlus');
+    if(!b || b.disabled) return;
+    const q = document.getElementById('rvQty'); if(!q) return;
+    const max = parseInt(q.max || '99', 10) || 99;
+    const cur = parseInt(q.value || '1', 10) || 1;
+    q.value = String(Math.max(1, Math.min(max, cur + (b.id === 'rvQtyPlus' ? 1 : -1))));
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  document.addEventListener('input', function(e){ if(e.target && e.target.id === 'rvQty') rvSyncQty(); });
+
   function openReserveDialogUnified(maxQty){
     return new Promise((resolve, reject)=>{
       const dlg      = document.getElementById('reserveDlg');
@@ -4201,6 +4233,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       name.value=''; role.value=''; grade.value=''; grade.disabled=true; grade.classList.add('rv-disabled'); gradeField?.classList.add('is-disabled');
       qty.value='1'; qty.min='1'; qty.max= maxQty || 99;
       if(qtyNote) qtyNote.textContent = maxQty ? `disponibles: ${maxQty}` : 'disponibles: —';
+      rvSyncQty();
       obs.value='';
       ok.disabled = true;
       // Fecha por defecto: hoy + 14 días
