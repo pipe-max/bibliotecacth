@@ -8034,15 +8034,15 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #lgCb .cb-stat.s3{ background:#f7e1e1; color:#a13d3d; }
 #lgCb .cb-grid6{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; margin:0 2px 28px; }
 #lgCb .cb-unit{ background:#edf0f6; border-radius:18px; padding:14px 14px 16px; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; display:flex; flex-direction:column; gap:12px; min-width:0; }
-#lgCb .cb-unit-h{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
-#lgCb .cb-unit-h .lg-pill{ order:3; flex-basis:100%; width:fit-content; flex:none; font-size:12px; padding:3px 11px; }
+#lgCb .cb-unit-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+#lgCb .cb-unit-h .lg-pill{ flex:none; font-size:12px; padding:3px 11px; }
 #lgCb .cb-uico{ width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:none; color:#2f8fc9; background:#edf0f6; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
 #lgCb .cb-unit.st-free .cb-uico{ color:#2f6b4a; background:#e1f1e8; }
 #lgCb .cb-unit.st-out .cb-uico{ color:#7a5a12; background:#f4ecd3; }
 #lgCb .cb-unit.st-late .cb-uico{ color:#a13d3d; background:#f7e1e1; }
-#lgCb .cb-ut{ min-width:0; flex:1; }
+#lgCb .cb-ut{ min-width:0; margin-top:-2px; }
 #lgCb .cb-ut b{ display:block; font:800 15px 'Inter',sans-serif; color:#38425c; white-space:nowrap; }
-#lgCb .cb-ut small{ font:600 12px 'Inter',sans-serif; color:#8a94ab; }
+#lgCb .cb-ut small{ display:block; margin-top:2px; font:600 12.5px 'Inter',sans-serif; color:#8a94ab; }
 #lgCb .cb-who{ font:500 13px/1.45 'Inter',sans-serif; color:#566280; flex:1; }
 #lgCb .cb-who strong{ display:block; font:800 14.5px/1.25 'Inter',sans-serif; color:#38425c; word-break:break-word; }
 #lgCb .cb-who .cb-rol{ display:inline-block; margin:6px 0 10px; padding:3px 11px; border-radius:999px; background:#e6ebf4; color:#566280; font:700 12px 'Inter',sans-serif; }
@@ -8184,7 +8184,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     } else if(libre){
       cls = 'st-free';
       pill = '<span class="lg-pill ok">Disponible</span>';
-      who = '<div class="cb-libre">' + CHECK + '<span>Listo para prestar</span></div>';
+      who = '';
       btn = '<button type="button" class="cb-go loan" data-act="loan" data-id="' + esc(e.id) + '">Prestar</button>';
     } else {
       cls = '';
@@ -8192,8 +8192,9 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       who = '<div class="cb-nodisp">' + (e.estado === 'prestado' ? 'Está prestado desde la intranet (Gestión TI).' : 'No se puede prestar en este momento.') + '</div>';
       btn = '<button type="button" class="cb-go" disabled>No disponible</button>';
     }
-    return '<div class="cb-unit ' + cls + '"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span><div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small></div>' + pill + '</div>'
-      + '<div class="cb-who">' + who + '</div>' + btn + '</div>';
+    return '<div class="cb-unit ' + cls + '"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span>' + pill + '</div>'
+      + '<div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small></div>'
+      + (who ? '<div class="cb-who">' + who + '</div>' : '') + btn + '</div>';
   }
   function paint(){
     let h = '<div class="cb-top"><p>Lo que prestes aquí queda también en Gestión TI › Préstamos de la intranet, con la firma de quien lo recibe.</p>'
