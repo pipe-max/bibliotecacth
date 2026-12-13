@@ -734,7 +734,7 @@ function showTab(t){
   if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "categorias") CatRev.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
 }
 async function refreshBadge(){
-  try{ const r = await get("libros?select=id&activo=is.true&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
+  Portadas.counts();
   CatRev.badge();
 }
 
@@ -918,11 +918,25 @@ const Libros = (() => {
 /* ===================== Portadas: con error + búsqueda automática ===================== */
 const Portadas = (() => {
   const root = () => $("#tab-portadas");
-  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map();
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map(), cntErr = null, cntSin = null;
+  // Cuántos libros necesitan portada: los que fallaron (con error) + los que nunca tuvieron.
+  function paintCounts(){
+    const fmt = n => n == null ? "·" : Math.max(0, n).toLocaleString("es");
+    const a = $("#pvNErr"), b = $("#pvNSin"), t = $("#nPortadas");
+    if(a) a.textContent = fmt(cntErr); if(b) b.textContent = fmt(cntSin);
+    if(t) t.textContent = (cntErr == null || cntSin == null) ? "?" : fmt(cntErr + cntSin);
+  }
+  async function counts(){
+    try{
+      const [e, n] = await Promise.all([get("libros?select=id&activo=is.true&portada_error=not.is.null&limit=1", { count: true }), get("libros?select=id&activo=is.true&portada_url=is.null&limit=1", { count: true })]);
+      cntErr = e.total ?? 0; cntSin = n.total ?? 0;
+    }catch(_){ cntErr = cntSin = null; }
+    paintCounts();
+  }
   function init(){
     root().innerHTML = `<div class="card">
       <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
-        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error</button><button data-m="auto">Sin portada · buscar automáticamente</button></div></div>
+        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error <span class="n" id="pvNErr">·</span></button><button data-m="auto">Sin portada · buscar automáticamente <span class="n" id="pvNSin">·</span></button></div></div>
       <div id="pvErrBox">
         <div class="row" style="justify-content:space-between"><p class="hint" style="margin:0">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
           <button class="btn sm" id="pvRef">${ic('refresh-cw')} Actualizar</button></div>
@@ -954,7 +968,7 @@ const Portadas = (() => {
     const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       const r = await get("libros?select=id,titulo,autor,editorial,isbn,portada_url,portada_origen,portada_error&activo=is.true&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
-      $("#nPortadas").textContent = r.total ?? r.data.length;
+      cntErr = r.total ?? r.data.length; paintCounts();
       if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay portadas por revisar.</div>`; $("#pvPager").innerHTML = ""; return; }
       L.innerHTML = r.data.map(b => { const o = safeUrl(b.portada_origen || b.portada_url);
         return `<div class="item" data-id="${b.id}">
@@ -1070,7 +1084,7 @@ const Portadas = (() => {
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); after();
     }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
-  const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); const n = parseInt($("#nPortadas").textContent, 10); if(!isNaN(n)) $("#nPortadas").textContent = Math.max(0, n-1); toast("Listo"); };
+  const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); if(cntErr != null) cntErr--; paintCounts(); toast("Listo"); };
   async function upload(input){
     const f = input.files[0]; if(!f) return; const id = input.dataset.up;
     try{ toast("Subiendo…"); const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
@@ -1105,7 +1119,7 @@ const Portadas = (() => {
     const T = norm((theirs || []).join(" "));
     return toks.some(t => T.includes(t));
   }
-  const autoDone = id => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada"); };
+  const autoDone = id => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; if(cntSin != null) cntSin--; paintCounts(); $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada"); };
   function autoFilter(){
     const col = $("#paCol").value, pri = $("#paPri").value; let sel = "id,titulo,autor,editorial,isbn", q = "";
     if(col) q += "&coleccion=eq." + col;
@@ -1120,7 +1134,7 @@ const Portadas = (() => {
     try{
       const r = await get(`${autoFilter()}&limit=${APAGE}&offset=${aPage*APAGE}`, { count: true });
       aTotal = r.total ?? r.data.length;
-      $("#paCount").textContent = `${aTotal.toLocaleString("es")} libros sin portada`;
+      $("#paCount").textContent = `${aTotal.toLocaleString("es")} libros sin portada con este filtro`;
       const last = Math.max(0, Math.ceil(aTotal / APAGE) - 1);
       $("#paPager").innerHTML = `<span>Página ${aPage+1} de ${last+1}</span><button class="btn sm" id="paA" ${aPage<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="paB" ${aPage>=last?"disabled":""}>${ic('arrow-right')}</button>`;
       $("#paA").onclick = () => { aPage--; loadAuto(); }; $("#paB").onclick = () => { aPage++; loadAuto(); };
@@ -1155,7 +1169,7 @@ const Portadas = (() => {
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); autoDone(id);
     }catch(e){ if(el) el.style.opacity = ""; toast(e.message, true); }
   }
-  return { init, load };
+  return { init, load, counts };
 })();
 
 /* ===================== Portada del sitio: banner + tarjetas ===================== */
