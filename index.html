@@ -816,6 +816,16 @@
   #dlg .cover-wrap .kv-disp{order:-1}
   #dlg .cover-wrap .kv-disp, #dlg .cover-wrap .kv-disp #fDisp{font-weight:800}
   #dlg .cover-wrap .kv-btn .value{font-weight:800}
+  /* En manos de: píldoras pastel con ícono de persona */
+  #dlg #fEnManosde.chips{ display:flex; flex-wrap:wrap; gap:10px; }
+  #dlg .mano-chip{
+    display:inline-flex; align-items:center; gap:8px; padding:7px 15px 7px 11px;
+    background:#e4ecfb; border:1px solid #cdd9f1; border-radius:999px;
+    color:#3d4a6b; font-size:15px; font-weight:700; line-height:1.2;
+  }
+  #dlg .mano-chip svg{ flex:none; color:#5a7bc8; }
+  #dlg .mano-x{ font-size:12.5px; font-weight:600; color:#6b7690; }
+  #dlg .mano-c{ font-size:12px; font-weight:800; color:#fff; background:#7e96d0; border-radius:999px; padding:1px 7px; }
   @media(min-width:821px){
     #dlg .detail{ align-items:flex-start !important; }
     /* la columna de tarjetas se estira hasta la altura de la tarjeta de la portada; la sinopsis absorbe el espacio sobrante */
@@ -2070,6 +2080,21 @@ function validCover(url){
   return url;
 }
 
+// "En manos de": una píldora por persona, con ícono de usuario (Lucide user-round-check)
+window.renderEnManos = function(el, people){
+  if(!el) return;
+  el.textContent = '';
+  el.classList.add('chips');
+  (people || []).forEach(p => {
+    const chip = document.createElement('span'); chip.className = 'mano-chip';
+    chip.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></svg>';
+    const n = document.createElement('span'); n.className = 'mano-n'; n.textContent = p.n || '—'; chip.appendChild(n);
+    const extra = [p.r, p.g].filter(Boolean).join(' · ');
+    if(extra){ const x = document.createElement('span'); x.className = 'mano-x'; x.textContent = extra; chip.appendChild(x); }
+    if(p.cnt > 1){ const c = document.createElement('span'); c.className = 'mano-c'; c.textContent = '×' + p.cnt; chip.appendChild(c); }
+    el.appendChild(chip);
+  });
+};
 function updateAvail(){
   try{
     const num = id => { const e = document.getElementById(id); return e ? (parseInt(String(e.textContent).replace(/[^0-9-]/g,''), 10) || 0) : 0; };
@@ -2134,14 +2159,14 @@ function openModal(b){
               const _emGrouped = new Map();
               _emItems.forEach(it => {
                 const n = it.borrower || it.usuario || '?';
-                const r = it.rol   ? ` (${it.rol})`   : '';
-                const g = it.grado ? ` · ${it.grado}` : '';
-                const key = n + r + g;
-                _emGrouped.set(key, (_emGrouped.get(key) || 0) + 1);
+                const r = it.rol || '';
+                const g = it.grado || '';
+                const key = n + '|' + r + '|' + g;
+                const cur = _emGrouped.get(key) || { n, r, g, cnt: 0 };
+                cur.cnt++;
+                _emGrouped.set(key, cur);
               });
-              _emEl.textContent = Array.from(_emGrouped.entries()).map(([label, cnt]) =>
-                cnt > 1 ? `${label} ×${cnt}` : label
-              ).join(' · ');
+              window.renderEnManos(_emEl, Array.from(_emGrouped.values()));
             } else {
               _emEl.textContent = '—';
               _emRow.style.display = 'none';
@@ -2309,14 +2334,14 @@ function openModal(b){
               const _rlGrouped = new Map();
               items.forEach(it => {
                 const n = it.borrower || it.usuario || '—';
-                const r = it.rol   ? ` (${it.rol})`   : '';
-                const g = it.grado ? ` · ${it.grado}` : '';
-                const k = n + r + g;
-                _rlGrouped.set(k, (_rlGrouped.get(k) || 0) + 1);
+                const r = it.rol || '';
+                const g = it.grado || '';
+                const k = n + '|' + r + '|' + g;
+                const cur = _rlGrouped.get(k) || { n, r, g, cnt: 0 };
+                cur.cnt++;
+                _rlGrouped.set(k, cur);
               });
-              enManosEl.textContent = Array.from(_rlGrouped.entries())
-                .map(([label, cnt]) => cnt > 1 ? `${label} ×${cnt}` : label)
-                .join(' · ');
+              window.renderEnManos(enManosEl, Array.from(_rlGrouped.values()));
               enManosRow.style.display = '';
             } else {
               enManosRow.style.display = 'none';
