@@ -1410,20 +1410,85 @@ const Repetidos = (() => {
 /* ===================== Categorías por revisar ===================== */
 const CatRev = (() => {
   const root = () => $("#tab-categorias"); const PER = 25;
-  let rows = [], page = 0, total = 0, conf = "";
-  async function badge(){ try{ const r = await get("libros?select=id&activo=is.true&categoria_sugerida=not.is.null&limit=1", { count: true }); const n = $("#nCat"); if(n) n.textContent = r.total ?? "0"; }catch(_){ const n = $("#nCat"); if(n) n.textContent = "?"; } }
+  let rows = [], page = 0, total = 0, conf = "", view = "sug", lomoAll = null;
+  async function badge(){ loadLomoAll().catch(() => {}); try{ const r = await get("libros?select=id&activo=is.true&categoria_sugerida=not.is.null&limit=1", { count: true }); const n = $("#nCat"); if(n) n.textContent = r.total ?? "0"; }catch(_){ const n = $("#nCat"); if(n) n.textContent = "?"; } }
   function init(){
     root().innerHTML = `<div class="card">
-      <div class="sec-title">${chead('tags','teal','Categorías por revisar','Sugeridas a partir del título y el autor: tú decides')}
-        <div class="seg" id="crSeg"><button data-c="" class="on">Todas</button><button data-c="alta">Seguras</button><button data-c="media">Dudosas</button></div></div>
-      <p class="hint">Cada libro trae una categoría sugerida (de la lista de la bibliotecóloga). Cámbiala si no es la correcta y pulsa <b>Aprobar</b>. <b>Descartar</b> quita la sugerencia y deja el libro como estaba.</p>
+      <div class="sec-title">${chead('tags','teal','Categorías por revisar','Tú decides: el sistema solo sugiere')}
+        <div class="seg" id="crView"><button data-v="sug" class="on">Sugeridas por el sistema</button><button data-v="lomo">No coinciden con el número del lomo <span class="n" id="nLomo">·</span></button></div></div>
+      <div id="crSugBox"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><div class="seg" id="crSeg"><button data-c="" class="on">Todas</button><button data-c="alta">Seguras</button><button data-c="media">Dudosas</button></div></div></div>
+      <p class="hint" id="crHint"></p>
       <div class="row" style="margin-bottom:10px"><button class="btn primary" id="crAll">${ic('check')} Aprobar las seguras de esta página</button><span class="sub" id="crInfo"></span></div>
       <div id="crList" class="items"></div><div class="pager" id="crPager"></div></div>`;
     $("#crSeg").onclick = e => { const b = e.target.closest("button[data-c]"); if(!b) return; $$("#crSeg button").forEach(x => x.classList.toggle("on", x === b)); conf = b.dataset.c; page = 0; load(); };
     $("#crAll").onclick = approveSafe;
-    badge();
+    $("#crView").onclick = e => { const b = e.target.closest("button[data-v]"); if(!b) return; $$("#crView button").forEach(x => x.classList.toggle("on", x === b)); view = b.dataset.v; page = 0; load(); };
+    setHint(); badge();
+  }
+  function setHint(){
+    $("#crHint").innerHTML = view === "lomo"
+      ? `Aquí están los libros cuya <b>categoría no coincide con el número del lomo</b> (la columna Clasificación de tu Excel). Por ejemplo, un lomo <b>303.3</b> es de Ciencias sociales, pero el libro dice Filosofía. Mira el libro y decide: <b>Cambiar</b> a la categoría que corresponde al número, o <b>Dejar como está</b> si la categoría actual es la correcta (los infantiles con “I” no aparecen aquí).`
+      : `Cada libro trae una categoría sugerida (de tu lista de 13). Cámbiala si no es la correcta y pulsa <b>Aprobar</b>. <b>Descartar</b> quita la sugerencia y deja el libro como estaba.`;
+    $("#crSugBox").classList.toggle("hidden", view === "lomo"); $("#crAll").classList.toggle("hidden", view === "lomo");
+  }
+
+  // Número del lomo -> categoría de la lista de 13 (primer dígito Dewey, con prefijos de letras como I, J, HEB)
+  const DEWEY = { 0: "Generalidades", 1: "Filosofía y psicología", 2: "Religión", 3: "Ciencias sociales", 4: "Lingüística", 5: "Ciencias exactas y naturales", 6: "Ciencias aplicadas", 7: "Arte y deportes", 8: "Literatura", 9: "Historia y geografía" };
+  function lomoMismatch(b){
+    const m = /^[A-Za-z]{0,3}\s*(\d)/.exec(String(b.clasificacion || "").trim()); if(!m || !b.categoria) return null;
+    const exp = DEWEY[+m[1]]; if(!exp) return null;
+    if(+m[1] === 8) return b.categoria.startsWith("Literatura") ? null : exp;
+    if(b.categoria === exp) return null;
+    if(b.categoria === "Literatura infantil" && (b.coleccion === "infantil" || /^I\s/.test(b.clasificacion))) return null;   // regla de la bibliotecaria: lo infantil va en Literatura infantil
+    if(b.categoria === "Literatura juvenil" && /^J/.test(b.clasificacion)) return null;
+    return exp;
+  }
+  async function loadLomoAll(){
+    const out = []; let off = 0;
+    for(;;){
+      const r = await get(`libros?select=id,titulo,autor,coleccion,clasificacion,categoria,portada_url&activo=is.true&categoria_confirmada=is.false&categoria=not.is.null&clasificacion=not.is.null&order=titulo.asc,id.asc&limit=1000&offset=${off}`);
+      out.push(...r.data); if(r.data.length < 1000) break; off += 1000;
+    }
+    lomoAll = out.map(b => ({ ...b, esperado: lomoMismatch(b) })).filter(b => b.esperado);
+    const n = $("#nLomo"); if(n) n.textContent = lomoAll.length;
+  }
+  async function loadLomo(){
+    const L = $("#crList"); L.innerHTML = `<div class="empty">Comparando categorías con el número del lomo…</div>`;
+    try{
+      if(!lomoAll) await loadLomoAll();
+      total = lomoAll.length; rows = lomoAll.slice(page * PER, page * PER + PER);
+      if(!rows.length && page > 0){ page--; return loadLomo(); }
+      renderLomo();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function renderLomo(){
+    const L = $("#crList"), last = Math.max(0, Math.ceil(total / PER) - 1);
+    $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`;
+    if(!rows.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} Todas las categorías coinciden con el número del lomo.</div>`; $("#crPager").innerHTML = ""; return; }
+    L.innerHTML = rows.map(b => `<div class="item crow" data-id="${b.id}">
+      <div class="thumb">${coverHtml(b.portada_url)}</div>
+      <div class="body"><button class="tit" data-ed="${b.id}">${esc(b.titulo)}</button>
+        <div class="sub">${esc(b.autor || "—")} · ${esc(colName(b.coleccion))}</div>
+        <div class="sub">Lomo: <b>${esc(b.clasificacion)}</b> · Categoría actual: <b>${esc(b.categoria.length > 40 ? b.categoria.slice(0, 40) + "…" : b.categoria)}</b></div></div>
+      <div class="sel"><span class="sub">Según el número:</span><select data-cat>${opts(b.esperado)}</select>
+        <button class="btn sm primary" data-chg="${b.id}">Cambiar</button><button class="btn sm" data-keep="${b.id}">Dejar como está</button></div></div>`).join("");
+    $("#crPager").innerHTML = `<span>Página ${page + 1} de ${last + 1}</span><button class="btn sm" id="crA" ${page <= 0 ? "disabled" : ""}>${ic('arrow-left')}</button><button class="btn sm" id="crB" ${page >= last ? "disabled" : ""}>${ic('arrow-right')}</button>`;
+    $("#crA").onclick = () => { page--; loadLomo(); scrollTo(0, 0); }; $("#crB").onclick = () => { page++; loadLomo(); scrollTo(0, 0); };
+    $$("#crList [data-chg]").forEach(b => b.onclick = () => lomoAct(b.dataset.chg, true, b));
+    $$("#crList [data-keep]").forEach(b => b.onclick = () => lomoAct(b.dataset.keep, false, b));
+    $$("#crList [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+  }
+  async function lomoAct(id, change, btn){
+    const el = $(`#crList .crow[data-id="${id}"]`), v = $("select[data-cat]", el).value; btn.disabled = true;
+    try{
+      await patch(`libros?id=eq.${id}`, change ? { categoria: v, categoria_confirmada: true, categoria_sugerida: null, sugerencia_confianza: null } : { categoria_confirmada: true });
+      lomoAll = lomoAll.filter(b => b.id !== id); total = lomoAll.length; rows = rows.filter(r => r.id !== id); el.remove();
+      $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`; const n = $("#nLomo"); if(n) n.textContent = total;
+      toast(change ? "Categoría cambiada" : "Listo, se queda como está"); if(!rows.length) loadLomo();
+    }catch(e){ btn.disabled = false; toast(e.message, true); }
   }
   async function load(){
+    setHint(); if(view === "lomo") return loadLomo();
     const L = $("#crList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       let p = `libros?select=id,titulo,autor,coleccion,categoria,categoria_sugerida,sugerencia_confianza,portada_url&activo=is.true&categoria_sugerida=not.is.null${conf ? "&sugerencia_confianza=eq." + conf : ""}&order=titulo.asc,id.asc&limit=${PER}&offset=${page * PER}`;
