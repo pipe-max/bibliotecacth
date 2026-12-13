@@ -4144,6 +4144,11 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-btn:hover:not([disabled]){ background:#fff; border-color:#b8c9e0; box-shadow:0 2px 8px rgba(2,8,23,.08); }
 #reserveDlg .rv-btn.primary{ background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
 #reserveDlg .rv-btn.primary:hover:not([disabled]){ background:#0284c7; border-color:#0284c7; }
+@media(min-width:821px){
+  #reserveDlg .rv-split{ align-items:stretch; }
+  #reserveDlg .rv-cover-col{ display:flex; }
+  #reserveDlg .rv-cover{ aspect-ratio:auto; height:100%; object-fit:cover; }
+}
 #reserveDlg .rv-card.rv-nocover .rv-split{ grid-template-columns:1fr; }
 #reserveDlg .rv-card.rv-nocover .rv-cover-col{ display:none; }
 @media(max-width:820px){
