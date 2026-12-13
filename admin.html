@@ -297,7 +297,7 @@
           </div>
           <div class="grid3e">
             <div><label class="f">Colección</label>
-              <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
+              <select name="coleccion"></select></div>
             <div><label class="f">Visible al público</label>
               <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
             <div><label class="f">Ejemplares</label><div class="stepper"><button type="button" data-step="-1" aria-label="Menos"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"><button type="button" data-step="1" aria-label="Más"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
@@ -457,6 +457,10 @@ function coverHtml(u, kind){
 }
 const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
+// Colecciones: salen de la tabla public.colecciones (la bibliotecaria solo elige, no inventa)
+let COLS = [];
+const colName = id => (COLS.find(c => c.id === id) || {}).nombre || id || "—";
+const colOpts = (allLabel, sel) => (allLabel ? `<option value="">${esc(allLabel)}</option>` : "") + COLS.map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
 // Diálogos propios (reemplazan confirm() y prompt() del navegador)
 function askDlg({ title, msg, ok = "Aceptar", cancel = "Cancelar", tone = "warn", icon = "triangle-alert", input = null }){
   const d = $("#dlgAsk"), inp = $("#askInput");
@@ -553,6 +557,9 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
     ["dragleave","drop"].forEach(t => col.addEventListener(t, e => { e.preventDefault(); if(t === "dragleave" && col.contains(e.relatedTarget)) return; big.classList.remove("drag"); }));
     col.addEventListener("drop", e => { const f = imgFrom(e.dataTransfer); if(f && d._onFile) d._onFile(f); else toast("Eso no parece una imagen.", true); });
   });
+  try{ COLS = await get("colecciones?select=id,nombre,descripcion,orden,activa&activa=is.true&order=orden.asc"); }catch(_){ COLS = [{ id: "general", nombre: "General" }]; }
+  if(Array.isArray(COLS) === false) COLS = (COLS && COLS.data) || [];
+  $("#fLibro select[name=coleccion]").innerHTML = colOpts();
   Libros.init(); Portadas.init(); Repetidos.init(); Home.init(); Raros.init();
   refreshBadge();
 })();
@@ -577,7 +584,7 @@ const Libros = (() => {
         <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
-          <select id="lbCol"><option value="">Todas las colecciones</option><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select>
+          <select id="lbCol">${colOpts("Todas las colecciones")}</select>
           <select id="lbCat"><option value="">Cualquier categoría</option><option value="infantil">Categoría infantil</option><option value="sincat">Sin categoría</option></select>
           <select id="lbVis"><option value="true">Solo visibles</option><option value="">Visibles y ocultos</option><option value="false">Solo ocultos</option></select>
           <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
@@ -619,7 +626,7 @@ const Libros = (() => {
         r.data.map(b => `<tr>
           <td><div class="thumb">${coverHtml(b.portada_url)}</div></td>
           <td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td>
-          <td><span class="pill">${esc(b.coleccion)}</span></td>
+          <td><span class="pill">${esc(colName(b.coleccion))}</span></td>
           <td style="white-space:nowrap">${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
           <td>${b.activo ? `<span class="pill ok">Visible</span>` : `<span class="pill off">Oculto</span>`}${b.portada_error ? ` <span class="pill warn" title="${esc(b.portada_error)}">Portada con error</span>` : ""}</td>
           <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
@@ -742,7 +749,7 @@ const Portadas = (() => {
       <div id="pvAutoBox" class="hidden">
         <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Open Library</b> por título y autor y te muestra posibles portadas. Las marcadas <b>Segura</b> coinciden en título y autor; revisa igual las demás antes de elegir. Al aceptar, la imagen se copia a nuestro servidor.</div></div>
         <div class="row" style="margin-bottom:12px">
-          <select id="paCol"><option value="general">Colección General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option><option value="">Todas</option></select>
+          <select id="paCol">${colOpts("Todas las colecciones", "general")}</select>
           <button class="btn primary" id="paSafe">${ic('check')} Aprobar las seguras de esta página</button>
           <span class="grow"></span><span class="sub" id="paCount"></span>
         </div>
@@ -1122,7 +1129,7 @@ const Repetidos = (() => {
       <div class="grp-h">${esc(g.rows[0].titulo)} <span class="pill warn">${g.rows.length} copias</span></div>
       ${g.rows.map((r, i) => `<label class="prow"><input type="radio" name="k${gi}" value="${r.id}" ${i === 0 ? "checked" : ""}>
         <div class="thumb" style="width:30px;height:42px">${coverHtml(r.portada_url)}</div>
-        <div class="body"><div><span class="pill">${esc(r.coleccion)}</span> <b>${esc(r.titulo)}</b></div><div class="meta">${esc(r.autor || "—")} · ${r.en_prestamo}/${r.ejemplares} en préstamo</div></div>
+        <div class="body"><div><span class="pill">${esc(colName(r.coleccion))}</span> <b>${esc(r.titulo)}</b></div><div class="meta">${esc(r.autor || "—")} · ${r.en_prestamo}/${r.ejemplares} en préstamo</div></div>
         <span class="sub">${i === 0 ? "Sugerido para conservar" : ""}</span></label>`).join("")}
       <div class="acts">
         <button class="btn sm primary" data-m="0" data-g="${gi}">${ic('copy')} Es la misma copia: fusionar</button>
@@ -1220,7 +1227,7 @@ const Raros = (() => {
     try{
       const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.Fusionado*)&order=titulo.asc&limit=100", { count: true });
       if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
-      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(b.coleccion)}</span></td>
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
         <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#rrOcultos [data-on]").forEach(b => b.onclick = async () => { try{ await patch(`libros?id=eq.${b.dataset.on}`, { activo: true }); toast("Visible"); ocultos(); }catch(e){ toast(e.message, true); } });
       $$("#rrOcultos [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
