@@ -4123,6 +4123,38 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
   #reserveDlg .rv-split{ grid-template-columns:1fr; align-items:start; }
   #reserveDlg .rv-cover-col{ width:150px; margin:0 auto; }
 }
+/* --- Reserva: efecto neumórfico (igual que la ficha del libro) --- */
+#reserveDlg .rv-card{ background:#edf0f6; }
+#reserveDlg .rv-head{ border-bottom-color:#dde2eb; }
+#reserveDlg .rv-field{
+  background:#edf0f6; border:1px solid rgba(255,255,255,.55); border-radius:16px; padding:14px 16px;
+  box-shadow:7px 7px 16px #d0d6e2, -7px -7px 16px #ffffff;
+}
+#reserveDlg .rv-field:hover{ border-color:rgba(255,255,255,.55); }
+#reserveDlg .rv-input, #reserveDlg .rv-select{
+  background:#e9edf4; border:1px solid transparent; border-radius:12px;
+  box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff;
+}
+#reserveDlg .rv-input:focus, #reserveDlg .rv-select:focus{
+  border-color:#0ea5e9; box-shadow:inset 2px 2px 5px #d0d6e2, inset -2px -2px 5px #ffffff, 0 0 0 3px rgba(14,165,233,.2);
+}
+#reserveDlg .rv-disabled{ opacity:.55; background:#e4e8ef; box-shadow:none; }
+#reserveDlg .rv-step{
+  background:#edf0f6; border:1px solid rgba(255,255,255,.6); border-radius:12px;
+  box-shadow:4px 4px 9px #d0d6e2, -4px -4px 9px #ffffff;
+}
+#reserveDlg .rv-step:hover:not([disabled]){ box-shadow:5px 5px 12px #c9d0de, -5px -5px 12px #ffffff; }
+#reserveDlg .rv-step:active:not([disabled]){ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff; transform:none; }
+#reserveDlg .rv-step[disabled]{ box-shadow:none; opacity:.4; }
+#reserveDlg .rv-btn{
+  background:#edf0f6; border:1px solid rgba(255,255,255,.6);
+  box-shadow:5px 5px 12px #d0d6e2, -5px -5px 12px #ffffff;
+}
+#reserveDlg .rv-btn:hover:not([disabled]){ background:#edf0f6; border-color:rgba(255,255,255,.6); box-shadow:6px 6px 14px #c9d0de, -6px -6px 14px #ffffff; }
+#reserveDlg .rv-btn:active:not([disabled]){ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff; }
+#reserveDlg .rv-btn.primary{ background:#0ea5e9; border-color:#0ea5e9; box-shadow:5px 5px 12px #c4cfdf, -4px -4px 10px #ffffff; }
+#reserveDlg .rv-btn.primary:hover:not([disabled]){ background:#0284c7; border-color:#0284c7; }
+#reserveDlg .rv-btn.primary[disabled]{ box-shadow:none; }
 /* ===== Fin ventana de reserva ===== */
 
 /* === Forzar siempre tema claro en dashboard === */
