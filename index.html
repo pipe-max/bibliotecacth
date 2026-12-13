@@ -7450,7 +7450,19 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       setTimeout(() => f.remove(), 60000);
     }, 400);
   }
-  function exportReview(){ printHtml(reviewHTML()); }
+  // El botón se transforma mientras se arma el PDF y, al terminar, se abre la ventana de impresión
+  async function morphPrint(btn, build){
+    if(!btn || !window.cthMorph || btn.__mb){ printHtml(build()); return; }
+    window.cthMorph.start(btn);
+    let html;
+    try{ html = build(); }
+    catch(err){ console.error(err); await window.cthMorph.end(btn, false); window.cthMorph.reset(btn); return; }
+    await window.cthMorph.end(btn, true, 450);
+    await window.cthMorph.celebrate(btn, 'PDF listo', [], 800);
+    window.cthMorph.reset(btn);
+    printHtml(html);
+  }
+  function exportReview(){ morphPrint(document.getElementById('stVPrint'), reviewHTML); }
 
   // Morosos por grado: para pasarle a cada director de grupo la lista de sus estudiantes con libros vencidos
   function gradeOf(x){
@@ -7489,17 +7501,8 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       ${blocks || '<p>No hay préstamos vencidos.</p>'}
     </body></html>`;
   }
-  function exportByGrade(){ printHtml(gradeHTML()); }
-  function exportPdf(){
-    const f = document.createElement('iframe');
-    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
-    document.body.appendChild(f);
-    f.contentDocument.open(); f.contentDocument.write(reportHTML()); f.contentDocument.close();
-    setTimeout(() => {
-      try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){}
-      setTimeout(() => f.remove(), 60000);
-    }, 400);
-  }
+  function exportByGrade(){ morphPrint(document.getElementById('stVGrade'), gradeHTML); }
+  function exportPdf(){ morphPrint(document.getElementById('stPdf'), reportHTML); }
 
   async function loadStats(){
     const box = document.getElementById('statsContent');
