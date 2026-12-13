@@ -285,7 +285,7 @@
           </div>
           <div class="grid3e">
             <div><label class="f">Colección</label>
-              <select name="coleccion"><option value="general">General</option><option value="anuarios">Anuarios</option><option value="infantil" disabled hidden>Infantil (antigua)</option></select></div>
+              <select name="coleccion"><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select></div>
             <div><label class="f">Visible al público</label>
               <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
             <div><label class="f">Ejemplares</label><div class="stepper"><button type="button" data-step="-1" aria-label="Menos"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"><button type="button" data-step="1" aria-label="Más"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
@@ -542,9 +542,9 @@ const Libros = (() => {
         <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
-          <select id="lbCol"><option value="">Todas las colecciones</option><option value="general">General</option><option value="anuarios">Anuarios</option></select>
+          <select id="lbCol"><option value="">Todas las colecciones</option><option value="general">General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option></select>
           <select id="lbCat"><option value="">Cualquier categoría</option><option value="infantil">Categoría infantil</option><option value="sincat">Sin categoría</option></select>
-          <select id="lbVis"><option value="">Visibles y ocultos</option><option value="true">Solo visibles</option><option value="false">Solo ocultos</option></select>
+          <select id="lbVis"><option value="true">Solo visibles</option><option value="">Visibles y ocultos</option><option value="false">Solo ocultos</option></select>
           <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
         </div>
         <div id="lbList" style="margin-top:12px"></div>
@@ -707,7 +707,7 @@ const Portadas = (() => {
       <div id="pvAutoBox" class="hidden">
         <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Open Library</b> por título y autor y te muestra posibles portadas. Las marcadas <b>Segura</b> coinciden en título y autor; revisa igual las demás antes de elegir. Al aceptar, la imagen se copia a nuestro servidor.</div></div>
         <div class="row" style="margin-bottom:12px">
-          <select id="paCol"><option value="general">Colección General (la que ve el público)</option><option value="anuarios">Anuarios</option><option value="">Todas</option></select>
+          <select id="paCol"><option value="general">Colección General</option><option value="infantil">Infantil</option><option value="anuarios">Anuarios</option><option value="">Todas</option></select>
           <button class="btn primary" id="paSafe">${ic('check')} Aprobar las seguras de esta página</button>
           <span class="grow"></span><span class="sub" id="paCount"></span>
         </div>
@@ -1139,11 +1139,11 @@ const Raros = (() => {
       <div class="card">${chead('eye-off','teal','Libros ocultos')}
         <p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error. (Los repetidos que fusionaste no se listan aquí.)</p>
         <div id="rrOcultos"></div></div>
-      <div class="card">${chead('library','blue','Anuarios, infantiles y sin categoría')}
-        <p class="hint">Los libros infantiles ya están dentro de la colección General: se reconocen por su <b>categoría</b> (por ejemplo “Literatura infantil”). Los <b>anuarios</b> están guardados pero aún no se muestran al público. Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
+      <div class="card">${chead('library','blue','Anuarios, infantil y sin categoría')}
+        <p class="hint">Los libros infantiles viven en la colección <b>Infantil</b> y los anuarios en <b>Anuarios</b> (estos últimos aún no se muestran al público). Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
         <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div></div>`;
     $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", cat: "", vis: "" }); };
-    $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "", cat: "infantil", vis: "true" }); };
+    $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "infantil", cat: "", vis: "true" }); };
     $("#rrSin").onclick = () => { showTab("libros"); Libros.setFilter({ col: "general", cat: "sincat", vis: "true" }); };
   }
   async function load(){ viejos(); fechas(); ocultos(); }

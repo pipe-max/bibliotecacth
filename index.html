@@ -1649,7 +1649,7 @@ const SB = {
   accessToken: null, refreshToken: null, expiresAt: 0      // se llenan cuando un admin inicia sesión
 };
 // Colecciones visibles en el catálogo público. Para mostrar más: ["general","infantil","anuarios"]
-const SB_COLECCIONES = ["general"];
+const SB_COLECCIONES = ["general", "infantil"];
 const SB_COL_FILTER  = `coleccion=in.(${SB_COLECCIONES.join(",")})`;
 const SB_BOOK_COLS   = "id,titulo,autor,sinopsis,editorial,categoria,clasificacion,portada_url,ejemplares,en_prestamo,coleccion";
 
