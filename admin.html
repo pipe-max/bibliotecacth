@@ -119,6 +119,27 @@
   dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)} dialog[open]::backdrop{animation:fade .2s ease}
   @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* Desplegable propio (reemplaza el <select> nativo en el modal del libro) */
+  .cb{position:relative;width:100%}
+  .cb-btn{font:500 14px 'Inter',sans-serif;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;
+    border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-sm);padding:8px 12px;background:rgba(240,246,253,.85);color:var(--ink);box-shadow:var(--inset);transition:box-shadow .15s,border-color .15s,background .15s}
+  .cb-btn:hover{background:#fff} .cb-btn:focus-visible,.cb-btn[aria-expanded=true]{outline:0;border-color:var(--accent);box-shadow:var(--inset),0 0 0 4px var(--ring);background:#fff}
+  .cb-btn .cb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cb-btn .cb-t.muted{color:var(--muted)} .cb-btn .cb-t.legacy{color:#8a5a00}
+  .cb-btn svg.chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .15s} .cb-btn[aria-expanded=true] svg.chev{transform:rotate(180deg)}
+  .cb-pan{display:none;position:fixed;inset:auto;margin:0;padding:8px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.98);
+    box-shadow:0 24px 60px rgba(15,23,42,.28),0 2px 8px rgba(15,23,42,.08);color:var(--ink);flex-direction:column;gap:6px;overflow:hidden;z-index:60}
+  .cb-pan:popover-open{display:flex} .cb-pan.open{display:flex}
+  .cb-pan input[type=search]{flex:none;width:100%;padding:9px 12px}
+  .cb-list{overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px;outline:0}
+  .cb-g{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:6px 2px 2px;padding:6px 8px;border-radius:10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569;background:linear-gradient(90deg,#eef2f7,#f8fafc)}
+  .cb-g b{font-size:11px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;letter-spacing:.02em}
+  .cb-o{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;border:0;background:none;text-align:left;width:100%;color:var(--ink)}
+  .cb-o .tx{flex:1;min-width:0} .cb-o small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+  .cb-o .ic{width:16px;height:16px;color:var(--accent);visibility:hidden;flex:none} .cb-o.sel .ic{visibility:visible} .cb-o.sel{background:rgba(29,78,216,.10);font-weight:700}
+  .cb-o:hover,.cb-o.act{background:rgba(29,78,216,.08)} .cb-o.sel.act,.cb-o.sel:hover{background:rgba(29,78,216,.15)}
+  .cb-o.legacy{background:linear-gradient(135deg,#fff7dd,#ffefb8);color:#7a4d00} .cb-o.empty{color:var(--muted)}
+  .cb-none{padding:14px;text-align:center;color:var(--muted);font-size:13.5px}
   #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
   #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
   #dlgAsk .aico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
@@ -470,6 +491,83 @@ function catOptions(actual){
   h += grupos.map(g => `<optgroup label="${esc(g.n)}">${g.l.map(n => `<option value="${esc(n)}"${hit && hit.nombre === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
   return h;
 }
+
+// Desplegable propio: panel con búsqueda, grupos y descripción. Mantiene el <select> oculto como fuente del valor.
+function enhanceSelect(sel, o = {}){
+  if(sel._cb) return sel._cb;
+  const wrap = document.createElement("div"); wrap.className = "cb";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "cb-btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const pan = document.createElement("div"); pan.className = "cb-pan"; pan.setAttribute("role", "listbox");
+  const native = typeof pan.showPopover === "function";
+  if(native) pan.setAttribute("popover", "auto");
+  const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = o.placeholder || "Buscar…"; inp.autocomplete = "off";
+  const list = document.createElement("div"); list.className = "cb-list"; list.tabIndex = -1;
+  if(o.search) pan.append(inp); pan.append(list);
+  sel.style.display = "none"; sel.after(wrap); wrap.append(btn);
+  (sel.closest("dialog") || document.body).appendChild(pan);
+  const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+  let items = [];
+  const readItems = () => { items = []; [...sel.children].forEach(ch => {
+    if(ch.tagName === "OPTGROUP") { items.push({ g: ch.label }); [...ch.children].forEach(op => items.push({ v: op.value, t: op.textContent })); }
+    else items.push({ v: ch.value, t: ch.textContent });
+  }); };
+  const refresh = () => {
+    const op = sel.options[sel.selectedIndex]; const t = op ? op.textContent : "";
+    const legacy = /por reclasificar/.test(t), empty = !sel.value && !!o.emptyLabel !== false && /^—/.test(t);
+    btn.innerHTML = `<span class="cb-t ${legacy ? "legacy" : (empty ? "muted" : "")}">${esc(t || o.placeholderBtn || "Elegir…")}</span>${chev}`;
+  };
+  const visible = () => [...list.querySelectorAll(".cb-o")];
+  const setAct = (el, scroll = true) => { visible().forEach(x => x.classList.remove("act")); if(el){ el.classList.add("act"); if(scroll) el.scrollIntoView({ block: "nearest" }); } };
+  const draw = () => {
+    const q = norm(inp.value); let html = "", lastG = null, any = false, gBuf = "";
+    items.forEach(it => {
+      if(it.g !== undefined){ lastG = it.g; gBuf = ""; const m = it.g.match(/^(\d{3})\s*·\s*(.*)$/); gBuf = `<div class="cb-g">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(it.g)}</div>`; return; }
+      if(q && !norm(it.t).includes(q)) return;
+      if(gBuf){ html += gBuf; gBuf = ""; }
+      const sel1 = it.v === sel.value, legacy = /por reclasificar/.test(it.t), emp = it.v === "";
+      const d = o.desc ? o.desc(it.v) : "";
+      html += `<button type="button" class="cb-o${sel1 ? " sel" : ""}${legacy ? " legacy" : ""}${emp ? " empty" : ""}" role="option" data-v="${esc(it.v)}"><span class="tx">${esc(it.t)}${d ? `<small>${esc(d)}</small>` : ""}</span>${ic("check")}</button>`;
+      any = true;
+    });
+    list.innerHTML = any ? html : `<div class="cb-none">Sin resultados</div>`;
+    setAct(list.querySelector(".cb-o.sel") || list.querySelector(".cb-o"), false);
+  };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), vh = innerHeight, vw = innerWidth;
+    const w = Math.min(Math.max(r.width, o.minWidth || 280), vw - 24), left = Math.min(Math.max(12, r.left), vw - w - 12);
+    const below = vh - r.bottom - 12, above = r.top - 12, up = below < 240 && above > below, maxH = Math.max(200, Math.min(380, up ? above : below));
+    pan.style.width = w + "px"; pan.style.left = left + "px"; pan.style.maxHeight = maxH + "px";
+    if(up){ pan.style.top = "auto"; pan.style.bottom = (vh - r.top + 6) + "px"; } else { pan.style.bottom = "auto"; pan.style.top = (r.bottom + 6) + "px"; }
+    list.style.maxHeight = (maxH - (o.search ? 62 : 20)) + "px";
+  };
+  const isOpen = () => native ? pan.matches(":popover-open") : pan.classList.contains("open");
+  const open = () => {
+    readItems(); inp.value = ""; draw(); place();
+    if(native) pan.showPopover(); else pan.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    const cur = list.querySelector(".cb-o.sel"); if(cur) cur.scrollIntoView({ block: "center" });
+    setTimeout(() => (o.search ? inp : list).focus(), 20);
+  };
+  const close = () => { if(native){ if(isOpen()) pan.hidePopover(); } else pan.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const pick = v => { sel.value = v; sel.dispatchEvent(new Event("change", { bubbles: true })); refresh(); close(); btn.focus(); };
+  btn.onclick = () => isOpen() ? close() : open();
+  btn.addEventListener("keydown", e => { if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if(!isOpen()) open(); } });
+  if(native) pan.addEventListener("toggle", e => { if(e.newState === "closed") btn.setAttribute("aria-expanded", "false"); });
+  list.addEventListener("click", e => { const b = e.target.closest(".cb-o"); if(b) pick(b.dataset.v); });
+  list.addEventListener("mousemove", e => { const b = e.target.closest(".cb-o"); if(b && !b.classList.contains("act")) setAct(b, false); });
+  inp.addEventListener("input", draw);
+  const keys = e => {
+    const v = visible(), i = v.findIndex(x => x.classList.contains("act"));
+    if(e.key === "ArrowDown"){ e.preventDefault(); setAct(v[Math.min(v.length - 1, i + 1)]); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); setAct(v[Math.max(0, i - 1)]); }
+    else if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); if(v[i]) pick(v[i].dataset.v); }
+    else if(e.key === "Escape" && !native){ e.preventDefault(); e.stopPropagation(); close(); btn.focus(); }
+  };
+  inp.addEventListener("keydown", keys); list.addEventListener("keydown", keys);
+  refresh();
+  return (sel._cb = { refresh, close });
+}
+const refreshCombos = () => $$("select").forEach(x => x._cb && x._cb.refresh());
 // Diálogos propios (reemplazan confirm() y prompt() del navegador)
 function askDlg({ title, msg, ok = "Aceptar", cancel = "Cancelar", tone = "warn", icon = "triangle-alert", input = null }){
   const d = $("#dlgAsk"), inp = $("#askInput");
@@ -570,6 +668,9 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   if(Array.isArray(COLS) === false) COLS = (COLS && COLS.data) || [];
   try{ const r = await get("categorias?select=nombre,grupo,orden&activa=is.true&order=id.asc"); CATS = Array.isArray(r) ? r : (r.data || []); }catch(_){ CATS = []; }
   $("#fLibro select[name=coleccion]").innerHTML = colOpts();
+  enhanceSelect($("#fLibro select[name=coleccion]"), { desc: v => (COLS.find(c => c.id === v) || {}).descripcion || "", minWidth: 320 });
+  enhanceSelect($("#fLibro select[name=categoria]"), { search: true, placeholder: "Buscar categoría…", minWidth: 340 });
+  enhanceSelect($("#fLibro select[name=activo]"));
   Libros.init(); Portadas.init(); Repetidos.init(); Home.init(); Raros.init();
   refreshBadge();
 })();
@@ -698,7 +799,7 @@ const Libros = (() => {
     const b = editing;
     f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || "";
     f.categoria.innerHTML = catOptions(b.categoria); f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
-    f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false);
+    f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false); refreshCombos();
     f.sinopsis.value = b.sinopsis || ""; f.observaciones.value = b.observaciones || "";
     f.portada_url.value = b.portada_url && !b.portada_url.startsWith(PUB_PREFIX) ? b.portada_url : "";
     paintCover(b.portada_url || "");
