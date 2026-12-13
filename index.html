@@ -4277,7 +4277,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       <div class="rv-grid">
         <label class="rv-field is-required">
           <span class="rv-label">Nombre</span>
-          <input id="rvName" class="rv-input" placeholder="Ej: Juan Pérez" autocomplete="off"/>
+          <input id="rvName" class="rv-input" placeholder="Escribe el nombre para buscar…" autocomplete="off"/>
         </label>
 
         <label class="rv-field is-required">
@@ -7834,5 +7834,120 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
   window.cthMorph = { start, end, reset, run, release, celebrate, pill, minBusy: 1100 };
 })();
 </script>
+
+<style id="rvPersonasCss">
+/* Sugerencias de nombres (lista del colegio: RR. HH. + estudiantes de la intranet) */
+#rvSug{ position:fixed; z-index:2147483000; display:none; background:#fff; border:1px solid #dde3ec; border-radius:14px; padding:6px;
+  box-shadow:8px 8px 22px rgba(120,132,160,.28), -4px -4px 12px rgba(255,255,255,.9); max-height:300px; overflow-y:auto; font-family:'Inter',system-ui,sans-serif; }
+#rvSug.open{ display:block; }
+#rvSug .rs-item{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#38425c; font-size:15px; }
+#rvSug .rs-item.on, #rvSug .rs-item:hover{ background:#edf0f6; }
+#rvSug .rs-name{ font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#rvSug .rs-name b{ color:#0284c7; font-weight:800; }
+#rvSug .rs-meta{ flex:none; font-size:12px; font-weight:700; color:#6b7690; background:#e6ebf4; border-radius:999px; padding:3px 10px; }
+#rvSug .rs-foot{ padding:6px 12px 4px; font-size:12px; color:#8a94ab; }
+</style>
+<script id="rvPersonas">
+(function(){
+  let list = null, loading = null, failed = false;
+  const sin = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  async function load(){
+    if(list || failed) return list;
+    if(loading) return loading;
+    loading = (async () => {
+      try{
+        if(typeof sbToken !== 'function') throw new Error('sin sesión');
+        const tk = await sbToken(); if(!tk) throw new Error('sin sesión');
+        const r = await fetch('/api/personas', { headers: { Authorization: 'Bearer ' + tk }, cache: 'no-store' });
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        list = (j.personas || []).map(p => ({ nombre: p.nombre, rol: p.rol || '', grado: p.grado || '', k: sin(p.nombre) }));
+      }catch(e){ failed = true; try{ console.info('[personas] sin sugerencias:', e.message); }catch(_){} list = null; }
+      loading = null; return list;
+    })();
+    return loading;
+  }
+  function search(q){
+    const nq = sin(q); if(nq.length < 2 || !list) return [];
+    const toks = nq.split(' ');
+    const out = [];
+    for(const p of list){
+      if(!toks.every(t => p.k.includes(t))) continue;
+      const first = p.k.startsWith(nq) ? 0 : p.k.split(' ').some(w => w.startsWith(toks[0])) ? 1 : 2;
+      out.push([first, p]);
+      if(out.length > 400) break;
+    }
+    out.sort((a, b) => a[0] - b[0] || a[1].nombre.localeCompare(b[1].nombre, 'es'));
+    return out.slice(0, 8).map(x => x[1]);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function hi(nombre, q){
+    // resalta la primera palabra escrita
+    const t = sin(q).split(' ')[0]; if(!t) return esc(nombre);
+    const n = sin(nombre); const i = n.indexOf(t);
+    if(i < 0 || n.length !== String(nombre).length) return esc(nombre);
+    return esc(nombre.slice(0, i)) + '<b>' + esc(nombre.slice(i, i + t.length)) + '</b>' + esc(nombre.slice(i + t.length));
+  }
+  function init(){
+    const input = document.getElementById('rvName'); if(!input || input.__sug) return; input.__sug = true;
+    const box = document.createElement('div'); box.id = 'rvSug'; box.setAttribute('role', 'listbox');
+    const host = document.getElementById('reserveDlg') || document.body; host.appendChild(box);
+    let items = [], idx = -1;
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', 'rvSug');
+    function close(){ box.classList.remove('open'); idx = -1; input.setAttribute('aria-expanded', 'false'); }
+    function place(){
+      const r = input.getBoundingClientRect();
+      box.style.left = r.left + 'px'; box.style.top = (r.bottom + 6) + 'px'; box.style.width = r.width + 'px';
+    }
+    function paint(){
+      box.querySelectorAll('.rs-item').forEach((el, i) => el.classList.toggle('on', i === idx));
+      const cur = box.querySelector('.rs-item.on'); if(cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest' });
+    }
+    function show(){
+      items = search(input.value);
+      if(!items.length){ close(); return; }
+      box.innerHTML = items.map((p, i) => '<div class="rs-item" role="option" data-i="' + i + '"><span class="rs-name">' + hi(p.nombre, input.value) + '</span><span class="rs-meta">' + esc(p.rol + (p.grado ? ' · ' + p.grado : '')) + '</span></div>').join('')
+        + '<div class="rs-foot">Lista del colegio · si no está, escribe el nombre completo</div>';
+      idx = -1; place(); box.classList.add('open'); input.setAttribute('aria-expanded', 'true');
+    }
+    function choose(p){
+      input.value = p.nombre;
+      const role = document.getElementById('rvRole'), grade = document.getElementById('rvGrade');
+      if(role && p.rol && [...role.options].some(o => (o.value || o.text) === p.rol)){
+        role.value = p.rol;
+        role.dispatchEvent(new Event('change', { bubbles: true }));
+        role.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if(grade && p.grado && !grade.disabled){ grade.value = p.grado; grade.dispatchEvent(new Event('input', { bubbles: true })); }
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      close();
+      // sigue con lo que falta: el grado si es estudiante y no se llenó; si no, la fecha
+      const next = (grade && !grade.disabled && !grade.value) ? grade : document.getElementById('rvDate');
+      if(next && next.focus) next.focus();
+    }
+    input.addEventListener('focus', () => { load().then(() => { if(document.activeElement === input && input.value) show(); }); });
+    input.addEventListener('input', () => { load().then(show); });
+    input.addEventListener('keydown', e => {
+      if(!box.classList.contains('open')) return;
+      if(e.key === 'ArrowDown'){ e.preventDefault(); idx = Math.min(items.length - 1, idx + 1); paint(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); idx = Math.max(0, idx - 1); paint(); }
+      else if(e.key === 'Enter' && idx >= 0){ e.preventDefault(); choose(items[idx]); }
+      else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); }
+      else if(e.key === 'Tab' && idx >= 0){ choose(items[idx]); }
+    });
+    box.addEventListener('mousedown', e => {
+      const el = e.target.closest('.rs-item'); if(!el) return;
+      e.preventDefault(); choose(items[+el.dataset.i]);
+    });
+    input.addEventListener('blur', () => setTimeout(close, 120));
+    window.addEventListener('resize', () => { if(box.classList.contains('open')) place(); });
+    const dlg = document.getElementById('reserveDlg'); if(dlg) dlg.addEventListener('close', close);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.__rvPersonasTest = { load, search, _set: l => { list = l; failed = false; } };
+})();
+</script>
+
 
 

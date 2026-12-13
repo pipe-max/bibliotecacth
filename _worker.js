@@ -71,9 +71,75 @@ function limitBytes(body, max) {
   }));
 }
 
+// ---------------------------------------------------------------------------------------------
+// /api/personas — lista de personas (empleados de RR. HH. + estudiantes 2°–12°) de la intranet.
+// El navegador NO habla con la intranet: pregunta aquí; este servidor comprueba que quien pregunta sea
+// administrador de la biblioteca (sesión válida de Supabase + correo autorizado) y entonces pide la lista
+// a la intranet con una clave compartida (variable secreta BIBLIOTECA_KEY, igual en los dos proyectos).
+// Variables: BIBLIOTECA_KEY (secreta) e INTRANET_URL (opcional; por defecto https://intranet-cth.pages.dev).
+// ---------------------------------------------------------------------------------------------
+const SB_URL = 'https://qovdxtlkapolxhboqkgb.supabase.co';
+const SB_KEY = 'sb_publishable_dKesSaswxpWWCyPHK7W_cw_05m1vOLj'; // clave pública (la misma del sitio)
+const ADMIN_EMAILS = ['pipe@theodoro.edu.co', 'bibliotecacth@theodoro.edu.co'];
+const PERSONAS_TTL = 600; // segundos en caché del servidor
+
+function jsonOut(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
+async function adminEmail(request) {
+  const m = /^Bearer\s+(\S+)$/i.exec(request.headers.get('Authorization') || '');
+  if (!m) return null;
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/user`, {
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${m[1]}` },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) return null;
+    const u = await r.json();
+    const email = String(u && u.email || '').toLowerCase();
+    return ADMIN_EMAILS.includes(email) ? email : null;
+  } catch { return null; }
+}
+
+async function handlePersonas(request, env, url) {
+  if (request.method !== 'GET') return jsonOut(405, { ok: false, error: 'Method not allowed' });
+  if (!isSameSiteRequest(request, url)) return jsonOut(403, { ok: false, error: 'Forbidden' });
+  if (!(await adminEmail(request))) return jsonOut(401, { ok: false, error: 'No autorizado' });
+  if (!env.BIBLIOTECA_KEY) return jsonOut(503, { ok: false, error: 'no_configurado' });
+
+  const cache = caches.default;
+  const cacheKey = new Request('https://cache.bibliotecacth.internal/personas-v1');
+  let body = null;
+  try { const hit = await cache.match(cacheKey); if (hit) body = await hit.text(); } catch (_) {}
+  if (!body) {
+    try {
+      const base = String(env.INTRANET_URL || 'https://intranet-cth.pages.dev').replace(/\/+$/, '');
+      const r = await fetch(`${base}/api/personas-biblioteca`, {
+        headers: { 'X-Biblioteca-Key': env.BIBLIOTECA_KEY, Accept: 'application/json' },
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!r.ok) return jsonOut(502, { ok: false, error: 'intranet_' + r.status });
+      body = await r.text();
+      const j = JSON.parse(body);
+      if (!j || !Array.isArray(j.personas)) return jsonOut(502, { ok: false, error: 'respuesta_invalida' });
+      try { await cache.put(cacheKey, new Response(body, { headers: { 'Cache-Control': `max-age=${PERSONAS_TTL}`, 'Content-Type': 'application/json' } })); } catch (_) {}
+    } catch (e) { return jsonOut(502, { ok: false, error: 'intranet_no_responde' }); }
+  }
+  return new Response(body, {
+    status: 200,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    if (url.pathname === '/api/personas') return handlePersonas(request, env, url);
 
     if (url.pathname !== '/img-proxy') {
       // Todo lo demás: comportamiento normal de Pages
