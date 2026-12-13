@@ -5003,7 +5003,19 @@ async function updateVisibleCardsAvailability(){
 #statsDlg .st-body{ padding:14px 28px 28px; overflow-y:auto; display:flex; flex-direction:column; gap:20px; }
 #statsDlg .st-load, #statsDlg .st-err{ text-align:center; color:#6b7690; padding:40px 0; margin:0; } #statsDlg .st-err{ color:#dc2626; }
 #statsDlg .st-kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
-#statsDlg .st-kpi{ border-radius:16px; padding:18px 12px; text-align:center; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; }
+#statsDlg .st-body > *{ flex:none; }
+#statsDlg, #statsDlg .st-card{ outline:none; }
+#statsDlg .st-kpi{ border:none; font-family:inherit; cursor:pointer; border-radius:16px; padding:18px 12px 14px; text-align:center; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; transition:transform .12s ease, box-shadow .15s ease; }
+#statsDlg .st-kpi:hover{ transform:translateY(-2px); box-shadow:9px 9px 20px #d0d6e2,-9px -9px 20px #fff; }
+#statsDlg .st-kpi.on{ transform:none; box-shadow:inset 4px 4px 10px rgba(0,0,0,.10), inset -4px -4px 10px rgba(255,255,255,.7); }
+#statsDlg .st-kpi u{ display:block; margin-top:8px; font-size:11.5px; font-weight:700; text-decoration:none; opacity:.7; }
+#statsDlg .st-kpi u::after{ content:' ›'; }
+#statsDlg .st-detail h3{ position:relative; }
+#statsDlg .st-dclose{ margin-left:auto; border:none; background:#ef4444; color:#fff; width:24px; height:24px; border-radius:50%; font-size:16px; line-height:1; cursor:pointer; }
+#statsDlg .st-q{ width:100%; margin-bottom:12px; padding:11px 14px; border:1px solid #dde3ec; border-radius:10px; background:#fff; font:500 14px 'Inter',sans-serif; color:#2f3a55; }
+#statsDlg .st-q:focus{ outline:none; border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.18); }
+#statsDlg .st-v em.ok{ background:#e1f1e8; color:#2f6b4a; } #statsDlg .st-v em.warn{ background:#f4ecd3; color:#7a5a12; }
+#statsDlg .st-vlist.open{ max-height:360px; }
 #statsDlg .st-kpi b{ display:block; font-size:34px; font-weight:800; line-height:1.1; }
 #statsDlg .st-kpi span{ display:block; margin-top:4px; font-size:11.5px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; }
 #statsDlg .k1{ background:#d4eefc; color:#24607f; } #statsDlg .k2{ background:#f4ecd3; color:#7a5a12; }
@@ -7080,6 +7092,8 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   let TOTAL_BOOKS = [];    // catálogo activo (para "nunca prestados")
   let period = 'todo';
   let lastModel = null;
+  let openKpi = null;   // 'total' | 'activos' | 'devueltos'
+  let detQ = '';
 
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ico = {
@@ -7135,6 +7149,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     const lent = new Set(DATA.map(x => x.libro_id).filter(Boolean));
     const never = TOTAL_BOOKS.length ? TOTAL_BOOKS.filter(b => !lent.has(b.id)).length : null;
     return {
+      inP,
       total: inP.length,
       activos: inP.filter(x => x.estado === 'prestado').length,
       devueltos: inP.filter(x => x.estado === 'devuelto').length,
@@ -7146,6 +7161,28 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       personal: top(inP.filter(x => !/^estudiante/i.test(x.rol||'')), x => normRol(x.rol), 5),
       never, catalog: TOTAL_BOOKS.length
     };
+  }
+
+  const fmtD = ymd => { const m = String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3]+'/'+m[2]+'/'+m[1] : '—'; };
+  const KPI_TITLES = { total:'Todos los préstamos del período', activos:'Prestados ahora (del período)', devueltos:'Devueltos (del período)' };
+  function detailRows(m){
+    const today = dayNum(iso(new Date()));
+    let list = m.inP;
+    if(openKpi === 'activos') list = list.filter(x => x.estado === 'prestado').sort((a,b) => (a.fl||'9999').localeCompare(b.fl||'9999'));
+    else if(openKpi === 'devueltos') list = list.filter(x => x.estado === 'devuelto').sort((a,b) => (b.fd||'').localeCompare(a.fd||''));
+    else list = list.slice().sort((a,b) => (b.fp||'').localeCompare(a.fp||''));
+    const q = detQ.trim().toLowerCase();
+    if(q) list = list.filter(x => (x.titulo+' '+x.prestatario+' '+x.rol+' '+x.grado).toLowerCase().includes(q));
+    const shown = list.slice(0, 120);
+    const rows = shown.map(x => {
+      let pill;
+      if(x.estado === 'devuelto') pill = `<em class="ok">Devuelto ${fmtD(x.fd)}</em>`;
+      else if(x.fl && dayNum(x.fl) != null && dayNum(x.fl) < today) pill = `<em>Vencido hace ${today-dayNum(x.fl)} d</em>`;
+      else pill = `<em class="warn">${x.fl ? 'Vence '+fmtD(x.fl) : 'Prestado'}</em>`;
+      return `<div class="st-v"><div class="st-vt"><b>${esc(x.titulo||'—')}</b><span>${esc(x.prestatario||'—')}${x.rol?' · '+esc(normRol(x.rol)):''}${x.grado?' · '+esc(x.grado):''} · prestado ${fmtD(x.fp)}</span></div>${pill}</div>`;
+    }).join('');
+    const note = list.length > shown.length ? `<p class="st-empty">Mostrando ${shown.length} de ${list.length}. Usa el buscador para acotar.</p>` : '';
+    return (rows || '<p class="st-empty">No hay registros con ese filtro.</p>') + note;
   }
 
   function bars(list){
@@ -7178,11 +7215,12 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 
     document.getElementById('statsContent').innerHTML = `
       <div class="st-kpis">
-        <div class="st-kpi k1"><b>${m.total}</b><span>Total préstamos</span></div>
-        <div class="st-kpi k2"><b>${m.activos}</b><span>En préstamo</span></div>
-        <div class="st-kpi k3"><b>${m.devueltos}</b><span>Devueltos</span></div>
-        <div class="st-kpi k4"><b>${m.venc.length}</b><span>Vencidos ahora</span></div>
+        <button type="button" class="st-kpi k1${openKpi==='total'?' on':''}" data-k="total"><b>${m.total}</b><span>Total préstamos</span><u>Ver lista</u></button>
+        <button type="button" class="st-kpi k2${openKpi==='activos'?' on':''}" data-k="activos"><b>${m.activos}</b><span>En préstamo</span><u>Ver lista</u></button>
+        <button type="button" class="st-kpi k3${openKpi==='devueltos'?' on':''}" data-k="devueltos"><b>${m.devueltos}</b><span>Devueltos</span><u>Ver lista</u></button>
+        <button type="button" class="st-kpi k4" data-k="vencidos"><b>${m.venc.length}</b><span>Vencidos ahora</span><u>Ver lista</u></button>
       </div>
+      ${openKpi ? `<section class="st-sec st-detail"><h3>${icon('book')} ${KPI_TITLES[openKpi]} <small>(${m.total} en total)</small><button type="button" class="st-dclose" id="stDClose" aria-label="Cerrar lista">×</button></h3><div class="st-b"><input type="search" id="stDq" class="st-q" placeholder="Buscar por libro o persona…" value="${esc(detQ)}"><div class="st-vlist open" id="stDList">${detailRows(m)}</div></div></section>` : ''}
       ${sec('clock','Préstamos vencidos <small>(hoy, sin importar el período)</small>', vBody, 'st-red')}
       ${sec('cal','Préstamos por mes <small>(últimos 12 meses)</small>', chart)}
       <div class="st-two">
@@ -7244,14 +7282,14 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     try{
       if(!(await sbToken())) throw new Error('Inicia sesión como administrador para ver las estadísticas.');
       const rows = await sbFetchAll('prestamos',
-        'select=libro_id,fecha_prestamo,fecha_limite,prestatario,grado,rol,estado,titulo_original,libros(titulo,categoria)&order=fecha_prestamo.desc',
+        'select=libro_id,fecha_prestamo,fecha_limite,fecha_devolucion,prestatario,grado,rol,estado,titulo_original,libros(titulo,categoria)&order=fecha_prestamo.desc',
         { auth: true });
       DATA = rows.map(p => ({
         libro_id: p.libro_id,
         titulo: (p.libros && p.libros.titulo) || p.titulo_original || '',
         categoria: (p.libros && p.libros.categoria) || '',
         prestatario: p.prestatario || '', rol: p.rol || '', grado: p.grado || '',
-        fp: p.fecha_prestamo || '', fl: p.fecha_limite || '', estado: p.estado || ''
+        fp: p.fecha_prestamo || '', fl: p.fecha_limite || '', fd: p.fecha_devolucion || '', estado: p.estado || ''
       }));
       TOTAL_BOOKS = (typeof state !== 'undefined' && state && Array.isArray(state.all)) ? state.all.filter(b => b && b.id) : [];
       render();
@@ -7266,7 +7304,26 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     const b = e.target.closest('.st-chip'); if(!b) return;
     period = b.dataset.p; render();
   });
+  document.getElementById('statsContent')?.addEventListener('input', e => {
+    if(e.target.id !== 'stDq' || !lastModel) return;
+    detQ = e.target.value;
+    const l = document.getElementById('stDList'); if(l) l.innerHTML = detailRows(lastModel);
+  });
   document.getElementById('statsContent')?.addEventListener('click', e => {
+    const kb = e.target.closest('.st-kpi');
+    if(kb){
+      const k = kb.dataset.k;
+      if(k === 'vencidos'){
+        const sec = document.querySelector('#statsContent .st-red'); const l = document.getElementById('stVlist'); const mb2 = document.getElementById('stMore');
+        if(l && !l.classList.contains('open')){ l.classList.add('open'); if(mb2) mb2.textContent = 'Ver menos'; }
+        if(sec) sec.scrollIntoView({ behavior:'smooth', block:'start' });
+        return;
+      }
+      openKpi = (openKpi === k) ? null : k; detQ = ''; render();
+      const d = document.querySelector('#statsContent .st-detail'); if(d) d.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      return;
+    }
+    if(e.target.closest('#stDClose')){ openKpi = null; render(); return; }
     const mb = e.target.closest('#stMore'); if(!mb) return;
     const l = document.getElementById('stVlist'); const open = l.classList.toggle('open');
     mb.textContent = open ? 'Ver menos' : 'Ver los ' + (lastModel ? lastModel.venc.length : '');
