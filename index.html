@@ -4016,29 +4016,52 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 /* Ayuda */
 .rv-help{ grid-column:1 / -1; text-align:center; color: var(--rv-muted); margin-top:16px; font-size:15px; }
 .rv-help b{ font-weight:900; color:#111827 }
-/* --- Reserva: portada grande a la izquierda, formulario a la derecha --- */
-#reserveDlg .rv-labelrow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-#reserveDlg .rv-hint{ font-size:13px; font-weight:600; color:#94a3b8; }
-#reserveDlg.rv-modal{ width:min(1040px, 94vw); }
-#reserveDlg .rv-card{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:40px; align-items:start; padding:40px 44px 34px; }
-#reserveDlg .rv-cover-col{ align-self:center; }
-#reserveDlg .rv-cover{
-  display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:20px;
-  border:1px solid #e2e8f0; background:#f1f5f9; box-shadow:0 18px 40px rgba(2,8,23,.22);
+/* --- Reserva: mismo estilo que la ficha del libro (Inter, etiquetas en mayúscula, tarjetitas) --- */
+#reserveDlg.rv-modal{ width:min(980px, 96vw); }
+#reserveDlg .rv-card{
+  display:block; font-family:'Inter',sans-serif; background:var(--card,#fff); border-radius:20px; padding:22px;
+  max-height:90vh; overflow:auto; box-shadow:0 40px 100px rgba(2,8,23,.35), 0 0 0 1px rgba(255,255,255,.08);
 }
-#reserveDlg .rv-head{ text-align:left; margin-bottom:22px; }
-#reserveDlg .rv-kicker{ font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; }
-#reserveDlg .rv-title{ font-size:28px; margin:0 0 4px; }
-#reserveDlg .rv-sub{ margin-top:4px; font-size:16px; }
-#reserveDlg .rv-grid{ grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); }
-#reserveDlg .rv-actions{ justify-content:flex-start; }
-#reserveDlg .rv-card.rv-nocover{ grid-template-columns:1fr; }
+#reserveDlg .rv-head{ text-align:left; margin:0 0 14px; padding-bottom:12px; border-bottom:1px solid #f0f4f8; }
+#reserveDlg .rv-kicker{ font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.6px; }
+#reserveDlg .rv-title{ margin:4px 0 2px; font-size:26px; font-weight:900; line-height:1.2; letter-spacing:-.3px; color:var(--ink,#0c1523); }
+#reserveDlg .rv-sub{ margin:2px 0 0; font-size:14px; font-weight:600; color:#64748b; }
+#reserveDlg .rv-split{ display:grid; grid-template-columns:240px minmax(0,1fr); gap:24px; align-items:center; }
+#reserveDlg .rv-cover{
+  display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:12px;
+  border:1px solid #e2e8f0; background:#f1f5f9; box-shadow:0 8px 24px rgba(2,8,23,.12);
+}
+#reserveDlg .rv-body{ margin:0; }
+#reserveDlg .rv-grid{ grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
+#reserveDlg .rv-field{
+  gap:6px; background:#f8fafc; border:1px solid #edf0f5; border-radius:var(--radius-sm,12px); padding:12px 14px;
+}
+#reserveDlg .rv-field:hover{ border-color:#d0dae8; }
+#reserveDlg .rv-labelrow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+#reserveDlg .rv-label{ font-size:11px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.6px; }
+#reserveDlg .rv-field.is-disabled .rv-label{ color:#94a3b8; }
+#reserveDlg .rv-hint{ font-size:12px; font-weight:600; color:#94a3b8; }
+#reserveDlg .rv-input, #reserveDlg .rv-select{
+  font-family:'Inter',sans-serif; font-size:14px; font-weight:500; color:var(--ink,#0c1523);
+  padding:10px 12px; border:1px solid #e2e8f0; border-radius:10px; background:#fff; box-shadow:none; width:100%; box-sizing:border-box;
+}
+#reserveDlg .rv-input::placeholder{ color:#94a3b8; font-weight:500; }
+#reserveDlg .rv-input:focus, #reserveDlg .rv-select:focus{ border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2); }
+#reserveDlg .rv-select{ padding-right:40px; background-position:calc(100% - 20px) calc(50% - 3px), calc(100% - 14px) calc(50% - 3px); background-size:6px 6px, 6px 6px; }
+#reserveDlg .rv-disabled{ opacity:.6; background:#f1f5f9; }
+#reserveDlg .rv-actions{ justify-content:flex-start; gap:8px; margin-top:14px; }
+#reserveDlg .rv-btn{
+  height:40px; padding:0 22px; border-radius:var(--radius-sm,12px); font-family:'Inter',sans-serif; font-size:13px; font-weight:700;
+  border:1px solid #dde3ed; background:#f8fafc; color:#0f172a; transition:background .15s, border-color .15s, box-shadow .15s;
+}
+#reserveDlg .rv-btn:hover:not([disabled]){ background:#fff; border-color:#b8c9e0; box-shadow:0 2px 8px rgba(2,8,23,.08); }
+#reserveDlg .rv-btn.primary{ background:#0ea5e9; border-color:#0ea5e9; color:#fff; }
+#reserveDlg .rv-btn.primary:hover:not([disabled]){ background:#0284c7; border-color:#0284c7; }
+#reserveDlg .rv-card.rv-nocover .rv-split{ grid-template-columns:1fr; }
 #reserveDlg .rv-card.rv-nocover .rv-cover-col{ display:none; }
-@media(max-width:860px){
-  #reserveDlg .rv-card{ grid-template-columns:1fr; gap:22px; padding:28px 22px 26px; }
+@media(max-width:820px){
+  #reserveDlg .rv-split{ grid-template-columns:1fr; align-items:start; }
   #reserveDlg .rv-cover-col{ width:150px; margin:0 auto; }
-  #reserveDlg .rv-head{ text-align:center; }
-  #reserveDlg .rv-actions{ justify-content:center; }
 }
 /* ===== Fin ventana de reserva ===== */
 
@@ -4061,14 +4084,14 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 
 <dialog id="reserveDlg" class="rv-modal rv-backdrop">
   <div class="rv-card rv-nocover" id="rvCard">
-    <div class="rv-cover-col"><img id="rvCover" class="rv-cover" src="" alt="Portada del libro"/></div>
-    <div class="rv-main">
     <header class="rv-head">
       <div class="rv-kicker">Registrar préstamo</div>
       <h2 class="rv-title" id="rvBookTitle">Datos de quien toma prestado</h2>
       <div class="rv-sub" id="rvBookAuthor">Ingresa la información para registrar el préstamo</div>
     </header>
-
+    <div class="rv-split">
+    <div class="rv-cover-col"><img id="rvCover" class="rv-cover" src="" alt="Portada del libro"/></div>
+    <div class="rv-main">
     <section class="rv-body">
       <div class="rv-grid">
         <label class="rv-field is-required">
@@ -4112,6 +4135,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       </div>
 
     </section>
+    </div>
     </div>
   </div>
 
