@@ -4017,9 +4017,11 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 .rv-help{ grid-column:1 / -1; text-align:center; color: var(--rv-muted); margin-top:16px; font-size:15px; }
 .rv-help b{ font-weight:900; color:#111827 }
 /* --- Reserva: portada grande a la izquierda, formulario a la derecha --- */
+#reserveDlg .rv-labelrow{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+#reserveDlg .rv-hint{ font-size:13px; font-weight:600; color:#94a3b8; }
 #reserveDlg.rv-modal{ width:min(1040px, 94vw); }
 #reserveDlg .rv-card{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:40px; align-items:start; padding:40px 44px 34px; }
-#reserveDlg .rv-cover-col{ position:sticky; top:0; }
+#reserveDlg .rv-cover-col{ align-self:center; }
 #reserveDlg .rv-cover{
   display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:20px;
   border:1px solid #e2e8f0; background:#f1f5f9; box-shadow:0 18px 40px rgba(2,8,23,.22);
@@ -4030,15 +4032,13 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-sub{ margin-top:4px; font-size:16px; }
 #reserveDlg .rv-grid{ grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); }
 #reserveDlg .rv-actions{ justify-content:flex-start; }
-#reserveDlg .rv-help{ text-align:left; }
 #reserveDlg .rv-card.rv-nocover{ grid-template-columns:1fr; }
 #reserveDlg .rv-card.rv-nocover .rv-cover-col{ display:none; }
 @media(max-width:860px){
   #reserveDlg .rv-card{ grid-template-columns:1fr; gap:22px; padding:28px 22px 26px; }
-  #reserveDlg .rv-cover-col{ position:static; width:150px; margin:0 auto; }
+  #reserveDlg .rv-cover-col{ width:150px; margin:0 auto; }
   #reserveDlg .rv-head{ text-align:center; }
   #reserveDlg .rv-actions{ justify-content:center; }
-  #reserveDlg .rv-help{ text-align:center; }
 }
 /* ===== Fin ventana de reserva ===== */
 
@@ -4089,18 +4089,16 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         </label>
 
         <label class="rv-field is-disabled" id="rvGradeField">
-          <span class="rv-label">Grado</span>
+          <span class="rv-labelrow"><span class="rv-label">Grado</span><small class="rv-hint">solo si eres estudiante</small></span>
           <input id="rvGrade" class="rv-input" placeholder="Ej: 9°" autocomplete="off" disabled/>
-          <span class="rv-note">Solo se usa cuando el rol es Estudiante.</span>
         </label>
         <label class="rv-field is-required">
           <span class="rv-label">Fecha de devolución</span>
           <input id="rvDate" class="rv-input" type="date"/>
         </label>
         <label class="rv-field is-required">
-          <span class="rv-label">Cantidad de ejemplares</span>
+          <span class="rv-labelrow"><span class="rv-label">Cantidad de ejemplares</span><small class="rv-hint" id="rvQtyNote">disponibles: —</small></span>
           <input id="rvQty" class="rv-input" type="number" min="1" value="1"/>
-          <span class="rv-note" id="rvQtyNote">Disponibles: —</span>
         </label>
         <label class="rv-field">
           <span class="rv-label">Observaciones</span>
@@ -4113,7 +4111,6 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         <button type="button" id="rvCancel" class="rv-btn ghost">Cancelar</button>
       </div>
 
-      <div class="rv-help">El grado sólo aplica para rol <b>Estudiante</b>.</div>
     </section>
     </div>
   </div>
@@ -4179,7 +4176,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
       // Reset
       name.value=''; role.value=''; grade.value=''; grade.disabled=true; grade.classList.add('rv-disabled'); gradeField?.classList.add('is-disabled');
       qty.value='1'; qty.min='1'; qty.max= maxQty || 99;
-      if(qtyNote) qtyNote.textContent = maxQty ? `Disponibles: ${maxQty}` : 'Disponibles: —';
+      if(qtyNote) qtyNote.textContent = maxQty ? `disponibles: ${maxQty}` : 'disponibles: —';
       obs.value='';
       ok.disabled = true;
       // Fecha por defecto: hoy + 14 días
