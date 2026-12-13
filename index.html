@@ -775,6 +775,11 @@
   .kv b{color:#374151;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:3px;}
   .kv .value{color:var(--ink);font-size:14px;font-weight:500;}
   .kv.full{grid-column:1/-1}
+  .kv-dup{display:none !important}
+  .avail{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
+  .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+  .avail.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+  .avail.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
   footer{margin-top:18px;text-align:center;color:#94a3b8;font-size:13px;padding:16px 0;border-top:1px solid #edf0f5;}
 
 /* ---- Date dialog polish (scoped) ---- */
@@ -1603,6 +1608,7 @@ html{ scroll-behavior: smooth; }
       <div style="flex:1;width:100%">
         <h2 id="mTitle">Título</h2>
         <div class="byline" id="mByline">Autor · Editorial</div>
+        <div class="avail" id="mAvail" hidden></div>
       </div>
       <div class="right">
                 <button id="returnBtn" class="close-btn" disabled>Devolución</button>
@@ -1616,17 +1622,17 @@ html{ scroll-behavior: smooth; }
         <img id="mCover" class="cover" src="default_cover.png" alt="Portada" referrerpolicy="no-referrer">
       </div>
       <div class="fields">
-        <div class="kv"><b>Título: </b><span class="value" id="fTitulo"></span></div>
-        <div class="kv"><b>Autor: </b><span class="value" id="fAutor"></span></div>
-        <div class="kv"><b>Editorial: </b><span class="value" id="fEditorial"></span></div>
-        <div class="kv"><b>Clasificación: </b><span class="value" id="fClas"></span></div>
-        <div class="kv full"><b>Sinopsis: </b><span class="value" id="fSinopsis"></span></div>
+        <div class="kv kv-dup"><b>Título</b><span class="value" id="fTitulo"></span></div>
+        <div class="kv kv-dup"><b>Autor</b><span class="value" id="fAutor"></span></div>
+        <div class="kv"><b>Editorial</b><span class="value" id="fEditorial"></span></div>
+        <div class="kv"><b>Clasificación</b><span class="value" id="fClas"></span></div>
+        <div class="kv full"><b>Sinopsis</b><span class="value" id="fSinopsis"></span></div>
         <div class="kv stat"><b>Ejemplares: </b><span class="value" id="fEjem"></span></div>
-        <div class="kv"><b>Categoría: </b><span class="value" id="fCat"></span></div>
-        <div class="kv stat"><b>Disponibilidad: </b><span class="value" id="fDisp"></span></div>
+        <div class="kv"><b>Categoría</b><span class="value" id="fCat"></span></div>
+        <div class="kv stat"><b>Disponibilidad</b><span class="value" id="fDisp"></span></div>
         <div class="kv stat"><b>En préstamo: </b><span class="value" id="fPrestamo"></span></div>
-        <div class="kv full" id="kvEnManosDeRow" style="display:none"><b>En manos de: </b><span class="value" id="fEnManosde">—</span></div>
-        <div class="kv full"><b>Observaciones: </b><span class="value" id="fObs"></span></div>
+        <div class="kv full" id="kvEnManosDeRow" style="display:none"><b>En manos de</b><span class="value" id="fEnManosde">—</span></div>
+        <div class="kv full"><b>Observaciones</b><span class="value" id="fObs"></span></div>
       </div>
     </div>
   </div>
@@ -2016,6 +2022,25 @@ function validCover(url){
   return url;
 }
 
+function updateAvail(){
+  try{
+    const el = document.getElementById('mAvail'); if(!el) return;
+    const num = id => { const e = document.getElementById(id); return e ? (parseInt(String(e.textContent).replace(/[^0-9-]/g,''), 10) || 0) : 0; };
+    const ej = num('fEjem'), pr = num('fPrestamo');
+    const dt = (document.getElementById('fDisp')?.textContent || '').toLowerCase();
+    const libres = Math.max(0, ej - pr);
+    const ok = dt.includes('dispon') && !dt.includes('no dispon') && libres > 0;
+    const txt = ej > 0 ? (ok ? 'Disponible · ' : 'No disponible · ') + libres + ' de ' + ej + (ej === 1 ? ' ejemplar' : ' ejemplares') : 'Sin ejemplares';
+    if(el.textContent !== txt) el.textContent = txt;
+    el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok);
+    el.hidden = false;
+  }catch(_){}
+}
+(function(){
+  const box = document.querySelector('#dlg .detail');
+  if(box && window.MutationObserver) new MutationObserver(updateAvail).observe(box, { childList:true, subtree:true, characterData:true });
+})();
+
 function openModal(b){
   try{ document.getElementById('loanList')?.remove(); }catch(_){}
   try{ document.getElementById('kvPrestadores')?.remove(); }catch(_){}
@@ -2035,6 +2060,7 @@ function openModal(b){
   document.getElementById("fDisp").textContent = b.disponible || "—";
   document.getElementById("fPrestamo").textContent = b.prestamo;
   document.getElementById("fObs").textContent = b.obs || "—";
+  updateAvail();
 
   // "En manos de" — sólo para admins: mostrar inmediatamente con "cargando..." y actualizar con fetch
   try{
