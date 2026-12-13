@@ -119,6 +119,19 @@
   dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)} dialog[open]::backdrop{animation:fade .2s ease}
   @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
+  #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
+  #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  #dlgAsk .aico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  #dlgAsk .aico .ic{width:26px;height:26px}
+  #dlgAsk .aico.warn{background:linear-gradient(135deg,#fff1c2,#ffe08a);color:#8a5a00;box-shadow:0 8px 20px rgba(245,158,11,.30)}
+  #dlgAsk .aico.bad{background:linear-gradient(135deg,#ffe1e1,#fecaca);color:#b91c1c;box-shadow:0 8px 20px rgba(220,38,38,.25)}
+  #dlgAsk .aico.info{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8;box-shadow:0 8px 20px rgba(37,99,235,.25)}
+  #dlgAsk h3{margin:0;font-size:19px;font-weight:800;color:var(--ink)}
+  #dlgAsk p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+  #dlgAsk input{width:100%;margin-top:6px}
+  #dlgAsk .arow{display:flex;gap:10px;justify-content:center;margin-top:12px;width:100%}
+  #dlgAsk .arow .btn{min-width:120px;justify-content:center}
+  .btn.bad{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.35)}
   dialog .dh{display:flex;align-items:center;gap:14px;padding:16px 20px 16px 22px;background:linear-gradient(120deg,rgba(29,78,216,.14),rgba(6,182,212,.10) 60%,rgba(255,255,255,0));border-bottom:1px solid rgba(255,255,255,.8)}
   .dh-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);box-shadow:0 8px 18px rgba(29,78,216,.35)}
   .dh-ico .ic{width:21px;height:21px}
@@ -354,6 +367,11 @@
   </form>
 </dialog>
 
+<dialog id="dlgAsk"><form method="dialog" class="ask" id="askForm">
+  <div class="aico warn" id="askIco"></div><h3 id="askTitle"></h3><p id="askMsg"></p>
+  <input id="askInput" class="hidden" autocomplete="off">
+  <div class="arow"><button type="button" class="btn" id="askNo">Cancelar</button><button type="submit" class="btn primary" id="askYes">Aceptar</button></div>
+</form></dialog>
 <div id="toast"></div>
 
 <script>
@@ -441,8 +459,27 @@ function coverHtml(u, kind){
 }
 const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
-function closeDlg(d){
-  if(d._dirty && d._dirty() && !confirm("Hay cambios sin guardar. ¿Cerrar sin guardar?")) return false;
+// Diálogos propios (reemplazan confirm() y prompt() del navegador)
+function askDlg({ title, msg, ok = "Aceptar", cancel = "Cancelar", tone = "warn", icon = "triangle-alert", input = null }){
+  const d = $("#dlgAsk"), inp = $("#askInput");
+  $("#askIco").className = "aico " + tone; $("#askIco").innerHTML = ic(icon);
+  $("#askTitle").textContent = title; $("#askMsg").textContent = msg || ""; $("#askMsg").style.display = msg ? "" : "none";
+  $("#askYes").textContent = ok; $("#askYes").className = "btn " + (tone === "bad" ? "bad" : "primary"); $("#askNo").textContent = cancel;
+  inp.classList.toggle("hidden", !input);
+  if(input){ inp.value = input.value || ""; inp.placeholder = input.placeholder || ""; }
+  return new Promise(res => {
+    const done = v => { d.removeEventListener("close", onClose); d.close(); res(v); };
+    const onClose = () => res(input ? null : false);
+    $("#askForm").onsubmit = e => { e.preventDefault(); done(input ? inp.value : true); };
+    $("#askNo").onclick = () => done(input ? null : false);
+    d.addEventListener("close", onClose, { once: true });
+    d.showModal(); setTimeout(() => (input ? inp : $("#askYes")).focus(), 30);
+  });
+}
+const ask = (title, msg, o = {}) => askDlg({ title, msg, ...o });
+const askText = (title, msg, o = {}) => askDlg({ title, msg, icon: "info", tone: "info", input: o, ok: "Guardar", ...(o.ok ? { ok: o.ok } : {}) });
+async function closeDlg(d){
+  if(d._dirty && d._dirty() && !await ask("¿Cerrar sin guardar?", "Hay cambios sin guardar. Si cierras, se pierden.", { ok: "Cerrar sin guardar", cancel: "Seguir editando" })) return false;
   d.close(); return true;
 }
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -497,7 +534,7 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   $$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
   document.addEventListener("click", e => { const x = e.target.closest("dialog .x"); if(x) closeDlg(x.closest("dialog")); });
   // Esc con cambios sin guardar
-  $$("dialog").forEach(d => d.addEventListener("cancel", ev => { if(d._dirty && d._dirty() && !confirm("Hay cambios sin guardar. ¿Cerrar sin guardar?")) ev.preventDefault(); }));
+  $$("dialog").forEach(d => d.addEventListener("cancel", ev => { if(d._dirty && d._dirty()){ ev.preventDefault(); closeDlg(d); } }));
   // Cmd/Ctrl+S guarda el diálogo abierto
   document.addEventListener("keydown", e => {
     if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s"){
@@ -607,7 +644,7 @@ const Libros = (() => {
   }
   async function navigate(dir){
     if(!editing || editing._nuevo) return;
-    if(dlg()._dirty() && !confirm("Hay cambios sin guardar. ¿Pasar a otro libro sin guardar?")) return;
+    if(dlg()._dirty() && !await ask("¿Pasar a otro libro?", "Hay cambios sin guardar en este libro. Si sigues, se pierden.", { ok: "Pasar sin guardar", cancel: "Quedarme aquí" })) return;
     let i = ids.indexOf(editing.id) + dir;
     if(i < 0){ if(page <= 0) return; page--; await load(); i = ids.length - 1; }
     else if(i >= ids.length){ if(page >= lastPage) return; page++; await load(); i = 0; }
@@ -666,7 +703,7 @@ const Libros = (() => {
     const f = $("#fLibro"), btn = $("#libroSave"), b = editing;
     const ej = parseInt(f.ejemplares.value, 10);
     if(!Number.isInteger(ej) || ej < 0) return toast("Ejemplares debe ser un número entero (0 o más).", true);
-    if(!b._nuevo && ej < b.en_prestamo && !confirm(`Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`)) return;
+    if(!b._nuevo && ej < b.en_prestamo && !await ask("Ejemplares menores que los prestados", `Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`, { ok: "Guardar de todos modos" })) return;
     const rows = {
       titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), categoria: nn(f.categoria.value),
       clasificacion: nn(f.clasificacion.value), ejemplares: ej, coleccion: f.coleccion.value, activo: f.activo.value === "true",
@@ -758,7 +795,7 @@ const Portadas = (() => {
     }catch(e){ toast(e.message, true); }
   }
   async function setUrl(id){
-    const u = (prompt("Pega el enlace de la imagen (https://…):") || "").trim(); if(!u) return;
+    const u = ((await askText("Enlace de la imagen", "Pega la dirección de la imagen (empieza por https://).", { placeholder: "https://…" })) || "").trim(); if(!u) return;
     if(!safeUrl(u)) return toast("El enlace debe empezar por http:// o https://", true);
     try{ await patch(`libros?id=eq.${id}`, { portada_url: u, portada_error: null }); done(id); }catch(e){ toast(e.message, true); }
   }
@@ -868,7 +905,7 @@ const Portadas = (() => {
   async function approveSafe(){
     const todo = [...rows.entries()].map(([id, r]) => [id, r.cands.findIndex(c => c.safe)]).filter(([, i]) => i >= 0);
     if(!todo.length) return toast("No hay coincidencias seguras en esta página (o todavía se están buscando).", true);
-    if(!confirm(`Se guardarán ${todo.length} portadas marcadas como “Segura”. ¿Continuar?`)) return;
+    if(!await ask("Aprobar portadas seguras", `Se guardarán ${todo.length} portadas marcadas como “Segura”.`, { ok: "Guardar portadas", tone: "info", icon: "image" })) return;
     const btn = $("#paSafe"); btn.disabled = true; let ok = 0;
     for(const [id, i] of todo){ if(await applyCand(id, i, true)) ok++; }
     btn.disabled = false; toast(`${ok} portadas guardadas`);
@@ -929,7 +966,7 @@ const Home = (() => {
     }catch(e){ toast(e.message, true); }
   }
   async function delDest(d){
-    if(!confirm(`¿Eliminar el afiche “${d.titulo}”?`)) return;
+    if(!await ask("¿Eliminar este afiche?", `“${d.titulo}” se quitará de la portada del sitio.`, { ok: "Eliminar", tone: "bad", icon: "trash-2" })) return;
     try{ await api("DELETE", `destacados?id=eq.${d.id}`); deletePortadaObj(d.imagen_url); toast("Eliminado"); loadDest(); }catch(e){ toast(e.message, true); }
   }
   function openDest(){ $("#fDest").reset(); $("#destPrev").classList.add("hidden"); $("#dlgDest").showModal(); }
@@ -979,7 +1016,7 @@ const Home = (() => {
     try{ await Promise.all(order.map((id, k) => patch(`recomendados?id=eq.${id}`, { orden: k + 1 }))); loadRec(); }catch(e){ toast(e.message, true); }
   }
   async function delRec(d){
-    if(!confirm(`¿Eliminar “${d.titulo}” de los recomendados? (El libro del catálogo no se toca.)`)) return;
+    if(!await ask("¿Eliminar de los recomendados?", `“${d.titulo}” dejará de estar en las tarjetas de la portada. El libro del catálogo no se toca.`, { ok: "Eliminar", tone: "bad", icon: "trash-2" })) return;
     try{ await api("DELETE", `recomendados?id=eq.${d.id}`); deletePortadaObj(d.portada_url); toast("Eliminado"); loadRec(); }catch(e){ toast(e.message, true); }
   }
   function paintRec(url){ $("#recCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url, "book-marked"); }
@@ -1100,7 +1137,7 @@ const Repetidos = (() => {
   }
   async function mergeGroup(g, gi, sumar, btn){
     const keep = $(`#rpList input[name="k${gi}"]:checked`).value, others = g.rows.filter(r => r.id !== keep);
-    if(sumar && !confirm(`Se sumarán los ejemplares de ${others.length} copia(s) a la que conservas. ¿Continuar?`)) return;
+    if(sumar && !await ask("Fusionar y sumar ejemplares", `Se sumarán los ejemplares de ${others.length} copia(s) a la que conservas y las demás quedarán ocultas.`, { ok: "Fusionar", tone: "info", icon: "copy" })) return;
     $$(`#rpList .grp[data-k="${CSS.escape(g.key)}"] button`).forEach(b => b.disabled = true);
     try{
       for(const o of others) await rpc("fusionar_libros", { p_conservar: keep, p_duplicado: o.id, p_sumar: sumar });
@@ -1108,7 +1145,7 @@ const Repetidos = (() => {
     }catch(e){ toast(e.message, true); $$(`#rpList .grp button`).forEach(b => b.disabled = false); }
   }
   async function autoMerge(sp){
-    if(!confirm(`Se fusionarán ${sp.length} pares (se conserva la copia de General, la de Infantil queda oculta y sus préstamos pasan a la General). ¿Continuar?`)) return;
+    if(!await ask("Fusionar pares seguros", `Se fusionarán ${sp.length} pares (se conserva la copia de General, la de Infantil queda oculta y sus préstamos pasan a la General).`, { ok: "Fusionar", tone: "info", icon: "copy" })) return;
     const btn = $("#rpGo"), bar = $("#rpProg"); btn.disabled = true; bar.classList.remove("hidden");
     let n = 0, fail = 0, firstErr = ""; const queue = sp.slice(), ok = new Set();
     await Promise.all([0,1,2,3].map(async () => {
@@ -1158,7 +1195,7 @@ const Raros = (() => {
           <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill warn">${daysAgo(p.fecha_prestamo)}</span></td>
           <td><button class="btn sm" data-dev="${p.id}">Marcar devuelto</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#rrViejos [data-dev]").forEach(b => b.onclick = async () => {
-        if(!confirm("¿Marcar este préstamo como devuelto hoy?")) return;
+        if(!await ask("¿Marcar como devuelto?", "El préstamo quedará devuelto con la fecha de hoy.", { ok: "Marcar devuelto", tone: "info", icon: "circle-check" })) return;
         try{ await rpc("devolver_libro", { p_prestamo: b.dataset.dev }); toast("Devuelto"); viejos(); }catch(e){ toast(e.message, true); }
       });
     }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
@@ -1174,7 +1211,7 @@ const Raros = (() => {
           <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill bad">${fmtDate(p.fecha_limite)}</span></td>
           <td><button class="btn sm" data-fix="${p.id}" data-pr="${p.fecha_prestamo}">Corregir</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#rrFechas [data-fix]").forEach(b => b.onclick = async () => {
-        const v = (prompt("Nueva fecha límite (AAAA-MM-DD):", b.dataset.pr) || "").trim(); if(!v) return;
+        const v = ((await askText("Nueva fecha límite", "Escríbela como AAAA-MM-DD (igual o posterior a la fecha del préstamo).", { value: b.dataset.pr, placeholder: "AAAA-MM-DD" })) || "").trim(); if(!v) return;
         if(!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < b.dataset.pr) return toast("Fecha inválida (debe ser igual o posterior a la del préstamo).", true);
         try{ await patch(`prestamos?id=eq.${b.dataset.fix}`, { fecha_limite: v }); toast("Corregido"); fechas(); }catch(e){ toast(e.message, true); }
       });
