@@ -757,7 +757,7 @@ const Libros = (() => {
   function init(){
     root().innerHTML = `
       <div class="card">
-        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
+        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros · <b id="lbTotal"></b>')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
         <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
@@ -798,7 +798,16 @@ const Libros = (() => {
     d.addEventListener("click", e => { if(!e.target.closest("#libroHist,#libroHistBtn")) $("#libroHist").classList.add("hidden"); });
     load();
   }
+  let totalAll = null;
+  async function loadTotal(){
+    try{
+      const r = await get("libros?select=id&activo=is.true&limit=1", { count: true });
+      totalAll = r.total; const e = $("#lbTotal");
+      if(e) e.textContent = `${Number(totalAll).toLocaleString("es")} libros en total`;
+    }catch(e){}
+  }
   async function load(){
+    loadTotal();
     const q = $("#lbQ").value;
     let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc,id.asc&limit=${PAGE}&offset=${page*PAGE}`;
     p += searchParams(q);
@@ -824,7 +833,7 @@ const Libros = (() => {
           <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
       $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id, true));
       const tot = r.total ?? r.data.length; lastPage = Math.max(0, Math.ceil(tot / PAGE) - 1);
-      $("#lbPager").innerHTML = `<span>${tot.toLocaleString("es")} libros · página ${page+1} de ${lastPage+1}</span>
+      $("#lbPager").innerHTML = `<span>${tot === 1 ? "1 libro encontrado" : tot.toLocaleString("es") + " libros encontrados"} · página ${page+1} de ${lastPage+1}</span>
         <button class="btn sm" id="pgA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="pgB" ${page>=lastPage?"disabled":""}>${ic('arrow-right')}</button>`;
       $("#pgA").onclick = () => { page--; load(); scrollTo(0,0); }; $("#pgB").onclick = () => { page++; load(); scrollTo(0,0); };
     }catch(e){ $("#lbList").innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
