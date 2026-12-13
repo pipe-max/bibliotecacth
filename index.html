@@ -5039,6 +5039,10 @@ async function updateVisibleCardsAvailability(){
 #statsDlg .st-vt{ min-width:0; } #statsDlg .st-vt b{ display:block; font-size:14px; color:#2f3a55; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #statsDlg .st-vt span{ font-size:12.5px; color:#6b7690; }
 #statsDlg .st-v em{ font-style:normal; font-size:12.5px; font-weight:800; background:#f7e1e1; color:#a13d3d; padding:4px 12px; border-radius:999px; white-space:nowrap; }
+#statsDlg .st-cmp{ display:block; margin-top:6px; font-style:normal; font-size:11.5px; font-weight:800; opacity:.9; }
+#statsDlg .st-cmp.up{ color:#1f7a4d; } #statsDlg .st-cmp.down{ color:#a13d3d; }
+#statsDlg .st-v em.cat{ background:#e3ecf7; color:#2f6f9a; }
+#statsDlg .st-nbtn{ margin:0 0 0 auto; flex-shrink:0; }
 #statsDlg .st-vact{ display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; }
 #statsDlg .st-more{ margin-top:12px; border:none; cursor:pointer; padding:9px 20px; border-radius:999px; background:#d3dae8; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
 #statsDlg .st-chart{ display:flex; align-items:flex-end; gap:2px; height:190px; }
@@ -7143,6 +7147,27 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     return Array.from(m.entries()).sort((a,b) => b[1]-a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, n);
   };
 
+  // Mismo tramo del período anterior (ej.: del 1 al 13 de este mes contra del 1 al 13 del mes pasado)
+  function shiftMonths(d, k){
+    const t = new Date(d.getFullYear(), d.getMonth() + k, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    return new Date(t.getFullYear(), t.getMonth(), Math.min(d.getDate(), last));
+  }
+  function compareInfo(cur){
+    if(period === 'todo') return null;
+    const k = period === 'mes' ? 1 : period === 'semestre' ? 6 : 12;
+    const name = period === 'mes' ? 'mes anterior' : period === 'semestre' ? 'semestre anterior' : 'año anterior';
+    const [y, mo, d] = periodStart().split('-').map(Number);
+    const pS = iso(shiftMonths(new Date(y, mo - 1, d), -k)), pE = iso(shiftMonths(new Date(), -k));
+    const prev = DATA.filter(x => x.fp && x.fp >= pS && x.fp <= pE).length;
+    return { prev, name, pct: prev > 0 ? Math.round((cur - prev) / prev * 100) : null, cur };
+  }
+  function cmpText(c){
+    if(!c) return '';
+    if(c.pct == null) return c.cur > 0 ? `Antes: sin préstamos (${c.name})` : '';
+    if(c.pct === 0) return `= igual que el ${c.name} (${c.prev})`;
+    return `${c.pct > 0 ? '▲ +' : '▼ '}${c.pct}% vs. ${c.name} (${c.prev})`;
+  }
   function compute(){
     const start = periodStart();
     const inP = DATA.filter(x => !start || (x.fp && x.fp >= start));
@@ -7161,8 +7186,11 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }
     const lent = new Set(DATA.map(x => x.libro_id).filter(Boolean));
     const never = TOTAL_BOOKS.length ? TOTAL_BOOKS.filter(b => !lent.has(b.id)).length : null;
+    const neverBooks = TOTAL_BOOKS.filter(b => !lent.has(b.id));
     return {
       inP,
+      cmp: compareInfo(inP.length),
+      neverBooks,
       total: inP.length,
       activos: inP.filter(x => x.estado === 'prestado').length,
       devueltos: inP.filter(x => x.estado === 'devuelto').length,
@@ -7177,7 +7205,17 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   }
 
   const fmtD = ymd => { const m = String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3]+'/'+m[2]+'/'+m[1] : '—'; };
-  const KPI_TITLES = { total:'Todos los préstamos del período', activos:'Prestados ahora (del período)', devueltos:'Devueltos (del período)' };
+  const KPI_TITLES = { total:'Todos los préstamos del período', activos:'Prestados ahora (del período)', devueltos:'Devueltos (del período)', nunca:'Libros que nunca se han prestado' };
+  function neverRows(m){
+    const q = detQ.trim().toLowerCase();
+    let list = m.neverBooks.slice().sort((a, b) => String(a.titulo||'').localeCompare(String(b.titulo||''), 'es'));
+    if(q) list = list.filter(b => ((b.titulo||'') + ' ' + (b.autor||'') + ' ' + (b.categoria||'')).toLowerCase().includes(q));
+    const shown = list.slice(0, 120);
+    const rows = shown.map(b => `<div class="st-v"><div class="st-vt"><b>${esc(b.titulo||'—')}</b><span>${esc(b.autor||'Autor no indicado')}</span></div><em class="cat">${esc(b.categoria||'Sin categoría')}</em></div>`).join('');
+    const note = list.length > shown.length ? `<p class="st-empty">Mostrando ${shown.length} de ${list.length}. Usa el buscador para acotar.</p>` : '';
+    return (rows || '<p class="st-empty">No hay libros con ese filtro.</p>') + note;
+  }
+  const detailHtml = m => openKpi === 'nunca' ? neverRows(m) : detailRows(m);
   function detailRows(m, forced){
     const today = dayNum(iso(new Date()));
     let list = m.inP;
@@ -7217,7 +7255,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
         <div class="st-vt"><b>${esc(x.titulo||'—')}</b><span>${esc(x.prestatario||'—')}${x.rol?' · '+esc(normRol(x.rol)):''}${x.grado?' · '+esc(x.grado):''}</span></div>
         <em>${x.dias} ${x.dias===1?'día':'días'}</em></div>`).join('');
     const vBody = m.venc.length
-      ? `<div class="st-vlist" id="stVlist">${vRows}</div>` + `<div class="st-vact">` + (m.venc.length > 6 ? `<button type="button" class="st-more" id="stMore">Ver los ${m.venc.length}</button>` : '') + `<button type="button" class="st-more" id="stVPrint">Imprimir lista para revisar</button></div>`
+      ? `<div class="st-vlist" id="stVlist">${vRows}</div>` + `<div class="st-vact">` + (m.venc.length > 6 ? `<button type="button" class="st-more" id="stMore">Ver los ${m.venc.length}</button>` : '') + `<button type="button" class="st-more" id="stVGrade">Morosos por grado (PDF)</button><button type="button" class="st-more" id="stVPrint">Imprimir lista para revisar</button></div>`
       : '<p class="st-empty">No hay préstamos vencidos. ¡Todo al día!</p>';
 
     if(!selMonth || !m.months.some(x => x.k === selMonth)){
@@ -7231,16 +7269,16 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       `<button type="button" class="st-col${selMonth===x.k?' on':''}" data-mes="${x.k}"${x.n?'':' disabled'} title="${x.n ? 'Ver los '+x.n+' préstamos de '+x.label : 'Sin préstamos'}"><span class="st-cv">${x.n||''}</span><div class="st-cb" style="height:${x.n ? Math.max(6, Math.round(x.n/mx*118)) : 3}px"></div><span class="st-cl">${x.label}</span></button>`).join('') + '</div>';
 
     const neverBody = m.never == null ? '' :
-      `<div class="st-never"><b>${m.never.toLocaleString('es-CO')}</b><span>de ${m.catalog.toLocaleString('es-CO')} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%)</span></div>`;
+      `<div class="st-never"><b>${m.never.toLocaleString('es-CO')}</b><span>de ${m.catalog.toLocaleString('es-CO')} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%)</span>${m.never ? `<button type="button" class="st-more st-nbtn" id="stNever">${openKpi === 'nunca' ? 'Ocultar la lista' : 'Ver la lista'}</button>` : ''}</div>`;
 
     document.getElementById('statsContent').innerHTML = `
       <div class="st-kpis">
-        <button type="button" class="st-kpi k1${openKpi==='total'?' on':''}" data-k="total"><b>${m.total}</b><span>Total préstamos</span><u>Ver lista</u></button>
+        <button type="button" class="st-kpi k1${openKpi==='total'?' on':''}" data-k="total"><b>${m.total}</b><span>Total préstamos</span>${m.cmp && cmpText(m.cmp) ? `<em class="st-cmp ${m.cmp.pct > 0 ? 'up' : m.cmp.pct < 0 ? 'down' : ''}" title="Se compara el mismo tramo del período anterior">${cmpText(m.cmp)}</em>` : ''}<u>Ver lista</u></button>
         <button type="button" class="st-kpi k2${openKpi==='activos'?' on':''}" data-k="activos"><b>${m.activos}</b><span>En préstamo</span><u>Ver lista</u></button>
         <button type="button" class="st-kpi k3${openKpi==='devueltos'?' on':''}" data-k="devueltos"><b>${m.devueltos}</b><span>Devueltos</span><u>Ver lista</u></button>
         <button type="button" class="st-kpi k4" data-k="vencidos"><b>${m.venc.length}</b><span>Vencidos ahora</span><u>Ver lista</u></button>
       </div>
-      ${openKpi ? `<section class="st-sec st-detail"><h3>${icon('book')} ${KPI_TITLES[openKpi]} <small>(${m.total} en total)</small><button type="button" class="st-dclose" id="stDClose" aria-label="Cerrar lista">×</button></h3><div class="st-b"><input type="search" id="stDq" class="st-q" placeholder="Buscar por libro o persona…" value="${esc(detQ)}"><div class="st-vlist open" id="stDList">${detailRows(m)}</div></div></section>` : ''}
+      ${openKpi ? `<section class="st-sec st-detail"><h3>${icon('book')} ${KPI_TITLES[openKpi]} <small>(${openKpi === 'nunca' ? m.never : m.total} en total)</small><button type="button" class="st-dclose" id="stDClose" aria-label="Cerrar lista">×</button></h3><div class="st-b"><input type="search" id="stDq" class="st-q" placeholder="${openKpi === 'nunca' ? 'Buscar por libro, autor o categoría…' : 'Buscar por libro o persona…'}" value="${esc(detQ)}"><div class="st-vlist open" id="stDList">${detailHtml(m)}</div></div></section>` : ''}
       ${sec('clock','Préstamos vencidos <small>(hoy, sin importar el período)</small>', vBody, 'st-red')}
       ${sec('cal','Préstamos por mes <small>(clic en una barra para ver ese mes)</small>',
         `<div class="st-mgrid"><div class="st-mleft">${chart}</div><div class="st-mright"><div class="st-mhead"><b>Movimientos de ${esc(selM.label)}</b><span>${selM.n} ${selM.n===1?'préstamo':'préstamos'}</span></div><div class="st-vlist st-mlist" id="stMList">${detailRows(m, mList)}</div></div></div>`)}
@@ -7272,6 +7310,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       <h1>Estadísticas de la biblioteca</h1>
       <p class="sub">Biblioteca CTH · ${esc(periodLabel())} · generado el ${esc(fecha)}</p>
       <div class="k"><div><b>${m.total}</b><span>Total préstamos</span></div><div><b>${m.activos}</b><span>En préstamo</span></div><div><b>${m.devueltos}</b><span>Devueltos</span></div><div><b>${m.venc.length}</b><span>Vencidos ahora</span></div></div>
+      ${m.cmp && cmpText(m.cmp) ? `<p class="e">Comparación con el mismo tramo del período anterior: ${esc(cmpText(m.cmp))}</p>` : ''}
       <h2>Préstamos vencidos (hoy)</h2>
       ${tbl(['Libro','Persona','Rol / grado','Fecha límite','Días de atraso'], m.venc.map(x => [x.titulo||'—', x.prestatario||'—', [normRol(x.rol), x.grado].filter(Boolean).join(' · '), x.fl||'', x.dias]))}
       <h2>Préstamos por mes (últimos 12)</h2>
@@ -7328,6 +7367,45 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }, 400);
   }
   function exportReview(){ printHtml(reviewHTML()); }
+
+  // Morosos por grado: para pasarle a cada director de grupo la lista de sus estudiantes con libros vencidos
+  function gradeOf(x){
+    if(/^estudiante/i.test(x.rol || '')){
+      const g = String(x.grado || '').trim(), n = g.match(/(\d+)/);
+      if(!n) return { label: g || 'Estudiantes sin grado', ord: 9999 };
+      const sec = /alef|aleph/i.test(g) ? 'Alef' : /bet/i.test(g) ? 'Bet' : '';
+      return { label: `${+n[1]}°${sec ? ' ' + sec : ''}`, ord: +n[1] * 10 + (sec === 'Alef' ? 0 : sec === 'Bet' ? 1 : 2) };
+    }
+    const r = normRol(x.rol);
+    return { label: r === 'Sin rol' ? 'Personal sin rol' : r, ord: 20000 + (r === 'Docente' ? 0 : r === 'Administrativo' ? 1 : 2) };
+  }
+  function gradeHTML(){
+    const m = lastModel || compute();
+    const fecha = new Date().toLocaleDateString('es-CO', { day:'numeric', month:'long', year:'numeric' });
+    const groups = new Map();
+    m.venc.forEach(x => { const g = gradeOf(x); if(!groups.has(g.label)) groups.set(g.label, { ord: g.ord, rows: [] }); groups.get(g.label).rows.push(x); });
+    const gl = Array.from(groups.entries()).sort((a, b) => a[1].ord - b[1].ord || a[0].localeCompare(b[0], 'es'));
+    const people = new Set(m.venc.map(x => (x.prestatario || '').trim().toLowerCase())).size;
+    const blocks = gl.map(([label, g]) => {
+      const rows = g.rows.slice().sort((a, b) => String(a.prestatario||'').localeCompare(String(b.prestatario||''), 'es') || b.dias - a.dias)
+        .map(x => `<tr><td>${esc(x.prestatario||'—')}</td><td>${esc(x.titulo||'—')}</td><td>${fmtD(x.fp)}</td><td>${fmtD(x.fl)}</td><td class="n">${x.dias}</td></tr>`).join('');
+      return `<div class="g"><h2>${esc(label)} <span>(${g.rows.length} ${g.rows.length === 1 ? 'libro' : 'libros'})</span></h2><table><thead><tr><th>Persona</th><th>Libro</th><th>Prestado</th><th>Debía</th><th>Días de atraso</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join('');
+    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Morosos por grado</title><style>
+      @page{ size:A4; margin:14mm; }
+      *{ box-sizing:border-box; } body{ font-family:Inter,Arial,sans-serif; color:#1f2a44; font-size:11.5px; margin:0; }
+      h1{ font-size:21px; margin:0 0 2px; } .sub{ color:#6b7690; margin:0 0 12px; }
+      h2{ font-size:12.5px; text-transform:uppercase; letter-spacing:.6px; color:#38425c; background:#e3e8f2; padding:6px 10px; border-radius:6px; margin:16px 0 6px; } h2 span{ font-weight:600; text-transform:none; color:#6b7690; }
+      table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5px 7px; border-bottom:1px solid #e3e8f2; }
+      th{ font-size:9.5px; text-transform:uppercase; color:#6b7690; } td.n{ text-align:right; font-weight:700; width:70px; } th:last-child{ text-align:right; }
+      .g{ page-break-inside:avoid; } tr{ page-break-inside:avoid; }
+    </style></head><body>
+      <h1>Libros vencidos por grado</h1>
+      <p class="sub">Biblioteca CTH · ${esc(fecha)} · ${m.venc.length} libros pendientes de ${people} personas</p>
+      ${blocks || '<p>No hay préstamos vencidos.</p>'}
+    </body></html>`;
+  }
+  function exportByGrade(){ printHtml(gradeHTML()); }
   function exportPdf(){
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
@@ -7371,7 +7449,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   document.getElementById('statsContent')?.addEventListener('input', e => {
     if(e.target.id !== 'stDq' || !lastModel) return;
     detQ = e.target.value;
-    const l = document.getElementById('stDList'); if(l) l.innerHTML = detailRows(lastModel);
+    const l = document.getElementById('stDList'); if(l) l.innerHTML = detailHtml(lastModel);
   });
   document.getElementById('statsContent')?.addEventListener('click', e => {
     const mc = e.target.closest('.st-col');
@@ -7395,6 +7473,12 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }
     if(e.target.closest('#stDClose')){ openKpi = null; render(); return; }
     if(e.target.closest('#stVPrint')){ exportReview(); return; }
+    if(e.target.closest('#stVGrade')){ exportByGrade(); return; }
+    if(e.target.closest('#stNever')){
+      openKpi = (openKpi === 'nunca') ? null : 'nunca'; detQ = ''; render();
+      const d = document.querySelector('#statsContent .st-detail'); if(d) d.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      return;
+    }
     const mb = e.target.closest('#stMore'); if(!mb) return;
     const l = document.getElementById('stVlist'); const open = l.classList.toggle('open');
     mb.textContent = open ? 'Ver menos' : 'Ver los ' + (lastModel ? lastModel.venc.length : '');
