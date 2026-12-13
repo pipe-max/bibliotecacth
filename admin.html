@@ -726,6 +726,7 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   enhanceSelect($("#fLibro select[name=activo]"));
   Libros.init(); Portadas.init(); Repetidos.init(); CatRev.init(); Home.init(); Raros.init();
   refreshBadge();
+  setTimeout(() => Repetidos.load(), 800); // calcula el número de la pestaña Repetidos sin tener que entrar
 })();
 function showTab(t){
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
