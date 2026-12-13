@@ -288,7 +288,7 @@
     <a class="btn" href="index.html"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg> Volver a la biblioteca</a>
   </header>
   <nav class="tabs" id="tabs">
-    <button data-tab="libros" class="on"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Libros</button>
+    <button data-tab="libros" class="on"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Libros <span class="n" id="nLibros">·</span></button>
     <button data-tab="portadas"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Portadas por revisar <span class="n" id="nPortadas">·</span></button>
     <button data-tab="repetidos"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Repetidos <span class="n" id="nRep">·</span></button>
     <button data-tab="categorias"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> Categorías por revisar <span class="n" id="nCat">·</span></button>
@@ -804,6 +804,7 @@ const Libros = (() => {
       const r = await get("libros?select=id&activo=is.true&limit=1", { count: true });
       totalAll = r.total; const e = $("#lbTotal");
       if(e) e.textContent = `${Number(totalAll).toLocaleString("es")} libros en total`;
+      const n = $("#nLibros"); if(n) n.textContent = Number(totalAll).toLocaleString("es");
     }catch(e){}
   }
   async function load(){
