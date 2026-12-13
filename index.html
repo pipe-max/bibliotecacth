@@ -4699,6 +4699,25 @@ ${message||''}`); return Promise.resolve(); }
       box.textContent = text;
     }
   })();
+  // Éxito del libro abierto: portada grande a la izquierda, datos a la derecha
+  (function(){
+    const card = document.getElementById('notifyCard');
+    const cov  = document.getElementById('nCover');
+    if(card) card.classList.remove('nf-split');
+    if(cov){ cov.hidden = true; cov.innerHTML = ''; }
+    try{
+      if(variant === 'error' || variant === 'login') return;
+      if(!dlg.querySelector('#nMsg').classList.contains('nf-list')) return;
+      const cur = (typeof currentBook !== 'undefined' && currentBook && currentBook.titulo) ? String(currentBook.titulo).trim().toLowerCase() : '';
+      const tRow = Array.from(dlg.querySelectorAll('#nMsg .nf-row')).find(r => (r.querySelector('.nf-k')||{}).textContent === 'Título');
+      if(!cur || !tRow || tRow.querySelector('.nf-v').textContent.trim().toLowerCase() !== cur) return;
+      const mc = document.getElementById('mCover');
+      const src = mc && mc.complete && mc.naturalWidth > 0 ? (mc.currentSrc || mc.src) : '';
+      if(!src || /default_cover/i.test(src)) return;
+      const im = document.createElement('img'); im.src = src; im.alt = ''; im.referrerPolicy = 'no-referrer';
+      cov.appendChild(im); cov.hidden = false; card.classList.add('nf-split');
+    }catch(_){}
+  })();
   return new Promise(resolve => {
     const ok = document.getElementById('nOk');
     let t = null;
@@ -4864,11 +4883,14 @@ async function updateVisibleCardsAvailability(){
 
 <dialog id="notifyDlg" class="rv-modal rv-backdrop">
   <div class="rv-card nf-card" id="notifyCard">
-    <div id="nIconWrap" class="nf-ico"><span id="nIcon"></span></div>
-    <h2 id="nTitle" class="nf-title">¡Listo!</h2>
-    <div id="nMsg" class="nf-msg"></div>
-    <div class="rv-actions nf-actions">
-      <button type="button" id="nOk" class="nf-btn">Aceptar</button>
+    <div class="nf-cover" id="nCover" hidden></div>
+    <div class="nf-main">
+      <div id="nIconWrap" class="nf-ico"><span id="nIcon"></span></div>
+      <h2 id="nTitle" class="nf-title">¡Listo!</h2>
+      <div id="nMsg" class="nf-msg"></div>
+      <div class="rv-actions nf-actions">
+        <button type="button" id="nOk" class="nf-btn">Aceptar</button>
+      </div>
     </div>
   </div>
 </dialog>
@@ -4922,6 +4944,38 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg.login-toast .nf-ico{ margin:0 auto 28px; }
 #notifyDlg.login-toast .nf-btn{ background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 4px 14px rgba(2,132,199,.35); }
 #notifyDlg, #confirmDlg, #notifyDlg .rv-card{ outline:none; }
+/* Avisos que se cierran solos no llevan botón (mi regla anterior lo había vuelto a mostrar) */
+#notifyDlg.no-ok .nf-actions{ display:none !important; }
+/* Aviso con portada: igual que el diálogo de confirmar devolución */
+#notifyDlg .nf-cover{ display:none; }
+#notifyDlg .nf-card.nf-split{
+  display:grid; grid-template-columns:230px 1fr; column-gap:32px; align-items:stretch;
+  max-width:780px; width:min(780px,100%); padding:32px 36px 32px 32px; text-align:left;
+}
+#notifyDlg .nf-split .nf-cover{
+  display:block; position:relative; min-height:300px; border-radius:18px; background:#edf0f6;
+  box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff;
+}
+#notifyDlg .nf-split .nf-cover[hidden]{ display:none; }
+#notifyDlg .nf-split .nf-cover img{
+  position:absolute; inset:10px; width:calc(100% - 20px); height:calc(100% - 20px);
+  object-fit:cover; border-radius:12px; display:block;
+}
+#notifyDlg .nf-split .nf-main{ display:flex; flex-direction:column; justify-content:center; align-items:stretch; min-width:0; text-align:center; }
+#notifyDlg .nf-split .nf-ico{ width:56px; height:56px; border-radius:18px; margin:0 auto 14px; }
+#notifyDlg .nf-split .nf-title{ font-size:22px; margin:0 0 22px; color:#2f3a55; }
+#notifyDlg .nf-split .nf-msg{ margin:0; }
+#notifyDlg .nf-split .nf-list{ padding:0; }
+#notifyDlg .nf-split .nf-row{ flex-direction:column-reverse; align-items:center; justify-content:center; gap:3px; padding:11px 0; border:none; }
+#notifyDlg .nf-split .nf-row:last-child{ border:none; }
+#notifyDlg .nf-split .nf-v{ font-size:24px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; color:#2f3a55; }
+#notifyDlg .nf-split .nf-k{ font-size:13px; font-weight:600; color:#6b7690; }
+#notifyDlg .nf-split .nf-actions{ justify-content:center; margin-top:24px; }
+@media(max-width:640px){
+  #notifyDlg .nf-card.nf-split{ grid-template-columns:1fr; row-gap:20px; padding:28px 22px 24px; }
+  #notifyDlg .nf-split .nf-cover{ min-height:220px; }
+}
+
 
 
 /* === Diálogo "Selecciona un nombre" / confirmaciones: mismo estilo neumórfico gris de ficha y reserva === */
