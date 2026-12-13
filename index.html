@@ -2983,9 +2983,9 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 }
 
 async function registrarDevolucion(){
-  try { __showModalSpinner__('Registrando devolución…','No cierres esta ventana');
+  try { /* sin pantalla de carga: el botón "Devolución" se transforma mientras consulta */
 
-  try { __CTH_SHOW__('Registrando devolución…','Por favor no cierres esta ventana');
+  try {
 
   if(!isUnlocked) return uiAlert('Necesita PIN', 'Primero desbloquea con el PIN.');
   if(!currentBook) return;
@@ -2993,9 +2993,14 @@ async function registrarDevolucion(){
   const titulo = currentBook.titulo || currentBook.Titulo || document.getElementById('fTitulo')?.textContent?.trim() || '';
   if(!titulo) return uiAlert('Ups', 'No se pudo determinar el título.');
 
+  const _rb = document.getElementById('returnBtn');
+  if(_rb && _rb.__mb) return;
+  if(_rb && window.cthMorph) window.cthMorph.start(_rb);
   try{
     // 1) consultar prestamos activos sin pedir nombre
-    const data = await loansByTitle(titulo);
+    let data;
+    try{ data = await loansByTitle(titulo); }
+    finally{ if(_rb && window.cthMorph) window.cthMorph.release(_rb); }
 
     if(!data.items || data.items.length === 0){
       uiAlert('Sin préstamos activos', 'No hay préstamos activos para este título.');
@@ -4854,10 +4859,18 @@ if (!window.uiPickBorrower) {
         b.onclick = () => {
           if(opts.morph && window.cthMorph){
             // el nombre elegido se transforma en círculo que gira; la ventana se cierra al terminar
-            list.querySelectorAll('.rv-chip').forEach(x => { x.onclick = null; });
+            const chips = Array.prototype.slice.call(list.querySelectorAll('.rv-chip'));
+            chips.forEach(x => { x.onclick = null; });
             if(cBtn) cBtn.onclick = null;
             dlg.classList.add('mb-locked');
+            // los demás nombres se van y el elegido se desliza al centro mientras se encoge
+            const r0 = b.getBoundingClientRect();
+            chips.forEach(x => { if(x !== b) x.style.display = 'none'; });
+            const r1 = b.getBoundingClientRect();
+            b.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)';
+            void b.offsetWidth;
             window.cthMorph.start(b);
+            b.style.transform = 'translate(0,0)';
             window.__cfFinish = async function(success){
               window.__cfFinish = null;
               try{ await window.cthMorph.end(b, !!success); }catch(_){}
@@ -7674,7 +7687,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 <style id="mbCss">
 /* === Botón que se transforma: círculo que gira -> círculo verde con visto === */
 .mb-morph{ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
-  transition:width .38s cubic-bezier(.4,0,.2,1), height .38s cubic-bezier(.4,0,.2,1), padding .38s cubic-bezier(.4,0,.2,1), min-width .38s cubic-bezier(.4,0,.2,1), background-color .3s ease, box-shadow .3s ease, color .15s ease; }
+  transition:width .38s cubic-bezier(.4,0,.2,1), height .38s cubic-bezier(.4,0,.2,1), padding .38s cubic-bezier(.4,0,.2,1), min-width .38s cubic-bezier(.4,0,.2,1), background-color .3s ease, box-shadow .3s ease, color .15s ease, transform .38s cubic-bezier(.4,0,.2,1); }
 .mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; }
 .mb-morph.mb-busy{ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
 .mb-morph.mb-ok{ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
@@ -7723,6 +7736,14 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       await wait(450);
     }
   }
+  // release: vuelve a ser botón (sin éxito ni error: solo terminó de consultar)
+  async function release(btn){
+    if(!btn || !btn.__mb) return;
+    btn.classList.remove('mb-busy', 'mb-ok');
+    btn.style.width = btn.__mb.w + 'px';
+    await wait(400);
+    reset(btn);
+  }
   // reset: deja el botón exactamente como estaba
   function reset(btn){
     if(!btn || !btn.__mb) return;
@@ -7741,7 +7762,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
     await end(btn, ok); reset(btn);
     return res;
   }
-  window.cthMorph = { start, end, reset, run };
+  window.cthMorph = { start, end, reset, run, release };
 })();
 </script>
 
