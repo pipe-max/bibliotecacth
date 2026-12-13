@@ -7970,38 +7970,40 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       <div class="cb-sub" id="cbSub"></div>
     </header>
 
-    <div id="cbLoanBody" class="cb-grid">
-      <label class="cb-field">
-        <span class="cb-label">Nombre</span>
-        <input id="cbName" class="cb-input" placeholder="Escribe el nombre para buscar…" autocomplete="off" maxlength="100"/>
-      </label>
-      <label class="cb-field">
-        <span class="cb-label">Rol</span>
-        <select id="cbRole" class="cb-input">
-          <option value="" selected>Selecciona un rol</option>
-          <option>Estudiante</option>
-          <option>Docente</option>
-          <option>Administrativo</option>
-          <option>Oficios Varios</option>
-          <option>Particular</option>
-        </select>
-      </label>
-      <label class="cb-field" id="cbGradeField">
-        <span class="cb-label">Grado <small>solo si es estudiante</small></span>
-        <input id="cbGrade" class="cb-input" placeholder="Ej: 9° Alef" autocomplete="off" maxlength="14" disabled/>
-      </label>
-      <label class="cb-field">
-        <span class="cb-label">Debe devolverlo el</span>
-        <input id="cbDate" class="cb-input" type="date"/>
-      </label>
-      <label class="cb-field cb-wide">
-        <span class="cb-label">Observaciones <small>opcional</small></span>
-        <input id="cbObs" class="cb-input" placeholder="Ej: con cargador" autocomplete="off" maxlength="200"/>
-      </label>
-      <div class="cb-field cb-wide">
-        <span class="cb-label">Firma de quien recibe <small id="cbSigHint">dibuja con el dedo o el mouse</small></span>
+    <div id="cbLoanBody" class="cb-cols">
+      <div class="cb-left">
+        <label class="cb-field cb-wide">
+          <span class="cb-label">Nombre</span>
+          <input id="cbName" class="cb-input" placeholder="Escribe el nombre para buscar…" autocomplete="off" maxlength="100"/>
+        </label>
+        <label class="cb-field">
+          <span class="cb-label">Rol</span>
+          <select id="cbRole" class="cb-input">
+            <option value="" selected>Selecciona un rol</option>
+            <option>Estudiante</option>
+            <option>Docente</option>
+            <option>Administrativo</option>
+            <option>Oficios Varios</option>
+            <option>Particular</option>
+          </select>
+        </label>
+        <label class="cb-field" id="cbGradeField">
+          <span class="cb-label">Grado <small>estudiantes</small></span>
+          <input id="cbGrade" class="cb-input" placeholder="Ej: 9° Alef" autocomplete="off" maxlength="14" disabled/>
+        </label>
+        <label class="cb-field">
+          <span class="cb-label">Debe devolverlo el</span>
+          <input id="cbDate" class="cb-input" type="date"/>
+        </label>
+        <label class="cb-field">
+          <span class="cb-label">Observaciones <small>opcional</small></span>
+          <input id="cbObs" class="cb-input" placeholder="Ej: con cargador" autocomplete="off" maxlength="200"/>
+        </label>
+      </div>
+      <div class="cb-field cb-sigf">
+        <span class="cb-label">Firma de quien recibe <small id="cbSigHint">con el dedo o el mouse</small></span>
         <div class="cb-sigwrap">
-          <canvas id="cbSig" width="640" height="190" aria-label="Firma de quien recibe el equipo"></canvas>
+          <canvas id="cbSig" width="640" height="400" aria-label="Firma de quien recibe el equipo"></canvas>
           <button type="button" id="cbSigClear" class="cb-clear">Borrar firma</button>
         </div>
       </div>
@@ -8011,7 +8013,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 
     <div class="cb-err" id="cbErr" role="alert" style="display:none"></div>
     <div class="cb-actions">
-      <button type="button" id="cbOk" class="cb-btn primary" disabled>Registrar préstamo</button>
+      <button type="button" id="cbOk" class="cb-btn primary" disabled>Registrar</button>
       <button type="button" id="cbCancel" class="cb-btn cb-cancel">Cancelar</button>
     </div>
   </div>
@@ -8072,23 +8074,27 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 @media(max-width:720px){ #lgCb .cb-stats{ grid-template-columns:1fr; } #lgCb .cb-grid6{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 /* Ventana de préstamo / devolución */
-#cbDlg{ border:none; padding:0; background:transparent; width:min(720px,96vw); max-height:94vh; overflow:visible; border-radius:22px; }
+#cbDlg{ border:none; padding:0; background:transparent; width:min(980px,96vw); max-height:94vh; overflow:visible; border-radius:22px; }
+#cbDlg.is-back{ width:min(560px,96vw); }
 #cbDlg::backdrop{ background:rgba(15,23,42,.55); }
-#cbDlg .cb-card{ background:#edf0f6; border-radius:22px; padding:24px 26px 22px; box-shadow:0 40px 100px rgba(2,8,23,.28); max-height:94vh; overflow:auto; font-family:'Inter',sans-serif; }
+#cbDlg .cb-card{ background:#edf0f6; border-radius:22px; padding:22px 26px 20px; box-shadow:0 40px 100px rgba(2,8,23,.28); max-height:94vh; overflow:auto; font-family:'Inter',sans-serif; }
 #cbDlg .cb-head{ margin:0 0 16px; padding-bottom:12px; border-bottom:1px solid #dfe4ed; }
 #cbDlg .cb-kick{ font:700 11px 'Inter',sans-serif; color:#6b7690; text-transform:uppercase; letter-spacing:.6px; }
 #cbDlg .cb-title{ margin:4px 0 2px; font:900 24px/1.2 'Inter',sans-serif; color:#38425c; letter-spacing:-.3px; }
 #cbDlg .cb-sub{ font:600 14px 'Inter',sans-serif; color:#6b7690; }
-#cbDlg .cb-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#cbDlg .cb-cols{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; align-items:stretch; }
+#cbDlg .cb-left{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-content:start; }
+#cbDlg .cb-sigf{ display:flex; flex-direction:column; }
+#cbDlg .cb-sigf .cb-sigwrap{ flex:1; display:flex; align-items:stretch; }
 #cbDlg .cb-wide{ grid-column:1 / -1; }
-#cbDlg .cb-field{ background:#edf0f6; border-radius:14px; padding:0 0 14px; overflow:hidden; display:block; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; min-width:0; }
-#cbDlg .cb-label{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; background:#d3dae8; padding:11px 18px; margin:0 0 12px; color:#38425c; font:700 11px 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.6px; }
+#cbDlg .cb-field{ background:#edf0f6; border-radius:14px; padding:0 0 12px; overflow:hidden; display:block; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; min-width:0; }
+#cbDlg .cb-label{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; background:#d3dae8; padding:9px 16px; margin:0 0 10px; white-space:nowrap; color:#38425c; font:700 11px 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.6px; }
 #cbDlg .cb-label small{ font:600 12px 'Inter',sans-serif; text-transform:none; letter-spacing:0; color:#6b7690; }
-#cbDlg .cb-input{ display:block; width:calc(100% - 28px); margin:0 14px; box-sizing:border-box; height:42px; padding:0 14px; background:#fff; border:1px solid #dde3ec; border-radius:10px; font:600 15px 'Inter',sans-serif; color:#38425c; outline:none; }
+#cbDlg .cb-input{ display:block; width:calc(100% - 28px); margin:0 14px; box-sizing:border-box; height:40px; padding:0 12px; background:#fff; border:1px solid #dde3ec; border-radius:10px; font:600 14.5px 'Inter',sans-serif; color:#38425c; outline:none; }
 #cbDlg .cb-input:focus{ border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2); }
 #cbDlg .cb-input:disabled{ opacity:.55; background:#f1f4f8; }
 #cbDlg .cb-sigwrap{ position:relative; margin:0 14px; }
-#cbDlg #cbSig{ display:block; width:100%; height:auto; aspect-ratio:640 / 190; background:#fff; border:1px dashed #b8c4d6; border-radius:10px; touch-action:none; cursor:crosshair; }
+#cbDlg #cbSig{ display:block; width:100%; height:auto; aspect-ratio:640 / 400; background:#fff; border:1px dashed #b8c4d6; border-radius:10px; touch-action:none; cursor:crosshair; }
 #cbDlg .cb-clear{ position:absolute; right:8px; top:8px; border:none; cursor:pointer; padding:6px 12px; border-radius:999px; background:#edf0f6; color:#566280; font:700 12px 'Inter',sans-serif; box-shadow:3px 3px 8px #d0d6e2,-3px -3px 8px #fff; }
 #cbDlg .cb-clear:hover{ color:#0284c7; }
 #cbDlg .cb-ret{ display:grid; gap:10px; }
@@ -8108,7 +8114,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #cbDlg button:focus, #cbDlg button:focus-visible{ outline:none; }
 dialog.mb-locked .cb-cancel, dialog.mb-locked .cb-clear{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
 dialog.mb-locked #cbSig{ pointer-events:none; }
-@media(max-width:640px){ #cbDlg .cb-grid{ grid-template-columns:1fr; } #cbDlg .cb-card{ padding:18px 16px; } }
+@media(max-width:760px){ #cbDlg .cb-cols{ grid-template-columns:1fr; }  #cbDlg .cb-card{ padding:18px 16px; } }
 </style>
 
 <script id="cbTab">
@@ -8269,16 +8275,16 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
   }
 
   function openDlg(m, e){
-    mode = m; cur = e; busy = false; mostrarError('');
+    mode = m; cur = e; busy = false; mostrarError(''); dlg.classList.toggle('is-back', m === 'back');
     $('cbTitle').textContent = 'Chromebook ' + e.numero;
     ok.classList.toggle('green', m === 'back');
     if(m === 'loan'){
       $('cbKick').textContent = 'Préstamo de Chromebook';
       $('cbSub').textContent = e.nombre + ' · de la biblioteca';
-      $('cbLoanBody').style.display = 'grid'; $('cbRetBody').style.display = 'none';
+      $('cbLoanBody').style.display = ''; $('cbRetBody').style.display = 'none';
       name.value = ''; role.value = ''; grade.value = ''; obs.value = '';
       date.value = (data && data.hoy) || ''; if(data && data.hoy) date.min = data.hoy;
-      blank(); ok.textContent = 'Registrar préstamo';
+      blank(); ok.textContent = 'Registrar';
     } else {
       const p = e.prestamo;
       $('cbKick').textContent = 'Devolución de Chromebook';
