@@ -1655,7 +1655,7 @@ html{ scroll-behavior: smooth; }
     <header>
       <div style="flex:1;width:100%">
         <h2 id="mTitle">Título</h2>
-        <div class="byline" id="mByline">Autor · Editorial</div>
+        <div class="byline" id="mByline">Autor</div>
         <div class="avail" id="mAvail" hidden></div>
       </div>
       <div class="right">
@@ -2103,7 +2103,7 @@ function openModal(b){
   document.getElementById("mCover").src = src;
 
   document.getElementById("mTitle").textContent = b.titulo || "—";
-  document.getElementById("mByline").textContent = [b.autor, b.editorial].filter(Boolean).join(" · ");
+  document.getElementById("mByline").textContent = b.autor || "";
   document.getElementById("fTitulo").textContent = b.titulo || "—";
   document.getElementById("fAutor").textContent = b.autor || "—";
   document.getElementById("fEditorial").textContent = b.editorial || "—";
