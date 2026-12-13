@@ -776,6 +776,15 @@
   .kv .value{color:var(--ink);font-size:14px;font-weight:500;}
   .kv.full{grid-column:1/-1}
   .kv-dup, #dlg .kv-ej{display:none !important}
+  /* Ficha del libro: tarjetas con efecto neumórfico (relieve suave sobre fondo gris claro) */
+  #dlg .modal{ background:#edf0f6; }
+  #dlg .modal header{ border-bottom-color:#dde2eb; }
+  #dlg .fields > .kv{
+    background:#edf0f6; border:1px solid rgba(255,255,255,.55); border-radius:16px; padding:14px 16px;
+    box-shadow:7px 7px 16px #d0d6e2, -7px -7px 16px #ffffff;
+    transition:box-shadow .2s ease;
+  }
+  #dlg .fields > .kv:hover{ border-color:rgba(255,255,255,.55); box-shadow:9px 9px 20px #c9d0de, -9px -9px 20px #ffffff; }
   #dlg .cover-wrap .cover{order:-2}
   #dlg .cover-wrap .kv-disp{order:-1}
   #dlg .cover-wrap .kv-disp, #dlg .cover-wrap .kv-disp #fDisp{font-weight:800}
