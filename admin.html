@@ -757,7 +757,7 @@ const Libros = (() => {
   function init(){
     root().innerHTML = `
       <div class="card">
-        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros · <b id="lbTotal"></b>')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
+        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
         <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
@@ -802,8 +802,7 @@ const Libros = (() => {
   async function loadTotal(){
     try{
       const r = await get("libros?select=id&activo=is.true&limit=1", { count: true });
-      totalAll = r.total; const e = $("#lbTotal");
-      if(e) e.textContent = `${Number(totalAll).toLocaleString("es")} libros en total`;
+      totalAll = r.total;
       const n = $("#nLibros"); if(n) n.textContent = Number(totalAll).toLocaleString("es");
     }catch(e){}
   }
