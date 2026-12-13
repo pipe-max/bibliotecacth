@@ -752,14 +752,14 @@ const Libros = (() => {
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
           <select id="lbCol">${colOpts("Todas las colecciones")}</select>
           <select id="lbCat"><option value="">Todas las categorías</option>${CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo && c.codigo !== "—" ? c.codigo : "")}">${esc(c.nombre)}</option>`).join("")}<option value="__sin">Sin categoría</option><option value="__otra">Por reclasificar (fuera de la lista)</option></select>
-          <select id="lbVis"><option value="true">Solo visibles</option><option value="">Visibles y ocultos</option><option value="false">Solo ocultos</option></select>
+          <input type="hidden" id="lbVis" value="true">
           <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
         </div>
         <div id="lbList" style="margin-top:12px"></div>
         <div class="pager" id="lbPager"></div>
       </div>`;
     const go = debounce(() => { page = 0; load(); }, 300);
-    $("#lbQ").oninput = go; ["lbCol","lbCat","lbVis","lbCov"].forEach(i => { const e = $("#"+i); e.onchange = go; enhanceSelect(e, { minWidth: 260 }); });
+    $("#lbQ").oninput = go; ["lbCol","lbCat","lbCov"].forEach(i => { const e = $("#"+i); e.onchange = go; enhanceSelect(e, { minWidth: 260 }); });
     $("#lbNuevo").onclick = () => openEdit(null);
     const d = dlg();
     d._dirty = () => d.open && sig() !== snap;
