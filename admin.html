@@ -346,17 +346,18 @@
 
 /* === Botón que se transforma: círculo que gira -> círculo verde con visto === */
 .mb-morph{ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
-  transition:width .75s cubic-bezier(.65,0,.35,1), height .75s cubic-bezier(.65,0,.35,1), padding .75s cubic-bezier(.65,0,.35,1), min-width .75s cubic-bezier(.65,0,.35,1), background-color .5s ease, box-shadow .5s ease, color .2s ease; }
-.mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; }
+  transition:width .75s cubic-bezier(.65,0,.35,1), height .75s cubic-bezier(.65,0,.35,1), padding .75s cubic-bezier(.65,0,.35,1), min-width .75s cubic-bezier(.65,0,.35,1), background-color .5s ease, box-shadow .5s ease, color .2s ease !important; }
+.mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; outline:none !important; border-color:transparent !important; }
 .mb-morph.mb-busy{ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
 .mb-morph.mb-ok{ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
-.mb-morph.mb-busy::after{ content:''; position:absolute; left:50%; top:50%; width:46%; height:46%; margin:-23% 0 0 -23%; box-sizing:border-box;
-  border-radius:50%; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; animation:mbSpin .75s linear infinite; }
-.mb-morph.mb-ok::after{ content:''; position:absolute; left:50%; top:50%; width:50%; height:50%; margin:-25% 0 0 -25%;
+.mb-morph.mb-busy::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-s,20px); height:var(--mb-s,20px); margin:calc(var(--mb-s,20px) / -2) 0 0 calc(var(--mb-s,20px) / -2); box-sizing:border-box;
+  border-radius:50%; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; animation:mbSpin .75s linear infinite, mbFade .35s ease .45s both; }
+.mb-morph.mb-ok::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-c,22px); height:var(--mb-c,22px); margin:calc(var(--mb-c,22px) / -2) 0 0 calc(var(--mb-c,22px) / -2);
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
   animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
 .mb-morph.mb-shake{ animation:mbShake .42s ease; }
 @keyframes mbSpin{ to{ transform:rotate(360deg); } }
+@keyframes mbFade{ from{ opacity:0; } to{ opacity:1; } }
 @keyframes mbPop{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
 @keyframes mbShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
 /* Mientras trabaja: nada más se puede tocar en la ventana */
@@ -720,6 +721,8 @@ function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(
     const r = btn.getBoundingClientRect();
     btn.__mb = { style: btn.getAttribute('style'), w: r.width, h: r.height };
     btn.style.width = r.width + 'px'; btn.style.height = r.height + 'px'; btn.style.flex = 'none';
+    btn.style.setProperty('--mb-s', Math.max(14, Math.round(r.height * 0.46)) + 'px');
+    btn.style.setProperty('--mb-c', Math.max(14, Math.round(r.height * 0.5)) + 'px');
     btn.classList.add('mb-morph');
     void btn.offsetWidth;
     btn.style.width = r.height + 'px';
