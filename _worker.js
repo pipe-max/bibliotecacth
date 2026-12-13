@@ -156,7 +156,7 @@ async function handleChromebooks(request, env, url) {
     let b;
     try { b = await request.json(); } catch (_) { return jsonOut(400, { ok: false, error: 'Datos inválidos' }); }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return jsonOut(400, { ok: false, error: 'Datos inválidos' });
-    if (b.accion !== 'crear' && b.accion !== 'devolver' && b.accion !== 'borrar_pruebas') return jsonOut(400, { ok: false, error: 'Acción desconocida' });
+    if (b.accion !== 'crear' && b.accion !== 'devolver') return jsonOut(400, { ok: false, error: 'Acción desconocida' });
     b.registrado_por = quien;
     b.registrado_por_nombre = NOMBRES_ADMIN[quien] || quien;
     init.method = 'POST';
