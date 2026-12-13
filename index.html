@@ -1566,7 +1566,6 @@ html{ scroll-behavior: smooth; }
   <!-- Botones esquina superior derecha -->
   <div class="header-actions">
     <button id="logsBtn" class="logs-header-btn" type="button" style="display:none"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /> <path d="M8 11h8" /> <path d="M8 7h6" /></svg> Registros</button>
-    <button id="statsBtn" class="logs-header-btn" type="button" style="display:none"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg> Estadísticas</button>
     <a id="adminBtn" class="logs-header-btn" href="admin.html" style="display:none;text-decoration:none"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg> Administrar</a>
     <button id="loginBtn" class="login-btn" type="button"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg> Login</button>
   </div>
@@ -5337,34 +5336,27 @@ async function updateVisibleCardsAvailability(){
 
 
 <!-- === Registros recientes (modal) === -->
-<dialog id="statsDlg" class="st-dlg">
-  <div class="st-card">
-    <div class="st-head">
-      <div class="st-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
-      <div class="st-ht"><h2>Estadísticas de la biblioteca</h2><p>Resumen de préstamos y actividad</p></div>
-      <button type="button" class="st-pdf" id="stPdf"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Exportar PDF</button>
-      <button type="button" class="st-x" aria-label="Cerrar" onclick="document.getElementById('statsDlg').close()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-    </div>
-    <div class="st-periods" id="stPeriods"></div>
-    <div id="statsContent" class="st-body"><p class="st-load">Cargando estadísticas…</p></div>
-  </div>
-</dialog>
 
-<dialog id="logsDlg" style="border:none;padding:0;border-radius:22px;box-shadow:0 40px 100px rgba(2,8,23,.28);width:min(1300px,98vw);max-height:92vh;background:transparent;overflow:hidden;">
-  <div style="background:#fff;border-radius:22px;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;">
+<dialog id="logsDlg" style="border:none;padding:0;border-radius:24px;box-shadow:0 40px 100px rgba(2,8,23,.28);width:min(1300px,98vw);max-height:92vh;background:transparent;overflow:hidden;">
+  <div class="lg-card" style="background:#edf0f6;border-radius:24px;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;">
 
     <!-- ── Header del modal ── -->
-    <div style="padding:24px 28px 0;flex-shrink:0;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
-        <div style="display:flex;align-items:center;gap:14px;">
-          <div style="width:46px;height:46px;background:linear-gradient(135deg,#0284c7,#38bdf8);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(2,132,199,.30);flex-shrink:0;">📒</div>
-          <div>
-            <h2 style="margin:0;font-size:21px;font-weight:900;color:#0c1523;font-family:'Inter',sans-serif;letter-spacing:-.3px;">Registros de préstamos</h2>
-            <p style="margin:0;font-size:13px;color:#64748b;font-family:'Inter',sans-serif;">Historial completo · Biblioteca CTH</p>
-          </div>
-        </div>
-        <button id="logsClose" onclick="document.getElementById('logsDlg').close()" style="width:38px;height:38px;border-radius:11px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:#64748b;font-family:'Inter',sans-serif;flex-shrink:0;transition:background .15s,border-color .15s;" onmouseover="this.style.background='#f1f5f9';this.style.borderColor='#cbd5e1'" onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0'">✕</button>
-      </div>
+    <div class="lg-head">
+      <div class="lg-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 11h8"/><path d="M8 7h6"/></svg></div>
+      <div class="lg-ht"><h2>Registros</h2><p>Historial y estadísticas · Biblioteca CTH</p></div>
+      <button id="logsClose" type="button" class="lg-x" aria-label="Cerrar" onclick="document.getElementById('logsDlg').close()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+
+    <!-- ── Pestañas ── -->
+    <div class="lg-tabs" role="tablist">
+      <button type="button" id="lgTabHist" class="lg-tab on" role="tab" data-tab="hist"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> Historial</button>
+      <button type="button" id="lgTabStats" class="lg-tab" role="tab" data-tab="stats"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg> Estadísticas</button>
+      <span class="lg-sp"></span>
+      <button type="button" class="st-pdf" id="stPdf" style="display:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Exportar PDF</button>
+    </div>
+
+    <div id="lgHist" class="lg-pane">
+    <div style="padding:6px 28px 0;flex-shrink:0;">
 
       <!-- Stats cards -->
       <div id="logsStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;"></div>
@@ -5372,15 +5364,15 @@ async function updateVisibleCardsAvailability(){
       <!-- Barra de búsqueda y filtros -->
       <div id="logsControls" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;padding-bottom:16px;border-bottom:1.5px solid #f1f5f9;">
         <div style="position:relative;flex:1 1 320px;min-width:260px;">
-          <span style="position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.45;pointer-events:none;">🔍</span>
+          <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a94ab;pointer-events:none;display:flex;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
           <input id="logsSearch" type="search" placeholder="Buscar por nombre o título..." style="width:100%;padding:10px 14px 10px 38px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;color:#0c1523;background:#f8fafc;outline:none;box-sizing:border-box;transition:border-color .15s,box-shadow .15s;" onfocus="this.style.borderColor='#0284c7';this.style.boxShadow='0 0 0 4px rgba(2,132,199,.12)'" onblur="this.style.borderColor='#e2e8f0';this.style.boxShadow=''">
         </div>
         <input id="logsGrade" type="search" placeholder="Filtrar por grado..." style="flex:0 1 170px;min-width:150px;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;color:#0c1523;background:#f8fafc;outline:none;box-sizing:border-box;">
         <input id="logsDate" type="date" aria-label="Fecha de préstamo" style="flex:0 1 180px;min-width:165px;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:'Inter',sans-serif;font-weight:500;color:#0c1523;background:#f8fafc;outline:none;box-sizing:border-box;">
         <select id="logsEstado" style="padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;font-family:'Inter',sans-serif;font-weight:600;color:#0c1523;background:#f8fafc;outline:none;cursor:pointer;min-width:140px;">
           <option value="">Todos</option>
-          <option value="En préstamo">📖 En préstamo</option>
-          <option value="Devuelto">✅ Devuelto</option>
+          <option value="En préstamo">En préstamo</option>
+          <option value="Devuelto">Devuelto</option>
         </select>
         <button id="logsReset" type="button" style="padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;font-size:13px;font-family:'Inter',sans-serif;font-weight:700;color:#475569;cursor:pointer;">Limpiar</button>
         <div style="display:flex;gap:8px;align-items:center;flex:0 1 auto;flex-wrap:nowrap;">
@@ -5409,6 +5401,13 @@ async function updateVisibleCardsAvailability(){
           <tr><td style="padding:32px;color:#94a3b8;text-align:center;font-family:'Inter',sans-serif;font-size:14px;" colspan="7">Cargando registros…</td></tr>
         </tbody>
       </table>
+    </div>
+    </div><!-- /lgHist -->
+
+    <!-- ── Panel de Estadísticas (se carga al abrir la pestaña) ── -->
+    <div id="statsDlg" class="lg-pane lg-spanel" style="display:none">
+      <div class="st-periods" id="stPeriods"></div>
+      <div id="statsContent" class="st-body"><p class="st-load">Cargando estadísticas…</p></div>
     </div>
   </div>
 </dialog>
@@ -5990,17 +5989,17 @@ async function updateVisibleCardsAvailability(){
   const pct = A.total > 0 ? Math.round((A.devuelto / A.total) * 100) : 0;
   host.innerHTML = `
     <div style="background:linear-gradient(135deg,#ecfeff,#e0f2fe);border:1.5px solid #a5f3fc;border-radius:14px;padding:16px 18px;">
-      <div style="font-size:11px;font-weight:700;color:#0891b2;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">📚 Total registros</div>
+      <div style="font-size:11px;font-weight:700;color:#0891b2;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">Total registros</div>
       <div style="font-size:32px;font-weight:900;color:#0c1523;font-family:'Inter',sans-serif;letter-spacing:-1px;">${A.total}</div>
       <div style="font-size:12px;color:#0891b2;margin-top:2px;font-family:'Inter',sans-serif;">${pct}% devueltos</div>
     </div>
     <div style="background:linear-gradient(135deg,#fff1f2,#fee2e2);border:1.5px solid #fecaca;border-radius:14px;padding:16px 18px;">
-      <div style="font-size:11px;font-weight:700;color:#dc2626;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">📖 En préstamo</div>
+      <div style="font-size:11px;font-weight:700;color:#dc2626;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">En préstamo</div>
       <div style="font-size:32px;font-weight:900;color:#0c1523;font-family:'Inter',sans-serif;letter-spacing:-1px;">${A.prestamo}</div>
       <div style="font-size:12px;color:#dc2626;margin-top:2px;font-family:'Inter',sans-serif;">libros fuera actualmente</div>
     </div>
     <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #bbf7d0;border-radius:14px;padding:16px 18px;">
-      <div style="font-size:11px;font-weight:700;color:#16a34a;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">✅ Devueltos</div>
+      <div style="font-size:11px;font-weight:700;color:#16a34a;letter-spacing:.6px;text-transform:uppercase;margin-bottom:6px;font-family:'Inter',sans-serif;">Devueltos</div>
       <div style="font-size:32px;font-weight:900;color:#0c1523;font-family:'Inter',sans-serif;letter-spacing:-1px;">${A.devuelto}</div>
       <div style="font-size:12px;color:#16a34a;margin-top:2px;font-family:'Inter',sans-serif;">registros completados</div>
     </div>`;
@@ -6909,6 +6908,14 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     setTimeout(()=>{ try{ w.print(); }catch(_){} }, 250);
   }
 
+  function lgPill(it){
+    const pr = /en préstamo/i.test(it.estado);
+    if(!pr) return `<span class="lg-pill ok">${esc(it.estado)}</span>`;
+    const t0 = new Date(); t0.setHours(0,0,0,0);
+    const ven = it.fechaDevolucionTs && it.fechaDevolucionTs < t0.getTime();
+    return ven ? `<span class="lg-pill bad">En préstamo · vencido</span>` : `<span class="lg-pill warn">En préstamo</span>`;
+  }
+
   function render(){
     const body = el('logsBody');
     const count = el('logsCount');
@@ -6933,7 +6940,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
         <td style="padding:8px 10px">${esc(it.grado||'')}</td>
         <td style="padding:8px 10px">${esc(it.rol||'')}</td>
         <td style="padding:8px 10px">${esc(it.titulo||'')}</td>
-        <td style="padding:8px 10px">${it.estado ? `<span style="font-weight:bold;color:${/en préstamo/i.test(it.estado)?'#dc2626':'#16a34a'}">${esc(it.estado)}</span>` : ''}</td>
+        <td style="padding:8px 10px">${it.estado ? lgPill(it) : ''}</td>
       </tr>`).join('');
 
     // Pager
@@ -7273,11 +7280,9 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }, 400);
   }
 
-  async function openStats(){
-    const dlg = document.getElementById('statsDlg');
-    if(!dlg) return;
-    try{ dlg.showModal(); }catch(_){ dlg.setAttribute('open',''); }
+  async function loadStats(){
     const box = document.getElementById('statsContent');
+    if(!box) return;
     box.innerHTML = '<p class="st-load">Cargando estadísticas…</p>';
     try{
       if(!(await sbToken())) throw new Error('Inicia sesión como administrador para ver las estadísticas.');
@@ -7298,7 +7303,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     }
   }
 
-  document.getElementById('statsBtn')?.addEventListener('click', openStats);
+  window.__lgLoadStats = loadStats;
   document.getElementById('stPdf')?.addEventListener('click', exportPdf);
   document.getElementById('stPeriods')?.addEventListener('click', e => {
     const b = e.target.closest('.st-chip'); if(!b) return;
@@ -7330,3 +7335,117 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   });
 })();
 </script>
+<style id="lgUnifiedCss">
+/* ===== Registros + Estadísticas (gris neumórfico) — va al final para ganar a los estilos viejos ===== */
+#logsDlg{ outline:none; }
+#logsDlg .lg-card{ background:#edf0f6 !important; border-radius:24px !important; }
+#logsDlg button:focus, #logsDlg button:focus-visible, #logsDlg select:focus{ outline:none !important; }
+#logsDlg .lg-head{ display:flex; align-items:center; gap:16px; padding:24px 28px 10px; flex-shrink:0; }
+#logsDlg .lg-ico{ width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; color:#2f8fc9; background:#edf0f6; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; flex-shrink:0; }
+#logsDlg .lg-ht{ flex:1; min-width:0; }
+#logsDlg .lg-ht h2{ margin:0; font:800 21px/1.2 'Inter',sans-serif; color:#38425c; letter-spacing:-.3px; }
+#logsDlg .lg-ht p{ margin:2px 0 0; font:500 13px 'Inter',sans-serif; color:#6b7690; }
+#logsDlg .lg-x{ width:40px; height:40px; border:none; border-radius:50%; background:#ef4444 !important; color:#fff !important; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; padding:0; box-shadow:none; }
+#logsDlg .lg-x:hover{ background:#dc2626 !important; }
+#logsDlg .lg-tabs{ display:flex; align-items:center; gap:12px; padding:8px 28px 14px; flex-shrink:0; }
+#logsDlg .lg-sp{ flex:1; }
+#logsDlg .lg-tab{ display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; padding:10px 22px; border-radius:999px; background:#edf0f6; color:#6b7690; font:700 14px 'Inter',sans-serif; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff; }
+#logsDlg .lg-tab:hover{ color:#0284c7; }
+#logsDlg .lg-tab.on{ background:#cdeefd; color:#2c4560; box-shadow:inset 3px 3px 7px #a9d6ec, inset -3px -3px 7px #e6f8ff; }
+#logsDlg .st-pdf{ display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; padding:10px 20px; border-radius:999px; background:#edf0f6; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#logsDlg .st-pdf:hover{ color:#0284c7; }
+#logsDlg .st-pdf:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#logsDlg .lg-pane{ flex:1; min-height:0; flex-direction:column; }
+#logsDlg #lgHist{ display:flex; }
+#logsDlg .lg-spanel{ overflow:hidden; }
+#logsDlg .lg-spanel .st-body{ flex:1; min-height:0; }
+
+/* Tarjetas de arriba (clicables) */
+#logsDlg #logsStats{ gap:16px !important; margin-bottom:18px !important; padding:4px 2px 8px; }
+#logsDlg #logsStats > div{ border:none !important; border-radius:16px !important; padding:16px 18px !important; cursor:pointer; text-align:center; transition:transform .15s, box-shadow .15s; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff !important; }
+#logsDlg #logsStats > div, #logsDlg #logsStats > div *{ color:inherit !important; font-family:'Inter',sans-serif !important; }
+#logsDlg #logsStats > div > div:first-child{ font-size:11.5px !important; letter-spacing:.7px !important; font-weight:700 !important; opacity:.85; }
+#logsDlg #logsStats > div > div:nth-child(2){ font-size:34px !important; font-weight:800 !important; letter-spacing:-.5px !important; margin:2px 0 !important; }
+#logsDlg #logsStats > div > div:nth-child(3){ font-size:12px !important; opacity:.75; }
+#logsDlg #logsStats > div:nth-child(1){ background:#d4eefc !important; color:#24607f !important; }
+#logsDlg #logsStats > div:nth-child(2){ background:#f4ecd3 !important; color:#7a5a12 !important; }
+#logsDlg #logsStats > div:nth-child(3){ background:#e1f1e8 !important; color:#2f6b4a !important; }
+#logsDlg #logsStats > div:hover{ transform:translateY(-2px); box-shadow:9px 9px 20px #d0d6e2,-9px -9px 20px #fff !important; }
+#logsDlg[data-lg-est="0"] #logsStats > div:nth-child(1),
+#logsDlg[data-lg-est="1"] #logsStats > div:nth-child(2),
+#logsDlg[data-lg-est="2"] #logsStats > div:nth-child(3){ transform:none; box-shadow:inset 4px 4px 10px rgba(0,0,0,.10), inset -4px -4px 10px rgba(255,255,255,.7) !important; }
+
+/* Filtros */
+#logsDlg #logsControls{ border-bottom:none !important; padding-bottom:16px !important; gap:10px !important; }
+#logsDlg #logsControls input, #logsDlg #logsControls select{ background:#fff !important; border:1px solid #dde3ec !important; border-radius:10px !important; box-shadow:none !important; color:#38425c !important; }
+#logsDlg #logsControls input:focus, #logsDlg #logsControls select:focus{ border-color:#0ea5e9 !important; box-shadow:0 0 0 3px rgba(14,165,233,.18) !important; }
+#logsDlg #logsControls #logsSearch{ padding-left:40px !important; }
+#logsDlg #logsReset, #logsDlg #logsPdfPrestados, #logsDlg #logsPdfDevueltos{ background:#edf0f6 !important; border:none !important; border-radius:999px !important; padding:10px 18px !important; color:#38425c !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; font-weight:700 !important; }
+#logsDlg #logsPdfPrestados{ color:#7a5a12 !important; }
+#logsDlg #logsPdfDevueltos{ color:#2f6b4a !important; }
+#logsDlg #logsReset:hover, #logsDlg #logsPdfPrestados:hover, #logsDlg #logsPdfDevueltos:hover{ filter:brightness(.97); }
+#logsDlg #logsReset:active, #logsDlg #logsPdfPrestados:active, #logsDlg #logsPdfDevueltos:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff !important; }
+#logsDlg #logsCount{ background:#edf0f6 !important; border:none !important; color:#566280 !important; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff !important; }
+
+/* Tabla */
+#logsDlg #logsWrap{ margin:0 28px 26px !important; padding:0 !important; background:#fff !important; border-radius:16px !important; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff !important; border:none !important; }
+#logsDlg #logsTable thead tr{ background:#d3dae8 !important; }
+#logsDlg #logsTable thead tr th{ background:#d3dae8 !important; color:#38425c !important; border-bottom:none !important; }
+#logsDlg #logsTable tbody tr{ border-bottom:1px solid #eef1f6 !important; }
+#logsDlg #logsTable tbody tr:nth-child(even){ background:#f7f9fc !important; }
+#logsDlg #logsTable tbody tr:hover{ background:#eaf6fd !important; }
+#logsDlg #logsTable tbody td{ color:#38425c !important; }
+#logsDlg #logsBody button{ background:#edf0f6 !important; border:none !important; border-radius:999px !important; color:#38425c !important; font-weight:700 !important; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
+.lg-pill{ display:inline-block; white-space:nowrap; font-size:12.5px; font-weight:800; padding:4px 12px; border-radius:999px; }
+.lg-pill.ok{ background:#e1f1e8; color:#2f6b4a; }
+.lg-pill.warn{ background:#f4ecd3; color:#7a5a12; }
+.lg-pill.bad{ background:#f7e1e1; color:#a13d3d; }
+#logsDlg #logsTable tbody td:nth-child(7){ white-space:nowrap; }
+@media(max-width:720px){ #logsDlg .lg-tabs{ flex-wrap:wrap; } #logsDlg #logsStats{ grid-template-columns:1fr !important; } }
+</style>
+
+<script id="lgUnified">
+(function(){
+  const dlg = document.getElementById('logsDlg');
+  if(!dlg) return;
+  const hist = document.getElementById('lgHist');
+  const panel = document.getElementById('statsDlg');
+  const pdf = document.getElementById('stPdf');
+  const tabs = dlg.querySelectorAll('.lg-tab');
+  function showTab(t){
+    const st = t === 'stats';
+    hist.style.display = st ? 'none' : 'flex';
+    panel.style.display = st ? 'flex' : 'none';
+    pdf.style.display = st ? 'inline-flex' : 'none';
+    tabs.forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    dlg.dataset.lgTab = t;
+    if(st && typeof window.__lgLoadStats === 'function') window.__lgLoadStats();
+  }
+  tabs.forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  dlg.addEventListener('close', () => showTab('hist'));
+  window.__lgShowTab = showTab;
+
+  // Tarjetas de arriba: clic = filtrar la tabla por estado
+  const host = document.getElementById('logsStats');
+  const sel = document.getElementById('logsEstado');
+  const VALS = ['', 'En préstamo', 'Devuelto'];
+  function mark(){
+    const i = sel ? VALS.indexOf(sel.value) : 0;
+    dlg.dataset.lgEst = String(i < 0 ? 0 : i);
+  }
+  host && host.addEventListener('click', e => {
+    const card = e.target.closest('#logsStats > div');
+    if(!card || !sel) return;
+    const i = Array.prototype.indexOf.call(host.children, card);
+    if(i < 0 || i > 2) return;
+    sel.value = (sel.value === VALS[i] && i > 0) ? '' : VALS[i];
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    mark();
+  });
+  sel && sel.addEventListener('change', mark);
+  const rs = document.getElementById('logsReset');
+  rs && rs.addEventListener('click', () => setTimeout(mark, 0));
+  mark();
+})();
+</script>
+
