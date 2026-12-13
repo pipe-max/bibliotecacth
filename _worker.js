@@ -135,11 +135,52 @@ async function handlePersonas(request, env, url) {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// /api/chromebooks — Chromebooks de la biblioteca (equipos BIB-nn de Gestión TI en la intranet).
+// GET lista; POST { accion:'crear'|'devolver', ... }. Mismo esquema de seguridad que /api/personas: mismo sitio,
+// sesión de administrador de la biblioteca y clave compartida hacia la intranet. El correo y el nombre de quien
+// registra salen de la sesión verificada, nunca del navegador.
+// ---------------------------------------------------------------------------------------------
+// Nombre de cada administrador, en el mismo orden de ADMIN_EMAILS (Felipe González, Mariza Velásquez).
+const NOMBRES_ADMIN = { [ADMIN_EMAILS[0]]: 'Felipe González', [ADMIN_EMAILS[1]]: 'Mariza Velásquez' };
+
+async function handleChromebooks(request, env, url) {
+  if (request.method !== 'GET' && request.method !== 'POST') return jsonOut(405, { ok: false, error: 'Method not allowed' });
+  if (!isSameSiteRequest(request, url)) return jsonOut(403, { ok: false, error: 'Forbidden' });
+  const quien = await adminEmail(request);
+  if (!quien) return jsonOut(401, { ok: false, error: 'No autorizado' });
+  if (!env.BIBLIOTECA_KEY) return jsonOut(503, { ok: false, error: 'no_configurado' });
+  const base = String(env.INTRANET_URL || 'https://intranet-cth.pages.dev').replace(/\/+$/, '');
+  const init = { headers: { 'X-Biblioteca-Key': env.BIBLIOTECA_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) };
+  if (request.method === 'POST') {
+    let b;
+    try { b = await request.json(); } catch (_) { return jsonOut(400, { ok: false, error: 'Datos inválidos' }); }
+    if (!b || typeof b !== 'object' || Array.isArray(b)) return jsonOut(400, { ok: false, error: 'Datos inválidos' });
+    if (b.accion !== 'crear' && b.accion !== 'devolver') return jsonOut(400, { ok: false, error: 'Acción desconocida' });
+    b.registrado_por = quien;
+    b.registrado_por_nombre = NOMBRES_ADMIN[quien] || quien;
+    init.method = 'POST';
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(b);
+  }
+  try {
+    const r = await fetch(`${base}/api/chromebooks-biblioteca`, init);
+    const texto = await r.text();
+    let j = null;
+    try { j = JSON.parse(texto); } catch (_) {}
+    if (!j) return jsonOut(502, { ok: false, error: 'respuesta_invalida' });
+    // Los avisos de la intranet (faltan datos, equipo ocupado…) se muestran tal cual; los fallos de clave no se detallan.
+    if (r.status === 401 || r.status === 503) return jsonOut(502, { ok: false, error: 'intranet_' + r.status });
+    return jsonOut(r.status, j);
+  } catch (e) { return jsonOut(502, { ok: false, error: 'intranet_no_responde' }); }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/personas') return handlePersonas(request, env, url);
+    if (url.pathname === '/api/chromebooks') return handleChromebooks(request, env, url);
 
     if (url.pathname !== '/img-proxy') {
       // Todo lo demás: comportamiento normal de Pages

@@ -5451,6 +5451,7 @@ async function updateVisibleCardsAvailability(){
     <div class="lg-tabs" role="tablist">
       <button type="button" id="lgTabHist" class="lg-tab on" role="tab" data-tab="hist"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg> Historial</button>
       <button type="button" id="lgTabStats" class="lg-tab" role="tab" data-tab="stats"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg> Estadísticas</button>
+      <button type="button" id="lgTabCb" class="lg-tab" role="tab" data-tab="cb"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg> Chromebooks</button>
       <span class="lg-sp"></span>
       <button type="button" class="st-pdf" id="stPdf" style="display:none"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Exportar PDF</button>
     </div>
@@ -5509,6 +5510,9 @@ async function updateVisibleCardsAvailability(){
       <div class="st-periods" id="stPeriods"></div>
       <div id="statsContent" class="st-body"><p class="st-load">Cargando estadísticas…</p></div>
     </div>
+
+    <!-- ── Panel de Chromebooks de la biblioteca (se carga al abrir la pestaña) ── -->
+    <div id="lgCb" class="lg-pane" style="display:none"></div>
   </div>
 </dialog>
 
@@ -7837,15 +7841,15 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 
 <style id="rvPersonasCss">
 /* Sugerencias de nombres (lista del colegio: RR. HH. + estudiantes de la intranet) */
-#rvSug{ position:fixed; z-index:2147483000; display:none; background:#fff; border:1px solid #dde3ec; border-radius:14px; padding:6px;
+.rs-box{ position:fixed; z-index:2147483000; display:none; background:#fff; border:1px solid #dde3ec; border-radius:14px; padding:6px;
   box-shadow:8px 8px 22px rgba(120,132,160,.28), -4px -4px 12px rgba(255,255,255,.9); max-height:300px; overflow-y:auto; font-family:'Inter',system-ui,sans-serif; }
-#rvSug.open{ display:block; }
-#rvSug .rs-item{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#38425c; font-size:15px; }
-#rvSug .rs-item.on, #rvSug .rs-item:hover{ background:#edf0f6; }
-#rvSug .rs-name{ font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#rvSug .rs-name b{ color:#0284c7; font-weight:800; }
-#rvSug .rs-meta{ flex:none; font-size:12px; font-weight:700; color:#6b7690; background:#e6ebf4; border-radius:999px; padding:3px 10px; }
-#rvSug .rs-foot{ padding:6px 12px 4px; font-size:12px; color:#8a94ab; }
+.rs-box.open{ display:block; }
+.rs-box .rs-item{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:10px 12px; border-radius:10px; cursor:pointer; color:#38425c; font-size:15px; }
+.rs-box .rs-item.on, .rs-box .rs-item:hover{ background:#edf0f6; }
+.rs-box .rs-name{ font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rs-box .rs-name b{ color:#0284c7; font-weight:800; }
+.rs-box .rs-meta{ flex:none; font-size:12px; font-weight:700; color:#6b7690; background:#e6ebf4; border-radius:999px; padding:3px 10px; }
+.rs-box .rs-foot{ padding:6px 12px 4px; font-size:12px; color:#8a94ab; }
 </style>
 <script id="rvPersonas">
 (function(){
@@ -7888,13 +7892,16 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
     if(i < 0 || n.length !== String(nombre).length) return esc(nombre);
     return esc(nombre.slice(0, i)) + '<b>' + esc(nombre.slice(i, i + t.length)) + '</b>' + esc(nombre.slice(i + t.length));
   }
-  function init(){
-    const input = document.getElementById('rvName'); if(!input || input.__sug) return; input.__sug = true;
-    const box = document.createElement('div'); box.id = 'rvSug'; box.setAttribute('role', 'listbox');
-    const host = document.getElementById('reserveDlg') || document.body; host.appendChild(box);
+  // Pega la lista de sugerencias a un campo de nombre. cfg: { boxId, host, onPick(persona) }
+  function attach(input, cfg){
+    cfg = cfg || {};
+    if(!input || input.__sug) return; input.__sug = true;
+    const boxId = cfg.boxId || 'rvSug';
+    const box = document.createElement('div'); box.id = boxId; box.className = 'rs-box'; box.setAttribute('role', 'listbox');
+    const host = cfg.host || document.getElementById('reserveDlg') || document.body; host.appendChild(box);
     let items = [], idx = -1;
     input.setAttribute('autocomplete', 'off');
-    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', 'rvSug');
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-controls', boxId);
     function close(){ box.classList.remove('open'); idx = -1; input.setAttribute('aria-expanded', 'false'); }
     function place(){
       const r = input.getBoundingClientRect();
@@ -7911,8 +7918,11 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
         + '<div class="rs-foot">Lista del colegio · si no está, escribe el nombre completo</div>';
       idx = -1; place(); box.classList.add('open'); input.setAttribute('aria-expanded', 'true');
     }
+    let skip = false;   // el 'input' que dispara la propia elección no debe volver a abrir la lista
     function choose(p){
       input.value = p.nombre;
+      skip = true; setTimeout(() => { skip = false; }, 0);
+      if(cfg.onPick){ try{ cfg.onPick(p); }catch(_){} input.dispatchEvent(new Event('input', { bubbles: true })); close(); return; }
       const role = document.getElementById('rvRole'), grade = document.getElementById('rvGrade');
       if(role && p.rol && [...role.options].some(o => (o.value || o.text) === p.rol)){
         role.value = p.rol;
@@ -7927,7 +7937,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       if(next && next.focus) next.focus();
     }
     input.addEventListener('focus', () => { load().then(() => { if(document.activeElement === input && input.value) show(); }); });
-    input.addEventListener('input', () => { load().then(show); });
+    input.addEventListener('input', () => { if(skip) return; load().then(show); });
     input.addEventListener('keydown', e => {
       if(!box.classList.contains('open')) return;
       if(e.key === 'ArrowDown'){ e.preventDefault(); idx = Math.min(items.length - 1, idx + 1); paint(); }
@@ -7942,12 +7952,350 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
     });
     input.addEventListener('blur', () => setTimeout(close, 120));
     window.addEventListener('resize', () => { if(box.classList.contains('open')) place(); });
-    const dlg = document.getElementById('reserveDlg'); if(dlg) dlg.addEventListener('close', close);
+    const dlg = host.tagName === 'DIALOG' ? host : document.getElementById('reserveDlg'); if(dlg) dlg.addEventListener('close', close);
   }
+  function init(){ attach(document.getElementById('rvName')); }
+  window.__rvAttach = attach;
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__rvPersonasTest = { load, search, _set: l => { list = l; failed = false; } };
 })();
 </script>
+
+<!-- === Chromebooks de la biblioteca: ventana de préstamo / devolución (se abre desde Registros › Chromebooks) === -->
+<dialog id="cbDlg" class="cb-dlg">
+  <div class="cb-card">
+    <header class="cb-head">
+      <div class="cb-kick" id="cbKick">Préstamo de Chromebook</div>
+      <h2 class="cb-title" id="cbTitle">Chromebook</h2>
+      <div class="cb-sub" id="cbSub"></div>
+    </header>
+
+    <div id="cbLoanBody" class="cb-grid">
+      <label class="cb-field">
+        <span class="cb-label">Nombre</span>
+        <input id="cbName" class="cb-input" placeholder="Escribe el nombre para buscar…" autocomplete="off" maxlength="100"/>
+      </label>
+      <label class="cb-field">
+        <span class="cb-label">Rol</span>
+        <select id="cbRole" class="cb-input">
+          <option value="" selected>Selecciona un rol</option>
+          <option>Estudiante</option>
+          <option>Docente</option>
+          <option>Administrativo</option>
+          <option>Oficios Varios</option>
+          <option>Particular</option>
+        </select>
+      </label>
+      <label class="cb-field" id="cbGradeField">
+        <span class="cb-label">Grado <small>solo si es estudiante</small></span>
+        <input id="cbGrade" class="cb-input" placeholder="Ej: 9°" autocomplete="off" maxlength="10" disabled/>
+      </label>
+      <label class="cb-field">
+        <span class="cb-label">Debe devolverlo el</span>
+        <input id="cbDate" class="cb-input" type="date"/>
+      </label>
+      <label class="cb-field cb-wide">
+        <span class="cb-label">Observaciones <small>opcional</small></span>
+        <input id="cbObs" class="cb-input" placeholder="Ej: con cargador" autocomplete="off" maxlength="200"/>
+      </label>
+      <div class="cb-field cb-wide">
+        <span class="cb-label">Firma de quien recibe <small id="cbSigHint">dibuja con el dedo o el mouse</small></span>
+        <div class="cb-sigwrap">
+          <canvas id="cbSig" width="640" height="190" aria-label="Firma de quien recibe el equipo"></canvas>
+          <button type="button" id="cbSigClear" class="cb-clear">Borrar firma</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cbRetBody" class="cb-ret" style="display:none"></div>
+
+    <div class="cb-err" id="cbErr" role="alert" style="display:none"></div>
+    <div class="cb-actions">
+      <button type="button" id="cbOk" class="cb-btn primary" disabled>Registrar préstamo</button>
+      <button type="button" id="cbCancel" class="cb-btn cb-cancel">Cancelar</button>
+    </div>
+  </div>
+</dialog>
+
+<style id="cbCss">
+/* Pestaña Chromebooks dentro de Registros */
+#lgCb{ overflow:auto; padding:0 28px 26px; }
+#lgCb .cb-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; margin:2px 0 16px; }
+#lgCb .cb-top h3{ margin:0; font:800 17px 'Inter',sans-serif; color:#38425c; }
+#lgCb .cb-top p{ margin:3px 0 0; font:500 13px 'Inter',sans-serif; color:#6b7690; max-width:640px; }
+#lgCb .cb-refresh{ display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; padding:9px 18px; border-radius:999px; background:#edf0f6; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff; }
+#lgCb .cb-refresh:hover{ color:#0284c7; }
+#lgCb .cb-refresh:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#lgCb .cb-grid6{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:18px; margin-bottom:26px; }
+#lgCb .cb-unit{ background:#edf0f6; border-radius:18px; padding:16px 18px 18px; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; display:flex; flex-direction:column; gap:12px; min-width:0; }
+#lgCb .cb-unit-h{ display:flex; align-items:center; gap:12px; }
+#lgCb .cb-uico{ width:42px; height:42px; border-radius:13px; display:flex; align-items:center; justify-content:center; color:#2f8fc9; background:#edf0f6; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; flex:none; }
+#lgCb .cb-unit-h b{ display:block; font:800 15.5px 'Inter',sans-serif; color:#38425c; }
+#lgCb .cb-unit-h small{ font:600 12px 'Inter',sans-serif; color:#8a94ab; }
+#lgCb .cb-unit-h .lg-pill{ margin-left:auto; }
+#lgCb .cb-who{ min-height:62px; font:500 13.5px/1.45 'Inter',sans-serif; color:#566280; }
+#lgCb .cb-who strong{ display:block; font:800 15px 'Inter',sans-serif; color:#38425c; margin-bottom:2px; word-break:break-word; }
+#lgCb .cb-who .cb-free{ color:#8a94ab; }
+#lgCb .cb-go{ align-self:flex-start; border:none; cursor:pointer; height:40px; padding:0 22px; border-radius:999px; font:800 13.5px 'Inter',sans-serif; color:#fff; box-shadow:5px 5px 12px #d0d6e2,-4px -4px 10px #fff; }
+#lgCb .cb-go.loan{ background:#0ea5e9; }
+#lgCb .cb-go.loan:hover{ background:#0284c7; }
+#lgCb .cb-go.back{ background:#22a559; }
+#lgCb .cb-go.back:hover{ background:#1c8f4c; }
+#lgCb .cb-go[disabled]{ background:#d8deea; color:#8a94ab; cursor:not-allowed; box-shadow:none; }
+#lgCb .cb-note{ padding:26px; text-align:center; color:#6b7690; font:600 14px/1.5 'Inter',sans-serif; background:#edf0f6; border-radius:16px; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#lgCb h4{ margin:0 0 10px; font:800 14px 'Inter',sans-serif; color:#38425c; }
+#lgCb .cb-hwrap{ background:#fff; border-radius:16px; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; overflow:auto; }
+#lgCb .cb-htable{ width:100%; border-collapse:collapse; font:500 13.5px 'Inter',sans-serif; }
+#lgCb .cb-htable th{ text-align:left; padding:12px 14px; background:#d3dae8; color:#38425c; font:700 11px 'Inter',sans-serif; letter-spacing:.6px; text-transform:uppercase; white-space:nowrap; }
+#lgCb .cb-htable td{ padding:11px 14px; color:#38425c; border-bottom:1px solid #eef1f6; }
+#lgCb .cb-htable tbody tr:nth-child(even){ background:#f7f9fc; }
+#lgCb .cb-htable td.nw{ white-space:nowrap; }
+
+/* Ventana de préstamo / devolución */
+#cbDlg{ border:none; padding:0; background:transparent; width:min(720px,96vw); max-height:94vh; overflow:visible; border-radius:22px; }
+#cbDlg::backdrop{ background:rgba(15,23,42,.55); }
+#cbDlg .cb-card{ background:#edf0f6; border-radius:22px; padding:24px 26px 22px; box-shadow:0 40px 100px rgba(2,8,23,.28); max-height:94vh; overflow:auto; font-family:'Inter',sans-serif; }
+#cbDlg .cb-head{ margin:0 0 16px; padding-bottom:12px; border-bottom:1px solid #dfe4ed; }
+#cbDlg .cb-kick{ font:700 11px 'Inter',sans-serif; color:#6b7690; text-transform:uppercase; letter-spacing:.6px; }
+#cbDlg .cb-title{ margin:4px 0 2px; font:900 24px/1.2 'Inter',sans-serif; color:#38425c; letter-spacing:-.3px; }
+#cbDlg .cb-sub{ font:600 14px 'Inter',sans-serif; color:#6b7690; }
+#cbDlg .cb-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#cbDlg .cb-wide{ grid-column:1 / -1; }
+#cbDlg .cb-field{ background:#edf0f6; border-radius:14px; padding:0 0 14px; overflow:hidden; display:block; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; min-width:0; }
+#cbDlg .cb-label{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; background:#d3dae8; padding:11px 18px; margin:0 0 12px; color:#38425c; font:700 11px 'Inter',sans-serif; text-transform:uppercase; letter-spacing:.6px; }
+#cbDlg .cb-label small{ font:600 12px 'Inter',sans-serif; text-transform:none; letter-spacing:0; color:#6b7690; }
+#cbDlg .cb-input{ display:block; width:calc(100% - 28px); margin:0 14px; box-sizing:border-box; height:42px; padding:0 14px; background:#fff; border:1px solid #dde3ec; border-radius:10px; font:600 15px 'Inter',sans-serif; color:#38425c; outline:none; }
+#cbDlg .cb-input:focus{ border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2); }
+#cbDlg .cb-input:disabled{ opacity:.55; background:#f1f4f8; }
+#cbDlg .cb-sigwrap{ position:relative; margin:0 14px; }
+#cbDlg #cbSig{ display:block; width:100%; height:auto; aspect-ratio:640 / 190; background:#fff; border:1px dashed #b8c4d6; border-radius:10px; touch-action:none; cursor:crosshair; }
+#cbDlg .cb-clear{ position:absolute; right:8px; top:8px; border:none; cursor:pointer; padding:6px 12px; border-radius:999px; background:#edf0f6; color:#566280; font:700 12px 'Inter',sans-serif; box-shadow:3px 3px 8px #d0d6e2,-3px -3px 8px #fff; }
+#cbDlg .cb-clear:hover{ color:#0284c7; }
+#cbDlg .cb-ret{ display:grid; gap:10px; }
+#cbDlg .cb-ret .cb-row{ display:flex; justify-content:space-between; gap:18px; background:#edf0f6; border-radius:12px; padding:12px 16px; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; font:600 14px 'Inter',sans-serif; color:#38425c; }
+#cbDlg .cb-ret .cb-row span:first-child{ color:#6b7690; font-weight:700; }
+#cbDlg .cb-ret .cb-row span:last-child{ text-align:right; font-weight:800; }
+#cbDlg .cb-err{ margin-top:14px; padding:11px 16px; border-radius:12px; background:#f7e1e1; color:#a13d3d; font:700 13.5px/1.4 'Inter',sans-serif; }
+#cbDlg .cb-actions{ display:flex; align-items:center; justify-content:flex-end; gap:12px; margin-top:20px; }
+#cbDlg .cb-btn{ height:46px; padding:0 26px; border:none; border-radius:999px; cursor:pointer; font:800 14px 'Inter',sans-serif; background:#edf0f6; color:#38425c; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff; }
+#cbDlg .cb-btn:hover:not([disabled]){ box-shadow:6px 6px 14px #c9d0de,-6px -6px 14px #fff; }
+#cbDlg .cb-btn:active:not([disabled]){ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#cbDlg .cb-btn.primary{ background:#0ea5e9; color:#fff; box-shadow:5px 5px 12px #c4cfdf,-4px -4px 10px #fff; }
+#cbDlg .cb-btn.primary:hover:not([disabled]){ background:#0284c7; }
+#cbDlg .cb-btn.primary.green{ background:#22a559; }
+#cbDlg .cb-btn.primary.green:hover:not([disabled]){ background:#1c8f4c; }
+#cbDlg .cb-btn[disabled]{ opacity:.5; cursor:not-allowed; box-shadow:none; }
+#cbDlg button:focus, #cbDlg button:focus-visible{ outline:none; }
+dialog.mb-locked .cb-cancel, dialog.mb-locked .cb-clear{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+dialog.mb-locked #cbSig{ pointer-events:none; }
+@media(max-width:640px){ #cbDlg .cb-grid{ grid-template-columns:1fr; } #cbDlg .cb-card{ padding:18px 16px; } }
+</style>
+
+<script id="cbTab">
+(function(){
+  const $ = id => document.getElementById(id);
+  const logs = $('logsDlg'), tabBtn = $('lgTabCb'), pane = $('lgCb'), hist = $('lgHist'), stats = $('statsDlg'), pdf = $('stPdf');
+  if(!logs || !tabBtn || !pane) return;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmt = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+  const ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>';
+  const REFRESH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>';
+  const LIBRES = ['activo', 'en_bodega', 'para_donar'];
+  const ESTADO_TXT = { asignado: 'Asignado', de_baja: 'De baja', en_mantenimiento: 'En mantenimiento', mantenimiento: 'En mantenimiento', prestado: 'Prestado' };
+  let data = null, state = 'idle', errMsg = '';
+
+  // ---- servidor (nuestro worker habla con la intranet; el navegador nunca ve la clave) ----
+  async function api(method, body){
+    if(typeof sbToken !== 'function') return { status: 401, j: null };
+    const tk = await sbToken(); if(!tk) return { status: 401, j: null };
+    const init = { method, headers: { Authorization: 'Bearer ' + tk }, cache: 'no-store' };
+    if(body){ init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
+    const r = await fetch('/api/chromebooks', init);
+    let j = null; try{ j = await r.json(); }catch(_){}
+    return { status: r.status, j };
+  }
+  function problema(res){
+    if(res.status === 401) return 'Inicia sesión como bibliotecaria para ver los Chromebooks.';
+    if(res.status === 503 || (res.j && /no_configurado|intranet_(401|503)/.test(res.j.error || ''))) return 'Los Chromebooks todavía no están conectados con la intranet. Avísale a Sistemas (falta activar la conexión).';
+    if(res.j && res.j.error && !/^intranet_|respuesta_invalida/.test(res.j.error)) return res.j.error;
+    return 'No se pudo conectar con la intranet. Intenta de nuevo en un momento.';
+  }
+
+  // ---- pestaña ----
+  function show(){
+    hist.style.display = 'none'; stats.style.display = 'none'; pdf.style.display = 'none'; pane.style.display = 'flex';
+    logs.querySelectorAll('.lg-tab').forEach(b => b.classList.toggle('on', b === tabBtn));
+    logs.dataset.lgTab = 'cb';
+    load();
+  }
+  function hide(){ pane.style.display = 'none'; }
+  tabBtn.addEventListener('click', show);
+  logs.querySelectorAll('.lg-tab').forEach(b => { if(b !== tabBtn) b.addEventListener('click', hide); });
+  logs.addEventListener('close', () => { hide(); data = null; state = 'idle'; });
+
+  async function load(){
+    if(state === 'loading') return;
+    state = 'loading'; paint();
+    try{
+      const res = await api('GET');
+      if(res.j && res.j.ok){ data = res.j; state = 'ok'; }
+      else { data = null; state = 'error'; errMsg = problema(res); }
+    }catch(_){ data = null; state = 'error'; errMsg = 'No se pudo conectar. Revisa tu internet e intenta de nuevo.'; }
+    paint();
+  }
+
+  function pillDe(p){
+    if(p.devuelto) return '<span class="lg-pill ok">Devuelto</span>';
+    if(p.vencido) return '<span class="lg-pill bad">Vencido · ' + p.dias + (p.dias === 1 ? ' día' : ' días') + '</span>';
+    return '<span class="lg-pill warn">En préstamo</span>';
+  }
+  function unidad(e){
+    const p = e.prestamo, libre = LIBRES.includes(e.estado) && !p;
+    let pill, who, btn;
+    if(p){
+      pill = p.vencido ? '<span class="lg-pill bad">Vencido</span>' : '<span class="lg-pill warn">Prestado</span>';
+      who = '<strong>' + esc(p.persona_nombre) + '</strong>' + (p.persona_cargo ? esc(p.persona_cargo) + '<br>' : '') + 'Desde ' + fmt(p.fecha_prestamo) + ' · debe volver el ' + fmt(p.fecha_devolucion_esperada)
+        + (p.vencido ? ' <b style="color:#a13d3d">(' + p.dias + (p.dias === 1 ? ' día' : ' días') + ' de retraso)</b>' : '');
+      btn = '<button type="button" class="cb-go back" data-act="back" data-id="' + esc(e.id) + '">Devolver</button>';
+    } else if(libre){
+      pill = '<span class="lg-pill ok">Disponible</span>';
+      who = '<span class="cb-free">Está en la biblioteca, listo para prestar.</span>';
+      btn = '<button type="button" class="cb-go loan" data-act="loan" data-id="' + esc(e.id) + '">Prestar</button>';
+    } else {
+      pill = '<span class="lg-pill warn">' + esc(ESTADO_TXT[e.estado] || String(e.estado || '').replace(/_/g, ' ')) + '</span>';
+      who = '<span class="cb-free">' + (e.estado === 'prestado' ? 'Está prestado desde la intranet (Gestión TI).' : 'No se puede prestar en este momento.') + '</span>';
+      btn = '<button type="button" class="cb-go" disabled>No disponible</button>';
+    }
+    return '<div class="cb-unit"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span><div><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small></div>' + pill + '</div>'
+      + '<div class="cb-who">' + who + '</div>' + btn + '</div>';
+  }
+  function paint(){
+    let h = '<div class="cb-top"><div><h3>Chromebooks de la biblioteca</h3><p>Lo que prestes aquí queda también en Gestión TI › Préstamos de la intranet, con la firma de quien lo recibe.</p></div>'
+      + '<button type="button" class="cb-refresh" id="cbRefresh">' + REFRESH + ' Actualizar</button></div>';
+    if(state === 'loading' && !data) h += '<div class="cb-note">Cargando Chromebooks…</div>';
+    else if(state === 'error') h += '<div class="cb-note">' + esc(errMsg) + '</div>';
+    else if(data){
+      if(!data.equipos.length) h += '<div class="cb-note">No hay Chromebooks de la biblioteca en el inventario.</div>';
+      else h += '<div class="cb-grid6">' + data.equipos.map(unidad).join('') + '</div>';
+      if(data.historial && data.historial.length){
+        h += '<h4>Movimientos recientes</h4><div class="cb-hwrap"><table class="cb-htable"><thead><tr><th>Chromebook</th><th>Persona</th><th>Rol</th><th>Prestado</th><th>Devolución</th><th>Estado</th></tr></thead><tbody>'
+          + data.historial.map(x => '<tr><td class="nw">' + esc(x.numero ? 'Chromebook ' + x.numero : x.equipo) + '</td><td>' + esc(x.persona_nombre) + '</td><td>' + esc(x.persona_cargo || '') + '</td><td class="nw">' + fmt(x.fecha_prestamo) + '</td><td class="nw">'
+            + (x.devuelto ? fmt(x.fecha_devolucion_real) : 'antes del ' + fmt(x.fecha_devolucion_esperada)) + '</td><td class="nw">' + pillDe(x) + '</td></tr>').join('')
+          + '</tbody></table></div>';
+      }
+    }
+    pane.innerHTML = h;
+  }
+  pane.addEventListener('click', ev => {
+    const r = ev.target.closest('#cbRefresh'); if(r){ load(); return; }
+    const b = ev.target.closest('.cb-go[data-act]'); if(!b || !data) return;
+    const e = data.equipos.find(x => x.id === b.dataset.id); if(!e) return;
+    openDlg(b.dataset.act, e);
+  });
+
+  // ---- ventana de préstamo / devolución ----
+  const dlg = $('cbDlg'), ok = $('cbOk'), cancel = $('cbCancel'), errBox = $('cbErr');
+  const name = $('cbName'), role = $('cbRole'), grade = $('cbGrade'), date = $('cbDate'), obs = $('cbObs');
+  const sig = $('cbSig'), clr = $('cbSigClear');
+  let mode = 'loan', cur = null, strokes = 0, busy = false;
+
+  // firma
+  const ctx = sig.getContext('2d') || { fillRect(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, arc(){}, fill(){} };
+  function blank(){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, sig.width, sig.height); ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; strokes = 0; }
+  blank();
+  let drawing = false, last = null, len = 0;
+  function pos(e){ const r = sig.getBoundingClientRect(); return { x: (e.clientX - r.left) * sig.width / r.width, y: (e.clientY - r.top) * sig.height / r.height }; }
+  sig.addEventListener('pointerdown', e => { if(busy) return; drawing = true; last = pos(e); len = 0; try{ sig.setPointerCapture(e.pointerId); }catch(_){} ctx.beginPath(); ctx.arc(last.x, last.y, 1.4, 0, 7); ctx.fillStyle = '#1f2a44'; ctx.fill(); e.preventDefault(); });
+  sig.addEventListener('pointermove', e => {
+    if(!drawing) return; const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    len += Math.hypot(p.x - last.x, p.y - last.y); last = p; e.preventDefault();
+  });
+  function endDraw(){ if(!drawing) return; drawing = false; strokes += len; validar(); }
+  sig.addEventListener('pointerup', endDraw); sig.addEventListener('pointercancel', endDraw); sig.addEventListener('pointerleave', endDraw);
+  clr.addEventListener('click', () => { blank(); validar(); });
+
+  function mostrarError(t){ errBox.textContent = t || ''; errBox.style.display = t ? 'block' : 'none'; }
+  function validar(){
+    if(mode === 'back'){ ok.disabled = busy; return; }
+    const est = role.value === 'Estudiante';
+    grade.disabled = !est; if(!est) grade.value = '';
+    const f = date.value, hoy = data && data.hoy;
+    const bien = name.value.trim().length >= 3 && !!role.value && (!est || grade.value.trim()) && f && (!hoy || f >= hoy) && strokes > 40;
+    ok.disabled = busy || !bien;
+  }
+  [name, role, grade, date, obs].forEach(el => { el.addEventListener('input', validar); el.addEventListener('change', validar); });
+
+  if(window.__rvAttach){
+    window.__rvAttach(name, { boxId: 'cbSug', host: dlg, onPick: p => {
+      if(p.rol && [...role.options].some(o => o.text === p.rol)){ role.value = p.rol; role.dispatchEvent(new Event('change', { bubbles: true })); }
+      if(p.grado && !grade.disabled) grade.value = p.grado;
+      validar();
+      setTimeout(() => { const nx = (!grade.disabled && !grade.value) ? grade : date; nx.focus(); }, 0);
+    } });
+  }
+
+  function openDlg(m, e){
+    mode = m; cur = e; busy = false; mostrarError('');
+    $('cbTitle').textContent = 'Chromebook ' + e.numero;
+    ok.classList.toggle('green', m === 'back');
+    if(m === 'loan'){
+      $('cbKick').textContent = 'Préstamo de Chromebook';
+      $('cbSub').textContent = e.nombre + ' · de la biblioteca';
+      $('cbLoanBody').style.display = 'grid'; $('cbRetBody').style.display = 'none';
+      name.value = ''; role.value = ''; grade.value = ''; obs.value = '';
+      date.value = (data && data.hoy) || ''; if(data && data.hoy) date.min = data.hoy;
+      blank(); ok.textContent = 'Registrar préstamo';
+    } else {
+      const p = e.prestamo;
+      $('cbKick').textContent = 'Devolución de Chromebook';
+      $('cbSub').textContent = e.nombre + ' · de la biblioteca';
+      $('cbLoanBody').style.display = 'none';
+      const rb = $('cbRetBody'); rb.style.display = 'grid';
+      rb.innerHTML = [['Lo tiene', p.persona_nombre], ['Rol', p.persona_cargo || '—'], ['Se lo llevó el', fmt(p.fecha_prestamo)], ['Debía devolverlo el', fmt(p.fecha_devolucion_esperada) + (p.vencido ? ' (retrasado)' : '')]]
+        .map(r => '<div class="cb-row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>').join('');
+      ok.textContent = 'Confirmar devolución';
+    }
+    validar();
+    try{ dlg.showModal(); }catch(_){}
+    if(m === 'loan') setTimeout(() => name.focus(), 30);
+  }
+  function cerrar(){ try{ dlg.close(); }catch(_){} dlg.classList.remove('mb-locked'); }
+  cancel.addEventListener('click', () => { if(!busy) cerrar(); });
+  dlg.addEventListener('cancel', e => { if(busy || dlg.classList.contains('mb-locked')) e.preventDefault(); });
+
+  ok.addEventListener('click', async () => {
+    if(busy || ok.disabled || !cur) return;
+    busy = true; mostrarError('');
+    let body;
+    if(mode === 'loan'){
+      const est = role.value === 'Estudiante';
+      body = {
+        accion: 'crear', equipo_id: cur.id, persona_nombre: name.value.trim().replace(/\s+/g, ' '),
+        persona_cargo: est ? ('Estudiante · ' + grade.value.trim()) : role.value, fecha_devolucion_esperada: date.value,
+        motivo: 'Préstamo en la biblioteca', observaciones: obs.value.trim(), firma: { imagen: sig.toDataURL('image/png') },
+      };
+    } else body = { accion: 'devolver', id: cur.prestamo.id };
+    dlg.classList.add('mb-locked');
+    if(window.cthMorph) window.cthMorph.start(ok);
+    let res = { status: 0, j: null };
+    try{ res = await api('POST', body); }catch(_){}
+    const success = !!(res.j && res.j.ok);
+    try{
+      if(window.cthMorph){
+        if(success){ await window.cthMorph.end(ok, true, 550); await window.cthMorph.celebrate(ok, mode === 'loan' ? 'Préstamo registrado' : 'Devolución registrada', [cancel], 1700); }
+        else await window.cthMorph.end(ok, false);
+      }
+    }catch(_){}
+    try{ if(window.cthMorph) window.cthMorph.reset(ok); }catch(_){}
+    busy = false; dlg.classList.remove('mb-locked');
+    if(success){ cerrar(); data = null; load(); }
+    else { mostrarError(res.j && res.j.error && !/^intranet_|respuesta_invalida|no_configurado/.test(res.j.error) ? res.j.error : problema(res)); validar(); }
+  });
+  window.__cbTest = { show, openDlg, api: () => api, state: () => ({ data, state, strokes }) };
+})();
+</script>
+
 
 
 
