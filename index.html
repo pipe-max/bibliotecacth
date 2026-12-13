@@ -8034,7 +8034,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #lgCb .cb-stat.s1{ background:#e1f1e8; color:#2f6b4a; }
 #lgCb .cb-stat.s2{ background:#f4ecd3; color:#7a5a12; }
 #lgCb .cb-stat.s3{ background:#f7e1e1; color:#a13d3d; }
-#lgCb .cb-grid6{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; margin:0 2px 28px; }
+#lgCb .cb-grid6{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px; margin:0 2px 28px; align-items:start; }
 #lgCb .cb-unit{ background:#edf0f6; border-radius:18px; padding:14px 14px 16px; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; display:flex; flex-direction:column; gap:12px; min-width:0; }
 #lgCb .cb-unit-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 #lgCb .cb-unit-h .lg-pill{ flex:none; font-size:12px; padding:3px 11px; }
@@ -8047,11 +8047,13 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #lgCb .cb-ut small{ display:block; margin-top:2px; font:600 12.5px 'Inter',sans-serif; color:#8a94ab; }
 #lgCb .cb-who{ font:500 13px/1.45 'Inter',sans-serif; color:#566280; flex:1; }
 #lgCb .cb-who strong{ display:block; font:800 14.5px/1.25 'Inter',sans-serif; color:#38425c; word-break:break-word; }
-#lgCb .cb-who .cb-rol{ display:inline-block; margin:6px 0 10px; padding:3px 11px; border-radius:999px; background:#e6ebf4; color:#566280; font:700 12px 'Inter',sans-serif; }
-#lgCb .cb-line{ display:flex; flex-direction:column; gap:1px; padding:6px 0; border-top:1px solid #dfe4ed; }
-#lgCb .cb-line span{ color:#8a94ab; font-weight:600; }
-#lgCb .cb-line b{ color:#38425c; font-weight:800; }
-#lgCb .cb-line b.late{ color:#a13d3d; }
+#lgCb .cb-who .cb-rol{ display:inline-block; margin:6px 0 12px; padding:3px 11px; border-radius:999px; background:#e6ebf4; color:#566280; font:700 12px 'Inter',sans-serif; }
+#lgCb .cb-dates{ display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:10px; border-top:1px solid #dfe4ed; }
+#lgCb .cb-dates div{ display:flex; flex-direction:column; gap:1px; }
+#lgCb .cb-dates span{ color:#8a94ab; font:600 12px 'Inter',sans-serif; }
+#lgCb .cb-dates b{ color:#38425c; font:800 14px 'Inter',sans-serif; white-space:nowrap; }
+#lgCb .cb-dates b.late{ color:#a13d3d; }
+#lgCb .cb-late{ margin-top:8px; padding:5px 10px; border-radius:10px; background:#f7e1e1; color:#a13d3d; font:700 12.5px 'Inter',sans-serif; }
 #lgCb .cb-libre{ display:flex; align-items:center; gap:8px; min-height:48px; color:#2f6b4a; font:700 13.5px/1.25 'Inter',sans-serif; }
 #lgCb .cb-libre svg{ flex:none; }
 #lgCb .cb-nodisp{ display:flex; align-items:center; min-height:48px; color:#8a94ab; font:600 12.5px/1.4 'Inter',sans-serif; }
@@ -8124,6 +8126,8 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
   if(!logs || !tabBtn || !pane) return;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fmt = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+  const MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fmtC = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if(!m) return '—'; return +m[3] + ' ' + MES[+m[2] - 1] + (+m[1] === new Date().getFullYear() ? '' : ' ' + m[1]); };
   const ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>';
   const REFRESH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>';
   const LIBRES = ['activo', 'en_bodega', 'para_donar'];
@@ -8183,9 +8187,9 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       cls = p.vencido ? 'st-late' : 'st-out';
       pill = p.vencido ? '<span class="lg-pill bad">Vencido</span>' : '<span class="lg-pill warn">Prestado</span>';
       who = '<strong>' + esc(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '')
-        + '<div class="cb-line"><span>Se lo llevó</span><b>' + fmt(p.fecha_prestamo) + '</b></div>'
-        + '<div class="cb-line"><span>Debe volver</span><b' + (p.vencido ? ' class="late"' : '') + '>' + fmt(p.fecha_devolucion_esperada)
-        + (p.vencido ? ' · ' + p.dias + (p.dias === 1 ? ' día' : ' días') + ' de retraso' : '') + '</b></div>';
+        + '<div class="cb-dates"><div><span>Se lo llevó</span><b>' + fmtC(p.fecha_prestamo) + '</b></div>'
+        + '<div><span>Debe volver</span><b' + (p.vencido ? ' class="late"' : '') + '>' + fmtC(p.fecha_devolucion_esperada) + '</b></div></div>'
+        + (p.vencido ? '<div class="cb-late">' + p.dias + (p.dias === 1 ? ' día' : ' días') + ' de retraso</div>' : '');
       btn = '<button type="button" class="cb-go back" data-act="back" data-id="' + esc(e.id) + '">Devolver</button>';
     } else if(libre){
       cls = 'st-free';
