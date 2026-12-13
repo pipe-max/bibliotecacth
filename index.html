@@ -4983,6 +4983,59 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg, #confirmDlg, #notifyDlg .rv-card, #dlg, #dlg .modal, #reserveDlg, #reserveDlg .rv-card{ outline:none; }
 /* Avisos que se cierran solos no llevan botón (mi regla anterior lo había vuelto a mostrar) */
 #notifyDlg.no-ok .nf-actions{ display:none !important; }
+/* === Estadísticas: mismo estilo neumórfico gris === */
+#statsDlg.st-dlg{ border:none; padding:0; background:transparent; width:min(980px,96vw); max-height:92vh; overflow:visible; box-shadow:none !important; }
+#statsDlg .st-card{ background:#edf0f6; border-radius:24px; display:flex; flex-direction:column; max-height:92vh; overflow:hidden; box-shadow:0 30px 80px rgba(15,23,42,.35); font-family:'Inter',sans-serif; color:#2f3a55; }
+#statsDlg .st-head{ display:flex; align-items:center; gap:16px; padding:24px 28px 8px; }
+#statsDlg .st-ico{ width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; color:#2f8fc9; background:#edf0f6; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; flex:none; }
+#statsDlg .st-ht{ flex:1; min-width:0; }
+#statsDlg .st-ht h2{ margin:0; font-size:21px; font-weight:800; color:#2f3a55; letter-spacing:-.3px; }
+#statsDlg .st-ht p{ margin:2px 0 0; font-size:13px; color:#6b7690; }
+#statsDlg .st-pdf{ display:inline-flex; align-items:center; gap:8px; border:none; cursor:pointer; padding:11px 20px; border-radius:999px; background:#edf0f6; color:#38425c; font:700 14px 'Inter',sans-serif; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff; }
+#statsDlg .st-pdf:hover{ color:#0284c7; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; }
+#statsDlg .st-pdf:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#statsDlg .st-x{ width:40px; height:40px; border:none; border-radius:50%; background:#ef4444; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; flex:none; }
+#statsDlg .st-x:hover{ background:#dc2626; }
+#statsDlg button:focus, #statsDlg button:focus-visible{ outline:none; }
+#statsDlg .st-periods{ display:flex; flex-wrap:wrap; gap:10px; padding:12px 28px 6px; }
+#statsDlg .st-chip{ border:none; cursor:pointer; padding:9px 18px; border-radius:999px; background:#edf0f6; color:#6b7690; font:700 13.5px 'Inter',sans-serif; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
+#statsDlg .st-chip.on{ background:#cdeefd; color:#2c4560; box-shadow:inset 3px 3px 7px #a9d6ec, inset -3px -3px 7px #e6f8ff; }
+#statsDlg .st-body{ padding:14px 28px 28px; overflow-y:auto; display:flex; flex-direction:column; gap:20px; }
+#statsDlg .st-load, #statsDlg .st-err{ text-align:center; color:#6b7690; padding:40px 0; margin:0; } #statsDlg .st-err{ color:#dc2626; }
+#statsDlg .st-kpis{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+#statsDlg .st-kpi{ border-radius:16px; padding:18px 12px; text-align:center; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff; }
+#statsDlg .st-kpi b{ display:block; font-size:34px; font-weight:800; line-height:1.1; }
+#statsDlg .st-kpi span{ display:block; margin-top:4px; font-size:11.5px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; }
+#statsDlg .k1{ background:#d4eefc; color:#24607f; } #statsDlg .k2{ background:#f4ecd3; color:#7a5a12; }
+#statsDlg .k3{ background:#e1f1e8; color:#2f6b4a; } #statsDlg .k4{ background:#f7e1e1; color:#a13d3d; }
+#statsDlg .st-sec{ background:#edf0f6; border-radius:14px; overflow:hidden; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#statsDlg .st-sec h3{ margin:0; display:flex; align-items:center; gap:9px; padding:11px 20px; background:#d3dae8; color:#38425c; font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+#statsDlg .st-sec h3 small{ font-weight:600; letter-spacing:0; text-transform:none; color:#6b7690; font-size:12px; }
+#statsDlg .st-red h3{ background:#ecc9c9; color:#7a2c2c; }
+#statsDlg .st-b{ padding:16px 20px 18px; }
+#statsDlg .st-two{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+#statsDlg .st-empty{ margin:0; color:#6b7690; font-size:14px; }
+#statsDlg .st-brow + .st-brow{ margin-top:12px; }
+#statsDlg .st-bl{ display:flex; justify-content:space-between; gap:12px; font-size:13.5px; margin-bottom:5px; }
+#statsDlg .st-bl span{ font-weight:600; color:#38425c; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#statsDlg .st-bl b{ color:#2f6f9a; font-weight:800; }
+#statsDlg .st-track{ height:10px; border-radius:999px; background:#dde3ee; overflow:hidden; }
+#statsDlg .st-track i{ display:block; height:100%; border-radius:999px; }
+#statsDlg .st-vlist{ display:flex; flex-direction:column; gap:8px; }
+#statsDlg .st-vlist .st-v.more{ display:none; }
+#statsDlg .st-vlist.open{ max-height:320px; overflow-y:auto; padding-right:4px; } #statsDlg .st-vlist.open .st-v.more{ display:flex; }
+#statsDlg .st-v{ display:flex; align-items:center; justify-content:space-between; gap:14px; background:#fff; border:1px solid #dde3ec; border-radius:12px; padding:10px 14px; }
+#statsDlg .st-vt{ min-width:0; } #statsDlg .st-vt b{ display:block; font-size:14px; color:#2f3a55; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#statsDlg .st-vt span{ font-size:12.5px; color:#6b7690; }
+#statsDlg .st-v em{ font-style:normal; font-size:12.5px; font-weight:800; background:#f7e1e1; color:#a13d3d; padding:4px 12px; border-radius:999px; white-space:nowrap; }
+#statsDlg .st-more{ margin-top:12px; border:none; cursor:pointer; padding:9px 20px; border-radius:999px; background:#d3dae8; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
+#statsDlg .st-chart{ display:flex; align-items:flex-end; gap:10px; height:150px; }
+#statsDlg .st-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; }
+#statsDlg .st-cb{ width:100%; max-width:34px; border-radius:7px 7px 3px 3px; background:linear-gradient(180deg,#74c3ee,#4fb0e6); }
+#statsDlg .st-cv{ font-size:11.5px; font-weight:800; color:#2f6f9a; min-height:14px; } #statsDlg .st-cl{ font-size:10.5px; color:#6b7690; white-space:nowrap; }
+#statsDlg .st-never{ display:flex; align-items:center; gap:16px; } #statsDlg .st-never b{ font-size:30px; font-weight:800; color:#2f6f9a; } #statsDlg .st-never span{ font-size:14px; color:#38425c; }
+@media(max-width:720px){ #statsDlg .st-kpis{ grid-template-columns:1fr 1fr; } #statsDlg .st-two{ grid-template-columns:1fr; } #statsDlg .st-head{ flex-wrap:wrap; } }
+
 /* Barra fina que se vacía mientras el aviso se cierra solo */
 #notifyDlg .nf-card{ position:relative; overflow:hidden; }
 #notifyDlg .nf-bar{ position:absolute; left:0; right:0; bottom:0; height:4px; background:rgba(34,165,89,.15); }
@@ -5272,21 +5325,16 @@ async function updateVisibleCardsAvailability(){
 
 
 <!-- === Registros recientes (modal) === -->
-<dialog id="statsDlg" style="border:none;padding:0;border-radius:22px;box-shadow:0 40px 100px rgba(2,8,23,.28);width:min(900px,96vw);max-height:92vh;background:transparent;overflow:hidden;">
-  <div style="background:#fff;border-radius:22px;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;">
-    <div style="padding:22px 26px 0;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#7c3aed,#a78bfa);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 14px rgba(124,58,237,.30);">📊</div>
-        <div>
-          <h2 style="margin:0;font-size:20px;font-weight:900;color:#0c1523;letter-spacing:-.3px;">Estadísticas de la biblioteca</h2>
-          <p style="margin:0;font-size:13px;color:#64748b;">Resumen de préstamos y actividad</p>
-        </div>
-      </div>
-      <button onclick="document.getElementById('statsDlg').close()" style="width:38px;height:38px;border-radius:11px;border:1.5px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:#64748b;transition:background .15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">✕</button>
+<dialog id="statsDlg" class="st-dlg">
+  <div class="st-card">
+    <div class="st-head">
+      <div class="st-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
+      <div class="st-ht"><h2>Estadísticas de la biblioteca</h2><p>Resumen de préstamos y actividad</p></div>
+      <button type="button" class="st-pdf" id="stPdf"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Exportar PDF</button>
+      <button type="button" class="st-x" aria-label="Cerrar" onclick="document.getElementById('statsDlg').close()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
-    <div id="statsContent" style="padding:22px 26px 26px;overflow-y:auto;display:flex;flex-direction:column;gap:22px;">
-      <p style="color:#64748b;text-align:center;padding:40px 0;">Cargando estadísticas…</p>
-    </div>
+    <div class="st-periods" id="stPeriods"></div>
+    <div id="statsContent" class="st-body"><p class="st-load">Cargando estadísticas…</p></div>
   </div>
 </dialog>
 
@@ -7025,148 +7073,203 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 <script>
 // === Dashboard de Estadísticas ===
 (function(){
-  // El botón statsBtn lo maneja updateLoginBtn al hacer login
+  const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const PERIODS = [['mes','Este mes'],['semestre','Este semestre'],['anio','Este año'],['todo','Todo']];
+  const SHADES = ['#4fb0e6','#74c3ee','#98d3f4','#b9e2f8','#d3edfb'];
+  let DATA = [];           // todos los préstamos
+  let TOTAL_BOOKS = [];    // catálogo activo (para "nunca prestados")
+  let period = 'todo';
+  let lastModel = null;
 
-  function bar(pct, color){
-    return `<div style="height:10px;border-radius:999px;background:#f1f5f9;overflow:hidden;flex:1;">
-      <div style="height:100%;width:${Math.min(100,pct)}%;background:${color};border-radius:999px;transition:width .4s ease;"></div>
-    </div>`;
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ico = {
+    clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    cal:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+    cap:'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    lib:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>'
+  };
+  const icon = k => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[k]}</svg>`;
+
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  function periodStart(){
+    const n = new Date();
+    if(period === 'mes') return iso(new Date(n.getFullYear(), n.getMonth(), 1));
+    if(period === 'semestre') return iso(new Date(n.getFullYear(), n.getMonth() < 6 ? 0 : 6, 1));
+    if(period === 'anio') return iso(new Date(n.getFullYear(), 0, 1));
+    return '';
+  }
+  function periodLabel(){
+    const n = new Date();
+    if(period === 'mes') return MESES[n.getMonth()] + ' ' + n.getFullYear();
+    if(period === 'semestre') return (n.getMonth() < 6 ? 'Primer' : 'Segundo') + ' semestre ' + n.getFullYear();
+    if(period === 'anio') return 'Año ' + n.getFullYear();
+    return 'Todo el historial';
+  }
+  const dayNum = ymd => { const m = String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Math.floor(Date.UTC(+m[1], +m[2]-1, +m[3]) / 86400000) : null; };
+  const normRol = r => { r = String(r||'').trim(); if(/^administrativ/i.test(r)) return 'Administrativo'; return r || 'Sin rol'; };
+  const top = (arr, keyFn, n) => {
+    const m = new Map();
+    arr.forEach(x => { const k = keyFn(x); if(k == null) return; m.set(k, (m.get(k)||0) + 1); });
+    return Array.from(m.entries()).sort((a,b) => b[1]-a[1] || String(a[0]).localeCompare(String(b[0]))).slice(0, n);
+  };
+
+  function compute(){
+    const start = periodStart();
+    const inP = DATA.filter(x => !start || (x.fp && x.fp >= start));
+    const today = dayNum(iso(new Date()));
+    const venc = DATA.filter(x => x.estado === 'prestado' && x.fl && dayNum(x.fl) != null && dayNum(x.fl) < today)
+      .map(x => Object.assign({}, x, { dias: today - dayNum(x.fl) }))
+      .sort((a,b) => b.dias - a.dias);
+    // por mes: últimos 12
+    const byM = new Map();
+    DATA.forEach(x => { const k = (x.fp||'').slice(0,7); if(k.length === 7) byM.set(k, (byM.get(k)||0)+1); });
+    const now = new Date(); const months = [];
+    for(let i = 11; i >= 0; i--){
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+      months.push({ k, label: MESES[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2), n: byM.get(k)||0 });
+    }
+    const lent = new Set(DATA.map(x => x.libro_id).filter(Boolean));
+    const never = TOTAL_BOOKS.length ? TOTAL_BOOKS.filter(b => !lent.has(b.id)).length : null;
+    return {
+      total: inP.length,
+      activos: inP.filter(x => x.estado === 'prestado').length,
+      devueltos: inP.filter(x => x.estado === 'devuelto').length,
+      venc,
+      months,
+      libros: top(inP, x => x.titulo || null, 5),
+      cats: top(inP, x => x.categoria || 'Sin categoría', 5),
+      grados: top(inP.filter(x => /^estudiante/i.test(x.rol||'') && (x.grado||'').trim()), x => x.grado.trim(), 5),
+      personal: top(inP.filter(x => !/^estudiante/i.test(x.rol||'')), x => normRol(x.rol), 5),
+      never, catalog: TOTAL_BOOKS.length
+    };
   }
 
-  function renderStats(items){
-    const total   = items.length;
-    const activos = items.filter(x => /en\s*pr[eé]stamo/i.test(x.estado||'')).length;
-    const devueltos = items.filter(x => /devuelto/i.test(x.estado||'')).length;
+  function bars(list){
+    if(!list.length) return '<p class="st-empty">Sin datos en este período.</p>';
+    const mx = list[0][1] || 1;
+    return '<div class="st-bars">' + list.map(([k,v],i) =>
+      `<div class="st-brow"><div class="st-bl"><span title="${esc(k)}">${esc(k)}</span><b>${v}</b></div><div class="st-track"><i style="width:${Math.max(4, Math.round(v/mx*100))}%;background:${SHADES[i]||SHADES[4]}"></i></div></div>`
+    ).join('') + '</div>';
+  }
+  const sec = (k, title, body, cls) => `<section class="st-sec ${cls||''}"><h3>${icon(k)} ${title}</h3><div class="st-b">${body}</div></section>`;
 
-    // Top 5 libros más prestados
-    const byBook = {};
-    items.forEach(x=>{ const k=x.titulo||'?'; byBook[k]=(byBook[k]||0)+1; });
-    const topBooks = Object.entries(byBook).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    const maxBook  = topBooks[0]?.[1] || 1;
+  function render(){
+    const m = lastModel = compute();
+    document.getElementById('stPeriods').innerHTML = PERIODS.map(([k,l]) =>
+      `<button type="button" class="st-chip${k===period?' on':''}" data-p="${k}">${l}</button>`).join('');
 
-    // Top 5 grados
-    const byGrade = {};
-    items.forEach(x=>{ const k = (x.grado||'').trim() || 'Docentes / Admin / Oficios Varios'; byGrade[k]=(byGrade[k]||0)+1; });
-    const topGrades = Object.entries(byGrade).sort((a,b)=>b[1]-a[1]).slice(0,5);
-    const maxGrade  = topGrades[0]?.[1] || 1;
+    const vRows = m.venc.map((x,i) => `<div class="st-v${i>=6?' more':''}">
+        <div class="st-vt"><b>${esc(x.titulo||'—')}</b><span>${esc(x.prestatario||'—')}${x.rol?' · '+esc(normRol(x.rol)):''}${x.grado?' · '+esc(x.grado):''}</span></div>
+        <em>${x.dias} ${x.dias===1?'día':'días'}</em></div>`).join('');
+    const vBody = m.venc.length
+      ? `<div class="st-vlist" id="stVlist">${vRows}</div>` + (m.venc.length > 6 ? `<button type="button" class="st-more" id="stMore">Ver los ${m.venc.length}</button>` : '')
+      : '<p class="st-empty">No hay préstamos vencidos. ¡Todo al día!</p>';
 
-    // Préstamos por mes (últimos 6)
-    const byMonth = {};
-    items.forEach(x=>{
-      const raw = x.fechaPrestamo || x.fechaPrestamoRaw || '';
-      const m = String(raw).match(/(\d{1,2})[\/\-](\d{4})/);
-      if(m){ const key=`${m[2]}-${m[1].padStart(2,'0')}`; byMonth[key]=(byMonth[key]||0)+1; }
-    });
-    const months = Object.entries(byMonth).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
-    const maxMonth = Math.max(...months.map(m=>m[1]), 1);
+    const mx = Math.max(1, ...m.months.map(x => x.n));
+    const chart = '<div class="st-chart">' + m.months.map(x =>
+      `<div class="st-col"><span class="st-cv">${x.n||''}</span><div class="st-cb" style="height:${x.n ? Math.max(6, Math.round(x.n/mx*92)) : 3}px"></div><span class="st-cl">${x.label}</span></div>`).join('') + '</div>';
 
-    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    const fmtMonth = k => { const [y,m]=k.split('-'); return `${meses[+m-1]} ${y}`; };
-
-    const colors = ['#6366f1','#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe'];
+    const neverBody = m.never == null ? '' :
+      `<div class="st-never"><b>${m.never.toLocaleString('es-CO')}</b><span>de ${m.catalog.toLocaleString('es-CO')} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%)</span></div>`;
 
     document.getElementById('statsContent').innerHTML = `
-      <!-- KPIs -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
-        <div style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:18px;text-align:center;">
-          <div style="font-size:32px;font-weight:900;color:#6d28d9;">${total}</div>
-          <div style="font-size:12px;color:#7c3aed;font-weight:600;margin-top:2px;">TOTAL PRÉSTAMOS</div>
-        </div>
-        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:16px;padding:18px;text-align:center;">
-          <div style="font-size:32px;font-weight:900;color:#dc2626;">${activos}</div>
-          <div style="font-size:12px;color:#dc2626;font-weight:600;margin-top:2px;">EN PRÉSTAMO</div>
-        </div>
-        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:16px;padding:18px;text-align:center;">
-          <div style="font-size:32px;font-weight:900;color:#16a34a;">${devueltos}</div>
-          <div style="font-size:12px;color:#16a34a;font-weight:600;margin-top:2px;">DEVUELTOS</div>
-        </div>
+      <div class="st-kpis">
+        <div class="st-kpi k1"><b>${m.total}</b><span>Total préstamos</span></div>
+        <div class="st-kpi k2"><b>${m.activos}</b><span>En préstamo</span></div>
+        <div class="st-kpi k3"><b>${m.devueltos}</b><span>Devueltos</span></div>
+        <div class="st-kpi k4"><b>${m.venc.length}</b><span>Vencidos ahora</span></div>
       </div>
-
-      <!-- Préstamos por mes -->
-      ${months.length ? `
-      <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:16px;padding:18px;">
-        <h3 style="margin:0 0 16px;font-size:14px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.05em;">📅 Préstamos por mes</h3>
-        <div style="display:flex;align-items:flex-end;gap:8px;height:80px;">
-          ${months.map(([k,v])=>`
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <div style="font-size:11px;font-weight:700;color:#6d28d9;">${v}</div>
-              <div style="width:100%;background:#6366f1;border-radius:6px 6px 0 0;height:${Math.round((v/maxMonth)*60)+8}px;"></div>
-              <div style="font-size:9px;color:#64748b;text-align:center;">${fmtMonth(k)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>` : ''}
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-        <!-- Top libros -->
-        <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:16px;padding:18px;">
-          <h3 style="margin:0 0 14px;font-size:14px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.05em;">📚 Libros más prestados</h3>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            ${topBooks.map(([t,v],i)=>`
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                  <span style="color:#0f172a;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%;">${t}</span>
-                  <span style="color:#6d28d9;font-weight:700;">${v}</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  ${bar((v/maxBook)*100, colors[i])}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Top grados -->
-        <div style="background:#fafafa;border:1px solid #e2e8f0;border-radius:16px;padding:18px;">
-          <h3 style="margin:0 0 14px;font-size:14px;font-weight:800;color:#0f172a;text-transform:uppercase;letter-spacing:.05em;">🎓 Grados más activos</h3>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            ${topGrades.map(([g,v],i)=>`
-              <div>
-                <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-                  <span style="color:#0f172a;font-weight:600;">${g}</span>
-                  <span style="color:#7c3aed;font-weight:700;">${v}</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  ${bar((v/maxGrade)*100, colors[i])}
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
+      ${sec('clock','Préstamos vencidos <small>(hoy, sin importar el período)</small>', vBody, 'st-red')}
+      ${sec('cal','Préstamos por mes <small>(últimos 12 meses)</small>', chart)}
+      <div class="st-two">
+        ${sec('book','Libros más prestados', bars(m.libros))}
+        ${sec('tag','Categorías más prestadas', bars(m.cats))}
       </div>
-    `;
+      <div class="st-two">
+        ${sec('cap','Estudiantes por grado', bars(m.grados))}
+        ${sec('users','Personal del colegio', bars(m.personal))}
+      </div>
+      ${neverBody ? sec('lib','Libros sin movimiento', neverBody) : ''}`;
+  }
+
+  function reportHTML(){
+    const m = lastModel || compute();
+    const tbl = (head, rows) => rows.length ? `<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="e">Sin datos.</p>';
+    const pair = l => tbl(['Nombre','Cantidad'], l.map(([k,v]) => [k, v]));
+    const fecha = new Date().toLocaleDateString('es-CO', { day:'numeric', month:'long', year:'numeric' });
+    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Estadísticas de la biblioteca</title><style>
+      @page{ size:A4; margin:16mm 14mm; }
+      *{ box-sizing:border-box; }
+      body{ font-family:Inter,Arial,sans-serif; color:#1f2a44; font-size:12px; margin:0; }
+      h1{ font-size:22px; margin:0 0 2px; } .sub{ color:#6b7690; margin:0 0 16px; }
+      h2{ font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:#38425c; background:#e3e8f2; padding:7px 10px; border-radius:6px; margin:18px 0 8px; }
+      .k{ display:flex; gap:10px; } .k div{ flex:1; border:1px solid #d3dae8; border-radius:8px; padding:10px; text-align:center; }
+      .k b{ display:block; font-size:24px; } .k span{ font-size:10px; text-transform:uppercase; color:#6b7690; letter-spacing:.5px; }
+      table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5px 8px; border-bottom:1px solid #e3e8f2; } th{ font-size:10px; text-transform:uppercase; color:#6b7690; }
+      .e{ color:#6b7690; } .two{ display:flex; gap:16px; } .two > div{ flex:1; } tr{ page-break-inside:avoid; }
+    </style></head><body>
+      <h1>Estadísticas de la biblioteca</h1>
+      <p class="sub">Biblioteca CTH · ${esc(periodLabel())} · generado el ${esc(fecha)}</p>
+      <div class="k"><div><b>${m.total}</b><span>Total préstamos</span></div><div><b>${m.activos}</b><span>En préstamo</span></div><div><b>${m.devueltos}</b><span>Devueltos</span></div><div><b>${m.venc.length}</b><span>Vencidos ahora</span></div></div>
+      <h2>Préstamos vencidos (hoy)</h2>
+      ${tbl(['Libro','Persona','Rol / grado','Fecha límite','Días de atraso'], m.venc.map(x => [x.titulo||'—', x.prestatario||'—', [normRol(x.rol), x.grado].filter(Boolean).join(' · '), x.fl||'', x.dias]))}
+      <h2>Préstamos por mes (últimos 12)</h2>
+      ${tbl(['Mes','Préstamos'], m.months.map(x => [x.label, x.n]))}
+      <div class="two"><div><h2>Libros más prestados</h2>${pair(m.libros)}</div><div><h2>Categorías más prestadas</h2>${pair(m.cats)}</div></div>
+      <div class="two"><div><h2>Estudiantes por grado</h2>${pair(m.grados)}</div><div><h2>Personal del colegio</h2>${pair(m.personal)}</div></div>
+      ${m.never == null ? '' : `<h2>Libros sin movimiento</h2><p>${m.never} de ${m.catalog} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%).</p>`}
+    </body></html>`;
+  }
+  function exportPdf(){
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(reportHTML()); f.contentDocument.close();
+    setTimeout(() => {
+      try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){}
+      setTimeout(() => f.remove(), 60000);
+    }, 400);
   }
 
   async function openStats(){
     const dlg = document.getElementById('statsDlg');
     if(!dlg) return;
     try{ dlg.showModal(); }catch(_){ dlg.setAttribute('open',''); }
-    document.getElementById('statsContent').innerHTML = '<p style="color:#64748b;text-align:center;padding:40px 0;">Cargando estadísticas…</p>';
+    const box = document.getElementById('statsContent');
+    box.innerHTML = '<p class="st-load">Cargando estadísticas…</p>';
     try{
-      // Reutilizamos el endpoint recent-loans que ya trae todos los registros
-      const url = '';
-    const txt = await sbPrestamosGvizText();
-      const s = txt.indexOf('{'); const e = txt.lastIndexOf('}');
-      const json = JSON.parse(txt.slice(s,e+1));
-      const cols = (json.table.cols||[]).map(c=>String(c.label||'').trim().toLowerCase());
-      const rows = (json.table.rows||[]).map(r=>(r.c||[]).map(c=>c?String(c.f??c.v??''):''));
-      function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
-      const iT = cols.findIndex(h=>norm(h).includes('titulo')||norm(h).includes('title'));
-      const iG = cols.findIndex(h=>norm(h).includes('grado')||norm(h).includes('curso'));
-      const iA = cols.findIndex(h=>norm(h).includes('acci')||norm(h).includes('estado'));
-      const iF = cols.findIndex(h=>norm(h).includes('fecha')&&!norm(h).includes('devol'));
-      const items = rows.filter(r=>r.some(v=>v.trim())).map(r=>({
-        titulo: iT>=0?r[iT]:'',
-        grado:  iG>=0?r[iG]:'',
-        estado: iA>=0?r[iA]:'',
-        fechaPrestamo: iF>=0?r[iF]:''
-      })).filter(x=>x.titulo);
-      renderStats(items);
+      if(!(await sbToken())) throw new Error('Inicia sesión como administrador para ver las estadísticas.');
+      const rows = await sbFetchAll('prestamos',
+        'select=libro_id,fecha_prestamo,fecha_limite,prestatario,grado,rol,estado,titulo_original,libros(titulo,categoria)&order=fecha_prestamo.desc',
+        { auth: true });
+      DATA = rows.map(p => ({
+        libro_id: p.libro_id,
+        titulo: (p.libros && p.libros.titulo) || p.titulo_original || '',
+        categoria: (p.libros && p.libros.categoria) || '',
+        prestatario: p.prestatario || '', rol: p.rol || '', grado: p.grado || '',
+        fp: p.fecha_prestamo || '', fl: p.fecha_limite || '', estado: p.estado || ''
+      }));
+      TOTAL_BOOKS = (typeof state !== 'undefined' && state && Array.isArray(state.all)) ? state.all.filter(b => b && b.id) : [];
+      render();
     }catch(err){
-      document.getElementById('statsContent').innerHTML = `<p style="color:#ef4444;text-align:center;padding:40px 0;">Error cargando datos: ${err.message}</p>`;
+      box.innerHTML = `<p class="st-err">Error cargando datos: ${esc(err.message)}</p>`;
     }
   }
 
   document.getElementById('statsBtn')?.addEventListener('click', openStats);
+  document.getElementById('stPdf')?.addEventListener('click', exportPdf);
+  document.getElementById('stPeriods')?.addEventListener('click', e => {
+    const b = e.target.closest('.st-chip'); if(!b) return;
+    period = b.dataset.p; render();
+  });
+  document.getElementById('statsContent')?.addEventListener('click', e => {
+    const mb = e.target.closest('#stMore'); if(!mb) return;
+    const l = document.getElementById('stVlist'); const open = l.classList.toggle('open');
+    mb.textContent = open ? 'Ver menos' : 'Ver los ' + (lastModel ? lastModel.venc.length : '');
+  });
 })();
 </script>
