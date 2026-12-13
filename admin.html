@@ -936,22 +936,47 @@ const Portadas = (() => {
       seen.add(cover);
       const pub = e && e.publisher ? e.publisher[0] : "";
       const same = !!(e && e.cover_i && pub && et.some(w => norm(pub).split(" ").includes(w)));
-      out.push({ cover, title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
+      out.push({ img: `https://covers.openlibrary.org/b/id/${cover}-M.jpg?default=false`, full: `https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`, from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
     }
     out.sort((x, y) => (y.same - x.same) || (y.ts - x.ts));
     return out.slice(0, 6);
+  }
+
+  async function gbFind(book){
+    const t = stripSub(book.titulo).replace(/"/g, ""), sur = norm(String(book.autor || "").split(",")[0]).split(" ").filter(w => w.length > 2)[0] || "", et = edTokens(book.editorial);
+    const run = async q => { const r = await fetch("https://www.google.com/books/feeds/volumes?" + new URLSearchParams({ q, alt: "json", "max-results": "10" })); if(!r.ok) throw new Error("Google Libros respondió " + r.status); const j = await r.json(); return (j.feed && j.feed.entry) || []; };
+    const T = x => (x && x.$t) || "";
+    let ents = await run(`intitle:"${t}"${sur ? " inauthor:" + sur : ""}`);
+    if(ents.length < 3 && sur) ents = ents.concat(await run(`intitle:"${t}"`));
+    const seen = new Set(), out = [];
+    for(const e of ents){
+      const th = (e.link || []).find(l => /thumbnail$/.test(l.rel)); if(!th) continue;
+      const m = /[?&]id=([\w-]+)/.exec(th.href); if(!m || seen.has(m[1])) continue;
+      const title = T(e.title), ts = titleScore(book.titulo, title); if(ts < 1) continue;
+      const auths = (e.dc$creator || e.author || []).map(a => T(a.name || a)).filter(Boolean);
+      if(book.autor && auths.length && !authorOk(book.autor, auths)) continue;
+      seen.add(m[1]);
+      const pub = T((e.dc$publisher || [])[0]), year = (T((e.dc$date || [])[0]).match(/\d{4}/) || [""])[0];
+      const base = `https://books.google.com/books/content?id=${m[1]}&printsec=frontcover&img=1&source=gbs_api`;
+      out.push({ img: base + "&zoom=1", full: base + "&zoom=3", from: "Google Libros", title, author: auths[0] || "", pub, year, same: !!(pub && et.some(w => norm(pub).split(" ").includes(w))), ts });
+    }
+    return out;
   }
   async function findCover(id){
     const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
     const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Open Library…</div>`;
     try{
-      const cands = await olFindEd(b); errCands.set(id, cands);
-      const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>; si no, usa “Subir imagen”.</div>`;
-      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}">
-          <img src="https://covers.openlibrary.org/b/id/${c.cover}-M.jpg?default=false" alt="" loading="lazy" referrerpolicy="no-referrer">
+      const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
+      if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
+      const cands = rs.flatMap(x => x.status === "fulfilled" ? x.value : []).sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 8); errCands.set(id, cands);
+      const gimg = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([b.titulo, b.autor, b.editorial, "portada"].filter(Boolean).join(" "));
+      const more = `<div class="sub" style="flex-basis:100%"><a href="${gimg}" target="_blank" rel="noopener noreferrer">Buscar más en Google Imágenes</a> · descarga la que sea igual a tu ejemplar y súbela con “Subir imagen”.</div>`;
+      const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
+      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year} (${c.from})">
+          <img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">
           ${c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
-          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year || "—"}</span></div>`).join("")
-        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No se encontró una portada confiable para este libro. Usa “Subir imagen” con una foto de tu ejemplar.</div>`;
+          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year || "—"} · ${c.from}</span></div>`).join("") + more
+        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció una portada confiable. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
       $$(".cand", box).forEach(cd => cd.onclick = () => applyErrCand(id, +cd.dataset.i));
     }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
@@ -961,7 +986,7 @@ const Portadas = (() => {
     if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
     el.dataset.busy = "1"; el.style.opacity = ".55";
     try{
-      const src = `https://covers.openlibrary.org/b/id/${c.cover}-L.jpg?default=false`;
+      const src = c.full;
       const raw = await fetchBlob(src), blob = await resizeToJpeg(raw, 700, 0.85);
       const url = await uploadPortada(`libros/${id}.jpg`, blob);
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: src }); done(id);
