@@ -8114,7 +8114,10 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #cbDlg .cb-btn.primary.green:hover:not([disabled]){ background:#1c8f4c; }
 #cbDlg .cb-btn[disabled]{ opacity:.5; cursor:not-allowed; box-shadow:none; }
 #cbDlg button:focus, #cbDlg button:focus-visible{ outline:none; }
-dialog.mb-locked .cb-cancel, dialog.mb-locked .cb-clear{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+#cbDlg #cbCancel{ overflow:hidden; white-space:nowrap; transition:width .75s cubic-bezier(.65,0,.35,1), padding .75s cubic-bezier(.65,0,.35,1), margin .75s cubic-bezier(.65,0,.35,1), opacity .35s ease, box-shadow .2s ease; }
+/* Mientras trabaja, "Cancelar" se encoge y se va: así el círculo del botón se desliza al borde derecho mientras gira */
+dialog.mb-locked #cbCancel{ width:0 !important; min-width:0 !important; padding:0 !important; margin-left:-12px !important; opacity:0; pointer-events:none; box-shadow:none; }
+dialog.mb-locked .cb-clear{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
 dialog.mb-locked #cbSig{ pointer-events:none; }
 @media(max-width:760px){ #cbDlg .cb-cols{ grid-template-columns:1fr; }  #cbDlg .cb-card{ padding:18px 16px; } }
 </style>
@@ -8291,7 +8294,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
   }
 
   function openDlg(m, e){
-    mode = m; cur = e; busy = false; mostrarError(''); dlg.classList.toggle('is-back', m === 'back');
+    mode = m; cur = e; busy = false; mostrarError(''); dlg.classList.toggle('is-back', m === 'back'); cancel.style.width = ''; cancel.style.flex = '';
     $('cbTitle').textContent = 'Chromebook ' + e.numero;
     ok.classList.toggle('green', m === 'back');
     if(m === 'loan'){
@@ -8331,6 +8334,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
         motivo: 'Préstamo en la biblioteca', observaciones: obs.value.trim(), firma: { imagen: sig.toDataURL('image/png') },
       };
     } else body = { accion: 'devolver', id: cur.prestamo.id };
+    cancel.style.width = cancel.offsetWidth + 'px'; cancel.style.flex = 'none'; void cancel.offsetWidth;   // punto de partida para que se encoja suave
     dlg.classList.add('mb-locked');
     if(window.cthMorph) window.cthMorph.start(ok);
     let res = { status: 0, j: null };
@@ -8344,6 +8348,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     }catch(_){}
     try{ if(window.cthMorph) window.cthMorph.reset(ok); }catch(_){}
     busy = false; dlg.classList.remove('mb-locked');
+    setTimeout(() => { cancel.style.width = ''; cancel.style.flex = ''; }, 900);
     if(success){ cerrar(); data = null; load(); }
     else { mostrarError(res.j && res.j.error && !/^intranet_|respuesta_invalida|no_configurado/.test(res.j.error) ? res.j.error : problema(res)); validar(); }
   });
