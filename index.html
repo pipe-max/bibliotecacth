@@ -4160,9 +4160,11 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 }
 #reserveDlg .rv-field:hover{ border:none; }
 #reserveDlg .rv-field > .rv-label, #reserveDlg .rv-field > .rv-labelrow{
-  display:flex; align-items:center; justify-content:space-between; background:#e4e8f0; border-radius:999px; padding:9px 18px; margin-bottom:4px;
-  box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff;
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:12px; white-space:nowrap;
+  background:#edf0f6; border-radius:999px; padding:10px 20px; margin-bottom:6px;
+  box-shadow:5px 5px 12px #d0d6e2, -5px -5px 12px #ffffff;
 }
+#reserveDlg .rv-labelrow .rv-hint{ flex:none; }
 #reserveDlg .rv-field > .rv-label{ justify-content:flex-start; }
 #reserveDlg .rv-labelrow .rv-label{ background:none; box-shadow:none; padding:0; color:#56607a; }
 #reserveDlg .rv-field > .rv-label{ color:#56607a; }
