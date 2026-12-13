@@ -320,6 +320,27 @@
 #dlgRec .fields{ display:flex; flex-direction:column; }
 #dlgRec .fields > div:has(textarea){ flex:1; display:flex; flex-direction:column; min-height:0; }
 #dlgRec .fields textarea{ flex:1; height:auto; min-height:90px; resize:none; }
+
+/* === Ventanita de preguntas/avisos (Otro enlace, Descartar, Eliminar…): estilo neumórfico gris === */
+#dlgAsk{ background:#edf0f6 !important; border:none; border-radius:24px; box-shadow:0 30px 80px rgba(15,23,42,.38); backdrop-filter:none; -webkit-backdrop-filter:none; width:min(460px,92vw); }
+#dlgAsk .ask{ padding:34px 34px 28px; gap:8px; }
+#dlgAsk .aico{ width:64px; height:64px; border-radius:20px; margin-bottom:10px; background:#edf0f6 !important; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff !important; }
+#dlgAsk .aico .ic{ width:28px; height:28px; }
+#dlgAsk .aico.warn{ color:#d97706; }
+#dlgAsk .aico.bad{ color:#dc2626; }
+#dlgAsk .aico.info{ color:#2f8fc9; }
+#dlgAsk h3{ font-size:21px; font-weight:800; color:#2f3a55; letter-spacing:-.2px; }
+#dlgAsk p{ color:#6b7690; font-size:14.5px; line-height:1.5; margin-bottom:6px; }
+#dlgAsk input{ margin-top:8px; background:#fff; border:1px solid #dde3ec; border-radius:12px; padding:13px 16px; font-size:15px; color:#2f3a55; box-shadow:none; outline:none; }
+#dlgAsk input:focus, #dlgAsk input:focus-visible{ outline:none; border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.18); }
+#dlgAsk .arow{ gap:14px; margin-top:20px; }
+#dlgAsk .arow .btn{ min-width:130px; padding:12px 26px; border:none; font-size:15px; font-weight:700; background:#d3dae8; color:#38425c; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#dlgAsk .arow .btn:hover{ transform:none; color:#38425c; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#dlgAsk .arow .btn:active{ box-shadow:inset 3px 3px 7px #c3cadb, inset -3px -3px 7px #f0f3f9; }
+#dlgAsk .arow .btn.primary{ background:#0ea5e9; color:#fff; font-weight:800; }
+#dlgAsk .arow .btn.primary:hover{ color:#fff; filter:brightness(1.06); }
+#dlgAsk .arow .btn.bad{ background:#ef4444; color:#fff; font-weight:800; }
+#dlgAsk .arow .btn.bad:hover{ color:#fff; filter:brightness(1.05); }
 </style>
 </head>
 <body>
