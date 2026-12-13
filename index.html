@@ -820,6 +820,8 @@
     #dlg .detail{ align-items:flex-start !important; }
     /* la columna de tarjetas se estira hasta la altura de la tarjeta de la portada; la sinopsis absorbe el espacio sobrante */
     #dlg .detail .fields{ align-self:stretch !important; margin-top:0; row-gap:20px; grid-template-rows:auto 1fr; }
+    /* sin tarjeta "En manos de" (no hay préstamos o no es admin): la sinopsis conserva su altura natural, no se estira */
+    #dlg .detail .fields:has(#kvEnManosDeRow[style*="none"]){ grid-template-rows:auto auto; align-content:start; }
   }
   .avail{display:none;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
   .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
