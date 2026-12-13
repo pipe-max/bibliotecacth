@@ -5002,12 +5002,20 @@ async function updateVisibleCardsAvailability(){
   position:absolute; inset:10px; width:calc(100% - 20px); height:calc(100% - 20px);
   object-fit:cover; border-radius:12px; display:block;
 }
-#confirmDlg .cf-split .cf-main{ display:flex; flex-direction:column; min-width:0; }
-#confirmDlg .cf-split .cf-title{ text-align:left; font-size:26px; padding-right:44px; margin:6px 0 18px; }
-#confirmDlg .cf-split .cf-sub{ text-align:left; }
-#confirmDlg .cf-split .cf-msg{ text-align:left; }
-#confirmDlg .cf-split .cf-actions{ margin-top:auto; }
-#confirmDlg .cf-split .cf-btn.cf-primary{ flex:1; min-width:0; }
+#confirmDlg .cf-split .cf-main{ display:flex; flex-direction:column; justify-content:center; align-items:stretch; min-width:0; text-align:center; }
+#confirmDlg .cf-split .cf-title{ text-align:center; font-size:24px; padding:0; margin:0 0 22px; }
+#confirmDlg .cf-split .cf-sub{ text-align:center; }
+#confirmDlg .cf-split .cf-msg{ text-align:center; margin-bottom:30px; }
+#confirmDlg .cf-split .nf-list{ padding:0; }
+#confirmDlg .cf-split .nf-row{
+  flex-direction:column-reverse; align-items:center; justify-content:center; gap:3px;
+  padding:12px 0; border:none;
+}
+#confirmDlg .cf-split .nf-row:last-child{ border:none; }
+#confirmDlg .cf-split .nf-v{ font-size:26px; font-weight:800; letter-spacing:-.3px; text-align:center; line-height:1.15; }
+#confirmDlg .cf-split .nf-k{ font-size:13px; font-weight:600; color:#6b7690; }
+#confirmDlg .cf-split .cf-actions{ margin-top:0; justify-content:center; }
+#confirmDlg .cf-split .cf-btn.cf-primary{ flex:0 1 auto; min-width:300px; }
 @media(max-width:640px){
   #confirmDlg .cf-card.cf-split{ grid-template-columns:1fr; row-gap:20px; padding:28px 22px 24px; }
   #confirmDlg .cf-split .cf-ico{ min-height:220px; }
