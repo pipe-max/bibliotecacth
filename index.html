@@ -4808,20 +4808,15 @@ async function updateVisibleCardsAvailability(){
 </script>
 
 <dialog id="confirmDlg" class="rv-modal rv-backdrop">
-  <div class="rv-card" style="text-align:center;max-width:640px;width:min(640px,100%);padding:52px 60px 44px;">
-    <!-- Ícono -->
-    <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 24px;box-shadow:0 10px 30px rgba(2,132,199,.18);">🔄</div>
-    <!-- Título -->
-    <h2 id="cTitle" style="margin:0 0 8px;font-size:26px;font-weight:900;color:#0c1523;font-family:'Inter',sans-serif;letter-spacing:-.4px;">Confirmar</h2>
-    <div id="cSub" style="font-size:14px;color:#64748b;font-family:'Inter',sans-serif;margin-bottom:22px;"></div>
-    <!-- Mensaje -->
-    <div id="cMsg" style="font-size:15.5px;color:#334155;font-family:'Inter',sans-serif;font-weight:500;line-height:1.7;white-space:pre-line;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:18px 24px;margin-bottom:28px;text-align:left;"></div>
-    <!-- Lista (picker) -->
-    <div id="cList" class="rv-list" style="display:none;margin-bottom:16px;"></div>
-    <!-- Acciones -->
-    <div class="rv-actions" style="gap:14px;">
-      <button type="button" id="cOk" style="flex:1;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border:none;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:800;font-family:'Inter',sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(2,132,199,.32);transition:filter .15s,transform .12s;" onmouseover="this.style.filter='brightness(1.07)'" onmouseout="this.style.filter=''" onmousedown="this.style.transform='scale(.97)'" onmouseup="this.style.transform=''">Confirmar devolución</button>
-      <button type="button" id="cCancel" style="flex:1;background:#fff;color:#475569;border:1.5px solid #e2e8f0;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;transition:background .15s,border-color .15s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#fff'">Cancelar</button>
+  <div class="rv-card cf-card">
+    <div class="cf-ico" aria-hidden="true">🔄</div>
+    <h2 id="cTitle" class="cf-title">Confirmar</h2>
+    <div id="cSub" class="cf-sub"></div>
+    <div id="cMsg" class="cf-msg"></div>
+    <div id="cList" class="rv-list cf-list" style="display:none;"></div>
+    <div class="rv-actions cf-actions">
+      <button type="button" id="cOk" class="cf-btn cf-primary">Confirmar devolución</button>
+      <button type="button" id="cCancel" class="cf-btn">Cancelar</button>
     </div>
   </div>
 </dialog>
@@ -4886,6 +4881,62 @@ async function updateVisibleCardsAvailability(){
 
 <style>
 #notifyDlg.no-ok .rv-actions{ display:none; }
+
+/* === Diálogo "Selecciona un nombre" / confirmaciones: mismo estilo neumórfico gris de ficha y reserva === */
+#confirmDlg .cf-card{
+  text-align:center; max-width:560px; width:min(560px,100%);
+  padding:40px 44px 34px; background:#edf0f6; border-radius:22px;
+  box-shadow:0 30px 80px rgba(15,23,42,.28);
+  font-family:'Inter',sans-serif;
+}
+#confirmDlg .cf-ico{
+  width:68px; height:68px; margin:0 auto 20px; border-radius:20px;
+  display:flex; align-items:center; justify-content:center; font-size:32px;
+  background:#edf0f6; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff;
+}
+#confirmDlg .cf-title{
+  margin:0 0 8px; font-size:24px; font-weight:800; color:#0c1523;
+  letter-spacing:-.3px; font-family:'Inter',sans-serif;
+}
+#confirmDlg .cf-sub{ font-size:14px; color:#6b7690; margin-bottom:24px; line-height:1.5; }
+#confirmDlg .cf-sub:empty{ display:none; }
+#confirmDlg .cf-msg{
+  font-size:15px; color:#38425c; font-weight:500; line-height:1.7; white-space:pre-line;
+  background:#fff; border:1px solid #dde3ec; border-radius:14px;
+  padding:16px 22px; margin-bottom:26px; text-align:left;
+}
+#confirmDlg .cf-msg:empty{ display:none; }
+#confirmDlg .cf-list{ gap:14px; margin:0 0 26px; }
+#confirmDlg .rv-chip{
+  background:#edf0f6; color:#38425c; font-family:'Inter',sans-serif; font-size:15px; font-weight:700;
+  padding:12px 24px; border-radius:999px; border:none;
+  box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff;
+  transition:box-shadow .15s ease, color .15s ease, transform .05s ease;
+}
+#confirmDlg .rv-chip:hover{
+  background:#edf0f6; color:#0284c7;
+  box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff;
+}
+#confirmDlg .rv-chip:active{
+  transform:none; color:#0284c7;
+  box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff;
+}
+#confirmDlg .rv-chip:focus-visible{ outline:3px solid rgba(14,165,233,.35); outline-offset:3px; }
+#confirmDlg .cf-actions{ display:flex; justify-content:center; gap:14px; margin-top:0; }
+#confirmDlg .cf-btn{
+  flex:1; padding:14px 28px; border:none; border-radius:999px; cursor:pointer;
+  background:#edf0f6; color:#38425c; font-family:'Inter',sans-serif; font-size:15px; font-weight:700;
+  box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff;
+  transition:box-shadow .15s ease, filter .15s ease;
+}
+#confirmDlg .cf-btn:hover{ box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#confirmDlg .cf-btn:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#confirmDlg .cf-btn:focus-visible{ outline:3px solid rgba(14,165,233,.35); outline-offset:3px; }
+#confirmDlg .cf-btn.cf-primary{ background:#0ea5e9; color:#fff; font-weight:800; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#confirmDlg .cf-btn.cf-primary:hover{ filter:brightness(1.06); }
+/* En el selector de nombres solo queda "Cancelar": centrado y más angosto */
+#confirmDlg #cOk[style*="none"] + #cCancel{ flex:0 0 auto; min-width:200px; }
+
 
 /* Animación de entrada para los modales de notificación */
 #notifyDlg .rv-card,
