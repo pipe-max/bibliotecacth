@@ -316,6 +316,10 @@
             <div><label class="f">Autor</label><input type="text" name="autor" maxlength="300"></div>
             <div><label class="f">Editorial</label><input type="text" name="editorial" maxlength="300"></div>
           </div>
+          <div class="grid2">
+            <div><label class="f">ISBN <span class="sub">(código de barras de la contraportada)</span></label><input type="text" name="isbn" maxlength="20" inputmode="numeric" placeholder="978…" autocomplete="off"></div>
+            <div style="align-self:end"><button type="button" class="btn sm" id="libroIsbnBuscar"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Traer portada por ISBN</button></div>
+          </div>
         </section>
         <section class="block b-cat">
           <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> <span>Catálogo</span><span class="line"></span></div>
@@ -602,6 +606,49 @@ function daysAgo(iso){ return Math.floor((Date.now() - new Date(iso + "T00:00:00
 function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
 function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l = btn.innerHTML; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.innerHTML = btn.dataset.l; } }
 
+// ---- ISBN y portadas por ISBN ----
+const isbnClean = v => String(v || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+function isbnValid(i){
+  if(/^\d{13}$/.test(i)) return /^97[89]/.test(i) && [...i].reduce((a, c, k) => a + +c * (k % 2 ? 3 : 1), 0) % 10 === 0;
+  if(/^\d{9}[\dX]$/.test(i)) return [...i].reduce((a, c, k) => a + (c === "X" ? 10 : +c) * (10 - k), 0) % 11 === 0;
+  return false;
+}
+const isbn13to10 = i => { if(!/^978\d{10}$/.test(i)) return ""; const d = i.slice(3, 12); let sum = 0; for(let k = 0; k < 9; k++) sum += (10 - k) * +d[k]; const c = (11 - sum % 11) % 11; return d + (c === 10 ? "X" : c); };
+const isbn10to13 = i => { if(!/^\d{9}[\dX]$/.test(i)) return ""; const d = "978" + i.slice(0, 9); const c = (10 - [...d].reduce((a, ch, k) => a + +ch * (k % 2 ? 3 : 1), 0) % 10) % 10; return d + c; };
+// Misma edición (mismo ISBN) en varias fuentes, de más a menos fiable.
+function isbnCoverUrls(isbn){
+  const i13 = isbn.length === 13 ? isbn : isbn10to13(isbn), i10 = isbn.length === 10 ? isbn : isbn13to10(i13);
+  return [`https://books.google.com/books/content?printsec=frontcover&img=1&zoom=3&source=gbs_api&vid=ISBN${isbn}`,
+    ...(i10 ? [`https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`] : []),
+    `https://covers.openlibrary.org/b/isbn/${i13 || isbn}-L.jpg?default=false`];
+}
+// Google devuelve imágenes "no hay portada" (gris claro sobre blanco, o un fondo azul grisáceo genérico): se detectan por los píxeles.
+async function isPlaceholder(blob){
+  if(blob.size === 9103 || blob.size === 246264) return true;
+  try{
+    const bmp = await createImageBitmap(blob), W = 48, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(bmp, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, n = W * H; let gray = 0, white = 0, dark = 0; const R = [], G = [], B = [];
+    for(let k = 0; k < d.length; k += 4){ const mx = Math.max(d[k], d[k+1], d[k+2]), mn = Math.min(d[k], d[k+1], d[k+2]); if(mx - mn < 10) gray++; if(mn > 235) white++; if(mx < 110) dark++; R.push(d[k]); G.push(d[k+1]); B.push(d[k+2]); }
+    if(dark) return false;
+    if(gray / n > .99 && white / n > .6) return true;
+    const med = a => a.sort((p, q) => p - q)[a.length >> 1], mr = med(R), mg = med(G), mb = med(B);
+    let near = 0; for(let k = 0; k < d.length; k += 4) if(Math.abs(d[k] - mr) + Math.abs(d[k+1] - mg) + Math.abs(d[k+2] - mb) < 60) near++;
+    return near / n > .93 && Math.max(mr, mg, mb) - Math.min(mr, mg, mb) < 40;
+  }catch(_){ return false; }
+}
+async function getImg(url){
+  let b = null;
+  try{ const r = await fetch(url); if(r.ok) b = await r.blob(); }catch(_){}
+  if(!b || b.size < 1500){ try{ const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url)); if(r2.ok) b = await r2.blob(); else b = null; }catch(_){ b = null; } }
+  return b && b.size >= 1500 && /^image\//.test(b.type || "image/") ? b : null;
+}
+// Devuelve la primera imagen real de la lista, o null.
+async function firstRealImage(urls){
+  for(const u of urls){ const b = await getImg(u); if(b && !await isPlaceholder(b)) return { blob: b, src: u }; }
+  return null;
+}
+
 // Reduce la imagen (máx. lado) y la convierte a JPEG para ahorrar espacio y cargar rápido.
 function resizeToJpeg(file, maxSide, quality){
   return new Promise((resolve, reject) => {
@@ -719,6 +766,18 @@ const Libros = (() => {
     $("#libroCancel").onclick = () => closeDlg(d);
     $("#fLibro").onsubmit = save;
     $("#libroFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; setCoverFile(f); };
+    $("#libroIsbnBuscar").onclick = async () => {
+      const f = $("#fLibro"), isbn = isbnClean(f.isbn.value), info = $("#libroCoverInfo");
+      if(!isbn) return toast("Escribe primero el ISBN del libro.", true);
+      if(!isbnValid(isbn)) return toast("El ISBN no es válido: revisa los dígitos (10 o 13, el último es de control).", true);
+      const btn = $("#libroIsbnBuscar"); btn.disabled = true; info.textContent = "Buscando la portada de ese ISBN…";
+      try{
+        const r = await firstRealImage(isbnCoverUrls(isbn));
+        if(!r) info.innerHTML = ic("triangle-alert", "warn") + " No hay portada publicada para ese ISBN. Sube una foto de tu ejemplar.";
+        else { await setCoverFile(r.blob); info.textContent = "Portada de ese ISBN lista: compárala con tu libro y, si es igual, guarda. Se sube al guardar."; }
+      }catch(e){ info.textContent = ""; toast(e.message, true); }
+      finally{ btn.disabled = false; }
+    };
     $("#libroQuitar").onclick = () => { newCover = null; coverRemoved = true; $("#fLibro").portada_url.value = ""; paintCover(""); };
     $("#fLibro").portada_url.oninput = e => { newCover = null; coverRemoved = !e.target.value.trim(); paintCover(e.target.value.trim()); };
     $("#libroPrev").onclick = () => navigate(-1); $("#libroNext").onclick = () => navigate(1);
@@ -807,7 +866,7 @@ const Libros = (() => {
       $("#dlgLibroTitulo").textContent = "Nuevo libro"; $("#libroSub").textContent = "Completa los datos y guarda";
     }
     const b = editing;
-    f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || "";
+    f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || ""; f.isbn.value = b.isbn || "";
     f.categoria.innerHTML = catOptions(b.categoria); f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
     f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false); refreshCombos();
     f.sinopsis.value = b.sinopsis || ""; f.observaciones.value = b.observaciones || "";
@@ -831,11 +890,12 @@ const Libros = (() => {
     if(!Number.isInteger(ej) || ej < 0) return toast("Ejemplares debe ser un número entero (0 o más).", true);
     if(!b._nuevo && ej < b.en_prestamo && !await ask("Ejemplares menores que los prestados", `Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`, { ok: "Guardar de todos modos" })) return;
     const rows = {
-      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), categoria: nn(f.categoria.value), ...(CATS.some(c => c.nombre === f.categoria.value) ? { categoria_sugerida: null, sugerencia_confianza: null } : {}),
+      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), isbn: nn(isbnClean(f.isbn.value)), categoria: nn(f.categoria.value), ...(CATS.some(c => c.nombre === f.categoria.value) ? { categoria_sugerida: null, sugerencia_confianza: null } : {}),
       clasificacion: nn(f.clasificacion.value), ejemplares: ej, coleccion: f.coleccion.value, activo: f.activo.value === "true",
       sinopsis: nn(f.sinopsis.value), observaciones: nn(f.observaciones.value)
     };
     if(!rows.titulo) return toast("El título es obligatorio.", true);
+    if(rows.isbn && !isbnValid(rows.isbn)) return toast("El ISBN no es válido: revisa los dígitos (10 o 13, el último es de control).", true);
     const link = f.portada_url.value.trim();
     if(link && !safeUrl(link)) return toast("El enlace de la portada debe empezar por http:// o https://", true);
     busy(btn, true, "Guardando…");
@@ -892,13 +952,13 @@ const Portadas = (() => {
   async function loadErr(){
     const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const r = await get("libros?select=id,titulo,autor,editorial,portada_url,portada_origen,portada_error&activo=is.true&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
+      const r = await get("libros?select=id,titulo,autor,editorial,isbn,portada_url,portada_origen,portada_error&activo=is.true&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
       $("#nPortadas").textContent = r.total ?? r.data.length;
       if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay portadas por revisar.</div>`; $("#pvPager").innerHTML = ""; return; }
       L.innerHTML = r.data.map(b => { const o = safeUrl(b.portada_origen || b.portada_url);
         return `<div class="item" data-id="${b.id}">
           <div class="thumb">${ic('book-open')}</div>
-          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ""}</div>
             <div class="sub">${ic('triangle-alert')} ${esc(b.portada_error)}${o ? ` · <a href="${esc(o)}" target="_blank" rel="noopener noreferrer">ver enlace</a>` : ""}</div></div>
           <div class="acts">
             <button class="btn sm" data-find="${b.id}">${ic('search')} Buscar portada</button>
@@ -942,7 +1002,6 @@ const Portadas = (() => {
     return out.slice(0, 6);
   }
 
-  const isbn13to10 = i => { if(!/^978\d{10}$/.test(i)) return ""; const d = i.slice(3, 12); let sum = 0; for(let k = 0; k < 9; k++) sum += (10 - k) * +d[k]; const c = (11 - sum % 11) % 11; return d + (c === 10 ? "X" : c); };
   async function gbFind(book){
     const t = stripSub(book.titulo).replace(/"/g, ""), sur = norm(String(book.autor || "").split(",")[0]).split(" ").filter(w => w.length > 2)[0] || "", et = edTokens(book.editorial);
     const run = async q => { const r = await fetch("https://www.google.com/books/feeds/volumes?" + new URLSearchParams({ q, alt: "json", "max-results": "10" })); if(!r.ok) throw new Error("Google Libros respondió " + r.status); const j = await r.json(); return (j.feed && j.feed.entry) || []; };
@@ -965,30 +1024,9 @@ const Portadas = (() => {
     }
     return out;
   }
-  // Google devuelve un gris "image not available" cuando no tiene portada: se detecta por los píxeles (solo grises claros sobre blanco).
-  async function isPlaceholder(blob){
-    if(blob.size === 9103 || blob.size === 246264) return true;
-    try{
-      const bmp = await createImageBitmap(blob), W = 48, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
-      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(bmp, 0, 0, W, H);
-      const d = x.getImageData(0, 0, W, H).data, n = W * H; let gray = 0, white = 0, dark = 0; const R = [], G = [], B = [];
-      for(let k = 0; k < d.length; k += 4){ const mx = Math.max(d[k], d[k+1], d[k+2]), mn = Math.min(d[k], d[k+1], d[k+2]); if(mx - mn < 10) gray++; if(mn > 235) white++; if(mx < 110) dark++; R.push(d[k]); G.push(d[k+1]); B.push(d[k+2]); }
-      if(dark) return false;
-      if(gray / n > .99 && white / n > .6) return true;                       // "image not available": letras gris claro sobre blanco
-      const med = a => a.sort((p, q) => p - q)[a.length >> 1], mr = med(R), mg = med(G), mb = med(B);
-      let near = 0; for(let k = 0; k < d.length; k += 4) if(Math.abs(d[k] - mr) + Math.abs(d[k+1] - mg) + Math.abs(d[k+2] - mb) < 60) near++;
-      return near / n > .93 && Math.max(mr, mg, mb) - Math.min(mr, mg, mb) < 40;  // portada "genérica" gris azulada de Google
-    }catch(_){ return false; }
-  }
-  async function getImg(url){
-    let b = null;
-    try{ const r = await fetch(url); if(r.ok) b = await r.blob(); }catch(_){}
-    if(!b || b.size < 1500){ try{ const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url)); if(r2.ok) b = await r2.blob(); else b = null; }catch(_){ b = null; } }
-    return b && b.size >= 1500 && /^image\//.test(b.type || "image/") ? b : null;
-  }
   async function resolveCand(c){
-    for(const u of c.urls){ const b = await getImg(u); if(b && !await isPlaceholder(b)){ c.blob = b; c.src = u; c.view = URL.createObjectURL(b); return true; } }
-    return false;
+    const r = await firstRealImage(c.urls); if(!r) return false;
+    c.blob = r.blob; c.src = r.src; c.view = URL.createObjectURL(r.blob); return true;
   }
   async function findCover(id){
     const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
@@ -996,7 +1034,8 @@ const Portadas = (() => {
     try{
       const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
       if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
-      const all = rs.flatMap(x => x.status === "fulfilled" ? x.value : []).sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 12);
+      const exact = b.isbn && isbnValid(b.isbn) ? [{ urls: isbnCoverUrls(b.isbn), from: "ISBN " + b.isbn, title: b.titulo, author: b.autor || "", pub: b.editorial || "", year: "", isbn: b.isbn, same: true, exact: true, ts: 9 }] : [];
+      const all = [...exact, ...rs.flatMap(x => x.status === "fulfilled" ? x.value : []).filter(c => !(exact.length && c.isbn === b.isbn))].sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 12);
       box.innerHTML = `<div class="sub" style="flex-basis:100%">Comprobando ${all.length} resultados…</div>`;
       const queue = all.slice(), good = [];
       await Promise.all([0, 1, 2, 3].map(async () => { while(queue.length){ const c = queue.shift(); if(await resolveCand(c)) good.push(c); } }));
@@ -1006,15 +1045,15 @@ const Portadas = (() => {
       const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
       box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}${c.isbn ? " · ISBN " + c.isbn : ""} (${c.from})">
           <img src="${c.view}" alt="">
-          ${c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
-          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year || "—"} · ${c.from}</span></div>`).join("") + more
+          ${c.exact ? `<span class="tag">ISBN exacto</span>` : c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
+          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year ? c.year + " · " : ""}${esc(c.from)}</span></div>`).join("") + more
         : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció ninguna portada real de este libro. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
       $$(".cand", box).forEach(cd => cd.onclick = () => applyErrCand(id, +cd.dataset.i));
     }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
   async function applyErrCand(id, i){
     const c = (errCands.get(id) || [])[i], el = $(`#pvList .item[data-id="${id}"]`); if(!c || !el || el.dataset.busy) return;
-    const msg = c.same ? `Se guardará la portada de la edición de ${c.pub}.` : `Esta portada no está confirmada como la de tu edición${c.pub ? ` (es de ${c.pub})` : ""}. Guárdala solo si se ve igual a tu ejemplar.`;
+    const msg = c.exact ? `Se guardará la portada que corresponde al ${c.from}.` : c.same ? `Se guardará la portada de la edición de ${c.pub}.` : `Esta portada no está confirmada como la de tu edición${c.pub ? ` (es de ${c.pub})` : ""}. Guárdala solo si se ve igual a tu ejemplar.`;
     if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
     el.dataset.busy = "1"; el.style.opacity = ".55";
     try{
