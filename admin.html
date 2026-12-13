@@ -342,6 +342,31 @@
 #dlgAsk .arow .btn.primary:hover{ color:#fff; filter:brightness(1.06); }
 #dlgAsk .arow .btn.bad{ background:#ef4444; color:#fff; font-weight:800; }
 #dlgAsk .arow .btn.bad:hover{ color:#fff; filter:brightness(1.05); }
+
+
+/* === Botón que se transforma: círculo que gira -> círculo verde con visto === */
+.mb-morph{ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
+  transition:width .38s cubic-bezier(.4,0,.2,1), height .38s cubic-bezier(.4,0,.2,1), padding .38s cubic-bezier(.4,0,.2,1), min-width .38s cubic-bezier(.4,0,.2,1), background-color .3s ease, box-shadow .3s ease, color .15s ease; }
+.mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; }
+.mb-morph.mb-busy{ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-ok{ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-busy::after{ content:''; position:absolute; left:50%; top:50%; width:46%; height:46%; margin:-23% 0 0 -23%; box-sizing:border-box;
+  border-radius:50%; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; animation:mbSpin .75s linear infinite; }
+.mb-morph.mb-ok::after{ content:''; position:absolute; left:50%; top:50%; width:50%; height:50%; margin:-25% 0 0 -25%;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
+  animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
+.mb-morph.mb-shake{ animation:mbShake .42s ease; }
+@keyframes mbSpin{ to{ transform:rotate(360deg); } }
+@keyframes mbPop{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes mbShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
+/* Mientras trabaja: nada más se puede tocar en la ventana */
+dialog.mb-locked .cf-x, dialog.mb-locked .rv-x, dialog.mb-locked #rvCancel, dialog.mb-locked #cCancel{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step{ pointer-events:none; }
+@media (prefers-reduced-motion: reduce){ .mb-morph, .mb-morph::after{ transition-duration:.01s !important; animation-duration:.01s !important; } }
+
+.btn.sm.mb-busy::after{ border-width:2px; }
+dialog.mb-locked .df .btn:not(.mb-morph){ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+dialog.mb-locked .db{ pointer-events:none; }
 </style>
 </head>
 <body>
@@ -686,7 +711,68 @@ async function closeDlg(d){
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 function daysAgo(iso){ return Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5); }
 function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
-function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l = btn.innerHTML; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.innerHTML = btn.dataset.l; } }
+/*MB*/
+(function(){
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // start: fija el tamaño actual y lo encoge hasta un círculo que gira
+  function start(btn){
+    if(!btn || btn.__mb) return;
+    const r = btn.getBoundingClientRect();
+    btn.__mb = { style: btn.getAttribute('style'), w: r.width, h: r.height };
+    btn.style.width = r.width + 'px'; btn.style.height = r.height + 'px'; btn.style.flex = 'none';
+    btn.classList.add('mb-morph');
+    void btn.offsetWidth;
+    btn.style.width = r.height + 'px';
+    btn.classList.add('mb-busy');
+    btn.setAttribute('aria-busy', 'true');
+  }
+  // end: éxito -> círculo verde con visto; fallo -> vuelve a ser botón y se sacude
+  async function end(btn, ok, hold){
+    if(!btn || !btn.__mb) return;
+    btn.setAttribute('aria-busy', 'false');
+    if(ok){
+      btn.classList.remove('mb-busy'); btn.classList.add('mb-ok');
+      await wait(hold == null ? 850 : hold);
+    } else {
+      btn.classList.remove('mb-busy');
+      btn.style.width = btn.__mb.w + 'px';
+      await wait(380);
+      btn.classList.add('mb-shake');
+      await wait(450);
+    }
+  }
+  // reset: deja el botón exactamente como estaba
+  function reset(btn){
+    if(!btn || !btn.__mb) return;
+    const st = btn.__mb.style;
+    btn.classList.remove('mb-morph', 'mb-busy', 'mb-ok', 'mb-shake');
+    if(st == null) btn.removeAttribute('style'); else btn.setAttribute('style', st);
+    btn.removeAttribute('aria-busy');
+    btn.__mb = null;
+  }
+  // run: atajo -> run(btn, promesaOFuncion) devuelve el resultado; ok = no lanzó error y no devolvió {ok:false}/false
+  async function run(btn, task, hold){
+    start(btn);
+    let res, ok = true;
+    try{ res = await (typeof task === 'function' ? task() : task); if(res === false || (res && res.ok === false)) ok = false; }
+    catch(e){ ok = false; await end(btn, false); reset(btn); throw e; }
+    await end(btn, ok, hold); reset(btn);
+    return res;
+  }
+  window.cthMorph = { start, end, reset, run };
+})();
+
+function busy(btn, on, label){ if(!btn) return;
+  if(window.cthMorph && btn.closest('dialog')){
+    const dl = btn.closest('dialog');
+    if(on){ dl.classList.add('mb-locked'); cthMorph.start(btn); }
+    else { dl.classList.remove('mb-locked'); if(btn.__mb){ if(btn.classList.contains('mb-ok')) cthMorph.reset(btn); else cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); } }
+    return;
+  }
+  if(on){ btn.dataset.l = btn.innerHTML; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.innerHTML = btn.dataset.l; } }
+
+// El visto verde antes de cerrar la ventana
+async function busyDone(btn){ if(window.cthMorph && btn && btn.__mb) await cthMorph.end(btn, true, 650); }
 
 // ---- ISBN y portadas por ISBN ----
 const isbnClean = v => String(v || "").replace(/[^0-9Xx]/g, "").toUpperCase();
@@ -999,7 +1085,7 @@ const Libros = (() => {
       if(b._nuevo) await api("POST", "libros", Object.assign({ id: b.id }, rows), { returning: true });
       else await patch(`libros?id=eq.${b.id}`, rows);
       if("portada_url" in rows && old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
-      snap = sig(); dlg().close(); toast("Guardado"); load(); refreshBadge();
+      await busyDone(btn); snap = sig(); dlg().close(); toast("Guardado"); load(); refreshBadge();
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
   }
@@ -1363,13 +1449,18 @@ const Portadas = (() => {
   async function acceptSug(id){
     const s = sugAll.find(x => x.libro_id === id), el = $(`#psList .item[data-id="${id}"]`); if(!s || !el || el.dataset.busy) return;
     el.dataset.busy = "1"; el.style.opacity = ".55";
+    const mbtn = $("[data-ok]", el); if(window.cthMorph && mbtn) cthMorph.start(mbtn);
     try{
       const img = await firstRealImage([s.src]); if(!img) throw new Error("Esa imagen ya no está disponible. Pulsa “No es” o súbela tú.");
       const blob = await resizeToJpeg(img.blob, 700, 0.85), url = await uploadPortada(`libros/${id}.jpg`, blob);
       await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: s.src });
       await api("DELETE", `portada_sugerencias?libro_id=eq.${id}`);
+      if(window.cthMorph && mbtn) await cthMorph.end(mbtn, true, 550);
       if(cntSin != null) cntSin--; sugGone(id); toast("Portada guardada");
-    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
+    }catch(e){
+      if(window.cthMorph && mbtn){ cthMorph.end(mbtn, false).then(() => cthMorph.reset(mbtn)); }
+      el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true);
+    }
   }
   async function rejectSug(id){
     const el = $(`#psList .item[data-id="${id}"]`); if(!el || el.dataset.busy) return; el.dataset.busy = "1"; el.style.opacity = ".55";
@@ -1443,7 +1534,7 @@ const Home = (() => {
       const url = await uploadPortada(`destacados/${id}.jpg`, blob);
       await patch("destacados?activo=is.true", { activo: false });
       await api("POST", "destacados", { id, titulo, imagen_url: url, texto_alt: titulo, activo: true, orden: 0 }, { returning: true });
-      $("#dlgDest").close(); toast("Banner publicado"); loadDest();
+      await busyDone(btn); $("#dlgDest").close(); toast("Banner publicado"); loadDest();
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
   }
@@ -1530,7 +1621,7 @@ const Home = (() => {
       if(d._nuevo){ rows.orden = recs.length ? Math.max(...recs.map(x => x.orden)) + 1 : 1; await api("POST", "recomendados", Object.assign({ id: d.id }, rows), { returning: true }); }
       else await patch(`recomendados?id=eq.${d.id}`, rows);
       if(old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
-      recSnap = recSig(); $("#dlgRec").close(); toast("Guardado"); loadRec();
+      await busyDone(btn); recSnap = recSig(); $("#dlgRec").close(); toast("Guardado"); loadRec();
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
   }
@@ -1737,9 +1828,14 @@ const CatRev = (() => {
   const gone = id => { const el = $(`#crList .crow[data-id="${id}"]`); if(el) el.remove(); rows = rows.filter(r => r.id !== id); total = Math.max(0, total - 1); $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`; const n = $("#nCat"); if(n) n.textContent = total || "0"; if(!rows.length) load(); };
   async function approve(id, btn, quiet){
     const el = $(`#crList .crow[data-id="${id}"]`), v = $("select[data-cat]", el).value;
-    if(btn) btn.disabled = true;
-    try{ await patch(`libros?id=eq.${id}`, { categoria: v, categoria_sugerida: null, sugerencia_confianza: null }); gone(id); if(!quiet) toast("Categoría guardada"); }
-    catch(e){ if(btn) btn.disabled = false; toast(e.message, true); throw e; }
+    const mb = !!(btn && window.cthMorph);
+    if(mb) cthMorph.start(btn); else if(btn) btn.disabled = true;
+    try{
+      await patch(`libros?id=eq.${id}`, { categoria: v, categoria_sugerida: null, sugerencia_confianza: null });
+      if(mb) await cthMorph.end(btn, true, 450);
+      gone(id); if(!quiet) toast("Categoría guardada");
+    }
+    catch(e){ if(mb){ cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); } else if(btn) btn.disabled = false; toast(e.message, true); throw e; }
   }
   async function discard(id, btn){
     btn.disabled = true;
