@@ -139,6 +139,7 @@
   .cb-o .ic{width:16px;height:16px;color:var(--accent);visibility:hidden;flex:none} .cb-o.sel .ic{visibility:visible} .cb-o.sel{background:rgba(29,78,216,.10);font-weight:700}
   .cb-o:hover,.cb-o.act{background:rgba(29,78,216,.08)} .cb-o.sel.act,.cb-o.sel:hover{background:rgba(29,78,216,.15)}
   .cb-o.legacy{background:linear-gradient(135deg,#fff7dd,#ffefb8);color:#7a4d00} .cb-o.empty{color:var(--muted)}
+  .cb-c{display:inline-block;min-width:34px;text-align:center;margin-right:9px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
   .cb-none{padding:14px;text-align:center;color:var(--muted);font-size:13.5px}
   #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
   #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
@@ -484,14 +485,12 @@ const colName = id => (COLS.find(c => c.id === id) || {}).nombre || id || "—";
 const colOpts = (allLabel, sel) => (allLabel ? `<option value="">${esc(allLabel)}</option>` : "") + COLS.map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
 // Categorías (materias Dewey) desde la tabla public.categorias, agrupadas
 function catOptions(actual){
-  const grupos = []; CATS.forEach(c => { let g = grupos.find(x => x.n === c.grupo); if(!g) grupos.push(g = { n: c.grupo, l: [] }); g.l.push(c.nombre); });
   const cur = (actual || "").trim(), hit = CATS.find(c => norm(c.nombre) === norm(cur));
   let h = `<option value="">— Sin categoría —</option>`;
   if(cur && !hit) h += `<option value="${esc(cur)}" selected>${esc(cur)} (actual · por reclasificar)</option>`;
-  h += grupos.map(g => `<optgroup label="${esc(g.n)}">${g.l.map(n => `<option value="${esc(n)}"${hit && hit.nombre === n ? " selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("");
+  h += CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo || "")}"${hit && hit.nombre === c.nombre ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
   return h;
 }
-
 // Desplegable propio: panel con búsqueda, grupos y descripción. Mantiene el <select> oculto como fuente del valor.
 function enhanceSelect(sel, o = {}){
   if(sel._cb) return sel._cb;
@@ -508,13 +507,13 @@ function enhanceSelect(sel, o = {}){
   const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
   let items = [];
   const readItems = () => { items = []; [...sel.children].forEach(ch => {
-    if(ch.tagName === "OPTGROUP") { items.push({ g: ch.label }); [...ch.children].forEach(op => items.push({ v: op.value, t: op.textContent })); }
-    else items.push({ v: ch.value, t: ch.textContent });
+    if(ch.tagName === "OPTGROUP") { items.push({ g: ch.label }); [...ch.children].forEach(op => items.push({ v: op.value, t: op.textContent, c: op.dataset.code || "" })); }
+    else items.push({ v: ch.value, t: ch.textContent, c: ch.dataset.code || "" });
   }); };
   const refresh = () => {
     const op = sel.options[sel.selectedIndex]; const t = op ? op.textContent : "";
     const legacy = /por reclasificar/.test(t), empty = !sel.value && !!o.emptyLabel !== false && /^—/.test(t);
-    btn.innerHTML = `<span class="cb-t ${legacy ? "legacy" : (empty ? "muted" : "")}">${esc(t || o.placeholderBtn || "Elegir…")}</span>${chev}`;
+    const code = op && op.dataset.code; btn.innerHTML = `<span class="cb-t ${legacy ? "legacy" : (empty ? "muted" : "")}">${code ? `<b class="cb-c">${esc(code)}</b>` : ""}${esc(t || o.placeholderBtn || "Elegir…")}</span>${chev}`;
   };
   const visible = () => [...list.querySelectorAll(".cb-o")];
   const setAct = (el, scroll = true) => { visible().forEach(x => x.classList.remove("act")); if(el){ el.classList.add("act"); if(scroll) el.scrollIntoView({ block: "nearest" }); } };
@@ -526,7 +525,7 @@ function enhanceSelect(sel, o = {}){
       if(gBuf){ html += gBuf; gBuf = ""; }
       const sel1 = it.v === sel.value, legacy = /por reclasificar/.test(it.t), emp = it.v === "";
       const d = o.desc ? o.desc(it.v) : "";
-      html += `<button type="button" class="cb-o${sel1 ? " sel" : ""}${legacy ? " legacy" : ""}${emp ? " empty" : ""}" role="option" data-v="${esc(it.v)}"><span class="tx">${esc(it.t)}${d ? `<small>${esc(d)}</small>` : ""}</span>${ic("check")}</button>`;
+      html += `<button type="button" class="cb-o${sel1 ? " sel" : ""}${legacy ? " legacy" : ""}${emp ? " empty" : ""}" role="option" data-v="${esc(it.v)}"><span class="tx">${it.c ? `<b class="cb-c">${esc(it.c)}</b>` : ""}${esc(it.t)}${d ? `<small>${esc(d)}</small>` : ""}</span>${ic("check")}</button>`;
       any = true;
     });
     list.innerHTML = any ? html : `<div class="cb-none">Sin resultados</div>`;
@@ -666,7 +665,7 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   });
   try{ COLS = await get("colecciones?select=id,nombre,descripcion,orden,activa&activa=is.true&order=orden.asc"); }catch(_){ COLS = [{ id: "general", nombre: "General" }]; }
   if(Array.isArray(COLS) === false) COLS = (COLS && COLS.data) || [];
-  try{ const r = await get("categorias?select=nombre,grupo,orden&activa=is.true&order=id.asc"); CATS = Array.isArray(r) ? r : (r.data || []); }catch(_){ CATS = []; }
+  try{ const r = await get("categorias?select=nombre,codigo,orden&activa=is.true&order=orden.asc"); CATS = Array.isArray(r) ? r : (r.data || []); }catch(_){ CATS = []; }
   $("#fLibro select[name=coleccion]").innerHTML = colOpts();
   enhanceSelect($("#fLibro select[name=coleccion]"), { desc: v => (COLS.find(c => c.id === v) || {}).descripcion || "", minWidth: 320 });
   enhanceSelect($("#fLibro select[name=categoria]"), { search: true, placeholder: "Buscar categoría…", minWidth: 340 });
