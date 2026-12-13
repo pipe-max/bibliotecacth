@@ -277,7 +277,6 @@
         <label class="big" id="libroCoverBig" for="libroFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></label>
         <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
         <button type="button" class="btn sm danger wide" id="libroQuitar"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg> Quitar portada</button>
-        <div class="cover-hint">Haz clic en la portada, arrastra una imagen o pégala con Cmd+V</div>
         <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
         <div class="sub" id="libroCoverInfo"></div>
       </aside>
@@ -329,7 +328,6 @@
       <aside class="cover-col">
         <label class="big" id="recCoverBig" for="recFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></label>
         <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label>
-        <div class="cover-hint">Haz clic en la portada, arrastra una imagen o pégala con Cmd+V</div>
         <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
       </aside>
       <div class="fields">
@@ -690,7 +688,7 @@ const Libros = (() => {
     $("#libroCoverInfo").innerHTML = b.portada_url && b.portada_url.startsWith(PUB_PREFIX) ? "" : (b.portada_error ? ic("triangle-alert","warn") + " " + esc(b.portada_error) : "");
     { const n = b.en_prestamo, t = b.ejemplares, cls = n <= 0 ? "ok" : (n >= t ? "bad" : "warn");
       $("#libroEstado").innerHTML = b._nuevo ? "" : `<span class="loan ${cls}">${ic("library")} En préstamo ahora: <b>${n}</b> de <b>${t}</b> ejemplares</span>`; }
-    $("#libroMeta").innerHTML = b._nuevo ? "" : `${ic("clock")} Creado ${fmtDate(b.created_at)} · Modificado ${fmtDate(b.updated_at)}`;
+    $("#libroMeta").innerHTML = "";
     $("#libroHistBtn").classList.toggle("hidden", !!b._nuevo);
     $("#libroHist").classList.add("hidden");
     snap = sig(); navState();
