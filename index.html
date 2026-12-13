@@ -3110,8 +3110,8 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
     if(_devEntries.length === 1){
       const [n, cnt] = _devEntries[0];
       const msg = cnt > 1
-        ? `Título: ${titulo}\nLo tiene: ${n} (${cnt} ejemplares)`
-        : `Título: ${titulo}\nLo tiene: ${n}`;
+        ? `Título: ${titulo}\nDevuelve: ${n} (${cnt} ejemplares)`
+        : `Título: ${titulo}\nDevuelve: ${n}`;
       if(await uiConfirm('¿Confirmar devolución?', msg, '', 'Confirmar devolución')){
         await devolverBatch(n, cnt);
       }
@@ -5003,7 +5003,8 @@ async function updateVisibleCardsAvailability(){
   object-fit:cover; border-radius:12px; display:block;
 }
 #confirmDlg .cf-split .cf-main{ display:flex; flex-direction:column; justify-content:center; align-items:stretch; min-width:0; text-align:center; }
-#confirmDlg .cf-split .cf-title{ text-align:center; font-size:24px; padding:0; margin:0 0 44px; color:#2f3a55; }
+/* El título queda solo para lectores de pantalla: el botón verde ya dice la acción */
+#confirmDlg .cf-split .cf-title{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 #confirmDlg .cf-split .cf-sub{ text-align:center; }
 #confirmDlg .cf-split .cf-msg{ text-align:center; margin-bottom:30px; }
 #confirmDlg .cf-split .nf-list{ padding:0; }
