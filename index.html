@@ -4016,6 +4016,30 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 /* Ayuda */
 .rv-help{ grid-column:1 / -1; text-align:center; color: var(--rv-muted); margin-top:16px; font-size:15px; }
 .rv-help b{ font-weight:900; color:#111827 }
+/* --- Reserva: portada grande a la izquierda, formulario a la derecha --- */
+#reserveDlg.rv-modal{ width:min(1040px, 94vw); }
+#reserveDlg .rv-card{ display:grid; grid-template-columns:300px minmax(0,1fr); gap:40px; align-items:start; padding:40px 44px 34px; }
+#reserveDlg .rv-cover-col{ position:sticky; top:0; }
+#reserveDlg .rv-cover{
+  display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:20px;
+  border:1px solid #e2e8f0; background:#f1f5f9; box-shadow:0 18px 40px rgba(2,8,23,.22);
+}
+#reserveDlg .rv-head{ text-align:left; margin-bottom:22px; }
+#reserveDlg .rv-kicker{ font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.6px; margin-bottom:6px; }
+#reserveDlg .rv-title{ font-size:28px; margin:0 0 4px; }
+#reserveDlg .rv-sub{ margin-top:4px; font-size:16px; }
+#reserveDlg .rv-grid{ grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); }
+#reserveDlg .rv-actions{ justify-content:flex-start; }
+#reserveDlg .rv-help{ text-align:left; }
+#reserveDlg .rv-card.rv-nocover{ grid-template-columns:1fr; }
+#reserveDlg .rv-card.rv-nocover .rv-cover-col{ display:none; }
+@media(max-width:860px){
+  #reserveDlg .rv-card{ grid-template-columns:1fr; gap:22px; padding:28px 22px 26px; }
+  #reserveDlg .rv-cover-col{ position:static; width:150px; margin:0 auto; }
+  #reserveDlg .rv-head{ text-align:center; }
+  #reserveDlg .rv-actions{ justify-content:center; }
+  #reserveDlg .rv-help{ text-align:center; }
+}
 /* ===== Fin ventana de reserva ===== */
 
 /* === Forzar siempre tema claro en dashboard === */
@@ -4036,14 +4060,13 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 </style>
 
 <dialog id="reserveDlg" class="rv-modal rv-backdrop">
-  <div class="rv-card">
-    <header class="rv-head" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
-      <img id="rvCover" src="" alt="portada" style="width:60px;height:86px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;display:none;box-shadow:0 4px 12px rgba(0,0,0,.12);"/>
-      <div>
-        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;">Registrar préstamo</div>
-        <h2 class="rv-title" id="rvBookTitle" style="font-size:1.3em;margin:0 0 2px;">Datos de quien toma prestado</h2>
-        <div class="rv-sub" id="rvBookAuthor">Ingresa la información para registrar el préstamo</div>
-      </div>
+  <div class="rv-card rv-nocover" id="rvCard">
+    <div class="rv-cover-col"><img id="rvCover" class="rv-cover" src="" alt="Portada del libro"/></div>
+    <div class="rv-main">
+    <header class="rv-head">
+      <div class="rv-kicker">Registrar préstamo</div>
+      <h2 class="rv-title" id="rvBookTitle">Datos de quien toma prestado</h2>
+      <div class="rv-sub" id="rvBookAuthor">Ingresa la información para registrar el préstamo</div>
     </header>
 
     <section class="rv-body">
@@ -4092,6 +4115,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 
       <div class="rv-help">El grado sólo aplica para rol <b>Estudiante</b>.</div>
     </section>
+    </div>
   </div>
 
 <!-- Confirm & Notify Modals (unified style) -->
@@ -4142,10 +4166,14 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         const _coverEl  = document.getElementById('rvCover');
         if(_titleEl)  _titleEl.textContent  = (_cb && _cb.titulo)    || 'Registrar préstamo';
         if(_authorEl) _authorEl.textContent = (_cb && _cb.autor)     || 'Ingresa la información para registrar el préstamo';
+        const _cardEl = document.getElementById('rvCard');
         if(_coverEl && _cb && _cb.portada){
           _coverEl.src = _cb.portada;
-          _coverEl.style.display = '';
-        } else if(_coverEl){ _coverEl.style.display = 'none'; }
+          if(_cardEl) _cardEl.classList.remove('rv-nocover');
+        } else if(_coverEl){
+          _coverEl.removeAttribute('src');
+          if(_cardEl) _cardEl.classList.add('rv-nocover');
+        }
       }catch(_){}
 
       // Reset
