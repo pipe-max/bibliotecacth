@@ -2655,6 +2655,8 @@ let TOKEN_CACHE = null;
 let currentUserEmail = null;
 const LOGIN_SESSION_KEY = 'cth_login_session_v1';
 const ALLOWED_EMAILS = ['pipe@theodoro.edu.co', 'bibliotecacth@theodoro.edu.co'];
+const USER_NAMES = { 'pipe@theodoro.edu.co': 'Felipe González', 'bibliotecacth@theodoro.edu.co': 'Maritza Velásquez' };
+function userFullName(email){ email = String(email || '').toLowerCase(); return USER_NAMES[email] || (email ? email.split('@')[0] : 'Sesión'); }
 // ⚠️ REEMPLAZA este valor con tu Google OAuth Client ID
 // Instrucciones: https://console.cloud.google.com → Credentials → OAuth 2.0 Client IDs
 const GOOGLE_CLIENT_ID = '518895415463-kutme23g6q7huel5n0uiadvorv3ges5t.apps.googleusercontent.com';
@@ -2702,7 +2704,7 @@ function updateLoginBtn(){
   const adminBtn = document.getElementById('adminBtn');
   if(!btn) return;
   if(isUnlocked){
-    const name = currentUserEmail ? currentUserEmail.split('@')[0] : 'Sesión';
+    const name = currentUserEmail ? userFullName(currentUserEmail) : 'Sesión';
     btn.innerHTML = '<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg> ' + name.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     btn.classList.add('logged-in');
     btn.title = 'Clic para cerrar sesión (' + (currentUserEmail||'') + ')';
@@ -2747,7 +2749,7 @@ async function handleGoogleCredential(response){
     __applyPrivacyLock__();
     saveLoginSession();
     updateLoginBtn();
-    const nombre = email.startsWith('pipe@') ? 'Pipe' : 'Maritza';
+    const nombre = userFullName(email).split(' ')[0];
     uiAlert && uiAlert('¡Hola, ' + nombre + '!', 'Sesión iniciada', null, { hideOk:true, autoCloseMs:3000 });
   }catch(err){
     console.error('Error al procesar login Google:', err);
@@ -2757,6 +2759,7 @@ async function handleGoogleCredential(response){
 // Botón LOGIN (esquina superior derecha)
 document.getElementById('loginBtn')?.addEventListener('click', ()=>{
   if(isUnlocked){
+    const __byeName = userFullName(currentUserEmail).split(' ')[0];
     isUnlocked = false;
     TOKEN_CACHE = null;
     currentUserEmail = null;
@@ -2765,7 +2768,7 @@ document.getElementById('loginBtn')?.addEventListener('click', ()=>{
     if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
     __applyPrivacyLock__();
     updateLoginBtn();
-    uiAlert && uiAlert('Sesión cerrada', 'Vista pública activada.');
+    uiAlert && uiAlert('Sesión cerrada', '¡Hasta pronto, ' + __byeName + '!', null, { hideOk:true, autoCloseMs:2500 });
     return;
   }
   // Abrir modal de Google Sign-In
