@@ -918,7 +918,7 @@ const Libros = (() => {
 /* ===================== Portadas: con error + búsqueda automática ===================== */
 const Portadas = (() => {
   const root = () => $("#tab-portadas");
-  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, rows = new Map(), token = 0, errBooks = new Map(), errCands = new Map();
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map();
   function init(){
     root().innerHTML = `<div class="card">
       <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
@@ -929,10 +929,10 @@ const Portadas = (() => {
         <div id="pvList" class="items" style="margin-top:12px"></div><div class="pager" id="pvPager"></div>
       </div>
       <div id="pvAutoBox" class="hidden">
-        <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Open Library</b> por título y autor y te muestra posibles portadas. Las marcadas <b>Segura</b> coinciden en título y autor; revisa igual las demás antes de elegir. Al aceptar, la imagen se copia a nuestro servidor.</div></div>
+        <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Google Libros, Amazon y Open Library</b> con el título, autor, editorial e ISBN, y te muestra las portadas que existen. <b>Nada se guarda solo</b>: elige la que sea igual a tu ejemplar. Las de <b>“Misma editorial”</b> o <b>“ISBN exacto”</b> son las más seguras; las de “Edición sin confirmar” pueden ser de otra edición.</div></div>
         <div class="row" style="margin-bottom:12px">
-          <select id="paCol">${colOpts("Todas las colecciones", "general")}</select>
-          <button class="btn primary" id="paSafe">${ic('check')} Aprobar las seguras de esta página</button>
+          <select id="paPri"><option value="prestados">Prestados alguna vez primero</option><option value="infantil">Infantil y juvenil</option><option value="editorial">Con editorial anotada</option><option value="">Todos (A-Z)</option></select>
+          <select id="paCol">${colOpts("Todas las colecciones", "")}</select>
           <span class="grow"></span><span class="sub" id="paCount"></span>
         </div>
         <div id="paList" class="items"></div><div class="pager" id="paPager"></div>
@@ -940,7 +940,7 @@ const Portadas = (() => {
     $("#pvRef").onclick = loadErr;
     $$("#pvSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
     $("#paCol").onchange = () => { aPage = 0; loadAuto(); };
-    $("#paSafe").onclick = approveSafe;
+    $("#paPri").onchange = () => { aPage = 0; loadAuto(); };
   }
   function setMode(m){
     mode = m; $$("#pvSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
@@ -1029,38 +1029,45 @@ const Portadas = (() => {
     const r = await firstRealImage(c.urls); if(!r) return false;
     c.blob = r.blob; c.src = r.src; c.view = URL.createObjectURL(r.blob); return true;
   }
+  // Busca portadas (Google Libros + Open Library + ISBN) y se queda solo con las que tienen imagen real.
+  async function searchCands(b, max){
+    const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
+    if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
+    const exact = b.isbn && isbnValid(b.isbn) ? [{ urls: isbnCoverUrls(b.isbn), from: "ISBN " + b.isbn, title: b.titulo, author: b.autor || "", pub: b.editorial || "", year: "", isbn: b.isbn, same: true, exact: true, ts: 9 }] : [];
+    const all = [...exact, ...rs.flatMap(x => x.status === "fulfilled" ? x.value : []).filter(c => !(exact.length && c.isbn === b.isbn))].sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, max + 4);
+    const queue = all.slice(), good = [];
+    await Promise.all([0, 1, 2].map(async () => { while(queue.length){ const c = queue.shift(); if(await resolveCand(c)) good.push(c); } }));
+    return all.filter(c => good.includes(c)).slice(0, max);
+  }
+  function candsHtml(b, cands){
+    const gimg = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([b.titulo, b.autor, b.editorial, "portada"].filter(Boolean).join(" "));
+    const more = `<div class="sub" style="flex-basis:100%"><a href="${gimg}" target="_blank" rel="noopener noreferrer">Buscar más en Google Imágenes</a> · descarga la que sea igual a tu ejemplar y súbela con “Subir imagen”.</div>`;
+    const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
+    return cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}${c.isbn ? " · ISBN " + c.isbn : ""} (${c.from})">
+          <img src="${c.view}" alt="">
+          ${c.exact ? `<span class="tag">ISBN exacto</span>` : c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
+          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year ? c.year + " · " : ""}${esc(c.from)}</span></div>`).join("") + more
+      : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció ninguna portada real de este libro. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
+  }
   async function findCover(id){
     const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
     const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Google Libros y Open Library…</div>`;
     try{
-      const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
-      if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
-      const exact = b.isbn && isbnValid(b.isbn) ? [{ urls: isbnCoverUrls(b.isbn), from: "ISBN " + b.isbn, title: b.titulo, author: b.autor || "", pub: b.editorial || "", year: "", isbn: b.isbn, same: true, exact: true, ts: 9 }] : [];
-      const all = [...exact, ...rs.flatMap(x => x.status === "fulfilled" ? x.value : []).filter(c => !(exact.length && c.isbn === b.isbn))].sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, 12);
-      box.innerHTML = `<div class="sub" style="flex-basis:100%">Comprobando ${all.length} resultados…</div>`;
-      const queue = all.slice(), good = [];
-      await Promise.all([0, 1, 2, 3].map(async () => { while(queue.length){ const c = queue.shift(); if(await resolveCand(c)) good.push(c); } }));
-      const cands = all.filter(c => good.includes(c)).slice(0, 8); errCands.set(id, cands);
-      const gimg = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([b.titulo, b.autor, b.editorial, "portada"].filter(Boolean).join(" "));
-      const more = `<div class="sub" style="flex-basis:100%"><a href="${gimg}" target="_blank" rel="noopener noreferrer">Buscar más en Google Imágenes</a> · descarga la que sea igual a tu ejemplar y súbela con “Subir imagen”.</div>`;
-      const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
-      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}${c.isbn ? " · ISBN " + c.isbn : ""} (${c.from})">
-          <img src="${c.view}" alt="">
-          ${c.exact ? `<span class="tag">ISBN exacto</span>` : c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
-          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year ? c.year + " · " : ""}${esc(c.from)}</span></div>`).join("") + more
-        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció ninguna portada real de este libro. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
-      $$(".cand", box).forEach(cd => cd.onclick = () => applyErrCand(id, +cd.dataset.i));
+      const cands = await searchCands(b, 8); errCands.set(id, cands);
+      box.innerHTML = candsHtml(b, cands);
+      $$(".cand", box).forEach(cd => cd.onclick = () => saveCand(id, errCands.get(id)[+cd.dataset.i], el, () => done(id)));
     }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
-  async function applyErrCand(id, i){
-    const c = (errCands.get(id) || [])[i], el = $(`#pvList .item[data-id="${id}"]`); if(!c || !el || el.dataset.busy) return;
+  // Guarda la portada elegida (siempre con confirmación; si la edición no está confirmada, el aviso lo dice).
+  async function saveCand(id, c, el, after){
+    if(!c || !el || el.dataset.busy) return;
     const msg = c.exact ? `Se guardará la portada que corresponde al ${c.from}.` : c.same ? `Se guardará la portada de la edición de ${c.pub}.` : `Esta portada no está confirmada como la de tu edición${c.pub ? ` (es de ${c.pub})` : ""}. Guárdala solo si se ve igual a tu ejemplar.`;
     if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
     el.dataset.busy = "1"; el.style.opacity = ".55";
     try{
       const blob = await resizeToJpeg(c.blob, 700, 0.85);
       const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); done(id);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); after();
     }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
   const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); const n = parseInt($("#nPortadas").textContent, 10); if(!isNaN(n)) $("#nPortadas").textContent = Math.max(0, n-1); toast("Listo"); };
@@ -1098,94 +1105,55 @@ const Portadas = (() => {
     const T = norm((theirs || []).join(" "));
     return toks.some(t => T.includes(t));
   }
-  async function olSearch(book){
-    const mk = withAuthor => { const p = new URLSearchParams({ title: stripSub(book.titulo), limit: "8", fields: "title,author_name,cover_i,first_publish_year" });
-      const au = authorQuery(book.autor); if(withAuthor && au) p.set("author", au); return "https://openlibrary.org/search.json?" + p; };
-    const run = async u => { const r = await fetch(u); if(!r.ok) throw new Error("Open Library respondió " + r.status); return (await r.json()).docs || []; };
-    let docs = await run(mk(true));
-    if(!docs.filter(d => d.cover_i).length && book.autor) docs = await run(mk(false));
-    const seen = new Set(), out = [];
-    for(const d of docs){
-      if(!d.cover_i || seen.has(d.cover_i)) continue; seen.add(d.cover_i);
-      const ts = titleScore(book.titulo, d.title), au = authorOk(book.autor, d.author_name);
-      out.push({ cover: d.cover_i, title: d.title, author: (d.author_name || [])[0] || "", year: d.first_publish_year || "", score: ts, safe: ts >= 2 && au });
-    }
-    out.sort((x, y) => (y.safe - x.safe) || (y.score - x.score));
-    return out.slice(0, 4);
+  const autoDone = id => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada"); };
+  function autoFilter(){
+    const col = $("#paCol").value, pri = $("#paPri").value; let sel = "id,titulo,autor,editorial,isbn", q = "";
+    if(col) q += "&coleccion=eq." + col;
+    if(pri === "prestados") sel += ",prestamos!inner(id)";
+    if(pri === "infantil") q += "&or=" + encodeURIComponent(`(coleccion.eq.infantil,categoria.in.("Literatura infantil","Literatura juvenil"))`);
+    if(pri === "editorial") q += "&editorial=not.is.null&editorial=neq.";
+    return `libros?select=${sel}&activo=is.true&portada_url=is.null${q}&order=titulo.asc,id.asc`;
   }
   async function loadAuto(){
-    const my = ++token; rows = new Map();
+    const my = ++token; autoCands = new Map();
     const L = $("#paList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const col = $("#paCol").value;
-      const r = await get(`libros?select=id,titulo,autor&activo=is.true&portada_url=is.null${col ? "&coleccion=eq." + col : ""}&order=titulo.asc,id.asc&limit=${APAGE}&offset=${aPage*APAGE}`, { count: true });
+      const r = await get(`${autoFilter()}&limit=${APAGE}&offset=${aPage*APAGE}`, { count: true });
       aTotal = r.total ?? r.data.length;
       $("#paCount").textContent = `${aTotal.toLocaleString("es")} libros sin portada`;
       const last = Math.max(0, Math.ceil(aTotal / APAGE) - 1);
       $("#paPager").innerHTML = `<span>Página ${aPage+1} de ${last+1}</span><button class="btn sm" id="paA" ${aPage<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="paB" ${aPage>=last?"disabled":""}>${ic('arrow-right')}</button>`;
       $("#paA").onclick = () => { aPage--; loadAuto(); }; $("#paB").onclick = () => { aPage++; loadAuto(); };
-      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No quedan libros sin portada en esta colección.</div>`; return; }
+      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No quedan libros sin portada con este filtro.</div>`; return; }
       L.innerHTML = r.data.map(b => `<div class="item" data-id="${b.id}">
           <div class="thumb">${ic('book-open')}</div>
-          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div><div class="sub st">Buscando…</div></div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ""}</div><div class="sub st">Buscando…</div></div>
           <div class="acts"><label class="btn sm">${ic('upload')} Subir yo<input type="file" accept="image/*" hidden data-aup="${b.id}"></label>
             <button class="btn sm" data-aed="${b.id}">Editar libro</button></div>
           <div class="cands"></div></div>`).join("");
       $$("#paList [data-aup]").forEach(i => i.onchange = () => autoUpload(i));
       $$("#paList [data-aed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.aed));
-      // búsquedas de 3 en 3, sin pasarse del límite de Open Library
+      // de 2 en 2 para no saturar a Google ni al servidor de imágenes
       const queue = r.data.slice();
-      await Promise.all([0,1,2].map(async () => {
+      await Promise.all([0, 1].map(async () => {
         while(queue.length && my === token){
           const b = queue.shift(), el = $(`#paList .item[data-id="${b.id}"]`); if(!el) continue;
           try{
-            const cands = await olSearch(b); if(my !== token) return;
-            rows.set(b.id, { book: b, cands });
-            $(".st", el).innerHTML = cands.length ? (cands.some(c => c.safe) ? `${ic('circle-check','ok')} Coincidencia segura encontrada` : `Posibles portadas (elige la correcta):`) : `No se encontró en Open Library`;
-            $(".cands", el).innerHTML = cands.map((c, i) => `<div class="cand ${c.safe ? "safe" : ""}" data-b="${b.id}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)} ${c.year}">
-                <img src="https://covers.openlibrary.org/b/id/${c.cover}-M.jpg?default=false" alt="" loading="lazy" referrerpolicy="no-referrer">
-                ${c.safe ? `<span class="tag">Segura</span>` : ""}<span class="t">${esc(c.title)}</span><span class="t">${esc(c.author)} ${c.year ? "· " + c.year : ""}</span></div>`).join("");
-            $$(".cand", el).forEach(cd => cd.onclick = () => applyCand(b.id, +cd.dataset.i));
-          }catch(e){ const s = $(".st", el); if(s) s.innerHTML = `${ic('triangle-alert','warn')} ${esc(e.message)}`; }
+            const cands = await searchCands(b, 6); if(my !== token) return;
+            autoCands.set(b.id, cands);
+            $(".st", el).innerHTML = cands.length ? (b.editorial || b.isbn ? `Posibles portadas (se comparan con la editorial${b.isbn ? " y el ISBN" : ""}):` : `${ic('triangle-alert','warn')} Sin editorial ni ISBN: no se puede confirmar la edición, mira bien que sea igual a tu ejemplar.`) : `No apareció una portada real.`;
+            $(".cands", el).innerHTML = candsHtml(b, cands);
+            $$(".cand", el).forEach(cd => cd.onclick = () => saveCand(b.id, autoCands.get(b.id)[+cd.dataset.i], el, () => autoDone(b.id)));
+          }catch(e){ const st = $(".st", el); if(st) st.innerHTML = `${ic('triangle-alert','warn')} ${esc(e.message)}`; }
         }
       }));
     }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
   }
-  async function fetchBlob(url){
-    try{ const r = await fetch(url); if(r.ok){ const b = await r.blob(); if(b.size > 3000) return b; } }catch(_){}
-    const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url));
-    if(!r2.ok) throw new Error("No se pudo descargar la imagen");
-    const b2 = await r2.blob(); if(b2.size < 3000) throw new Error("La imagen está vacía");
-    return b2;
-  }
-  async function applyCand(id, i, quiet){
-    const row = rows.get(id), c = row && row.cands[i], el = $(`#paList .item[data-id="${id}"]`);
-    if(!c || !el || el.dataset.busy) return false;
-    el.dataset.busy = "1"; el.style.opacity = ".55";
-    try{
-      const src = `https://covers.openlibrary.org/b/id/${c.cover}-L.jpg?default=false`;
-      const raw = await fetchBlob(src), blob = await resizeToJpeg(raw, 700, 0.85);
-      const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: src });
-      el.remove(); rows.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`;
-      if(!quiet) toast("Portada guardada");
-      return true;
-    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); return false; }
-  }
   async function autoUpload(input){
     const f = input.files[0]; if(!f) return; const id = input.dataset.aup, el = $(`#paList .item[data-id="${id}"]`);
     try{ if(el) el.style.opacity = ".55"; const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
-      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); if(el) el.remove(); rows.delete(id); aTotal--; $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; toast("Portada guardada");
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null }); autoDone(id);
     }catch(e){ if(el) el.style.opacity = ""; toast(e.message, true); }
-  }
-  async function approveSafe(){
-    const todo = [...rows.entries()].map(([id, r]) => [id, r.cands.findIndex(c => c.safe)]).filter(([, i]) => i >= 0);
-    if(!todo.length) return toast("No hay coincidencias seguras en esta página (o todavía se están buscando).", true);
-    if(!await ask("Aprobar portadas seguras", `Se guardarán ${todo.length} portadas marcadas como “Segura”.`, { ok: "Guardar portadas", tone: "info", icon: "image" })) return;
-    const btn = $("#paSafe"); btn.disabled = true; let ok = 0;
-    for(const [id, i] of todo){ if(await applyCand(id, i, true)) ok++; }
-    btn.disabled = false; toast(`${ok} portadas guardadas`);
-    if(!$$("#paList .item").length) loadAuto();
   }
   return { init, load };
 })();
