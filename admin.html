@@ -237,7 +237,7 @@
   .cand{width:96px;cursor:pointer;border-radius:12px;padding:6px;background:rgba(255,255,255,.8);border:2px solid transparent;text-align:center;transition:all .15s;font-size:11px;color:var(--muted);line-height:1.25}
   .cand:hover{border-color:#1d4ed8;transform:translateY(-2px);box-shadow:0 10px 20px rgba(30,41,59,.2)}
   .cand img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px;background:#e2e8f0}
-  .cand.safe{border-color:rgba(34,197,94,.6)} .cand .tag{display:block;font-weight:800;color:#166534}
+  .cand.ed{width:118px} .cand.safe{border-color:rgba(34,197,94,.6)} .cand .tag{display:block;font-weight:800;color:#166534}
   .cand span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .grp{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px}
   .grp-h{display:flex;align-items:center;gap:10px;font-weight:800}
@@ -686,7 +686,7 @@ function showTab(t){
   if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "categorias") CatRev.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
 }
 async function refreshBadge(){
-  try{ const r = await get("libros?select=id&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
+  try{ const r = await get("libros?select=id&activo=is.true&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
   CatRev.badge();
 }
 
@@ -857,7 +857,7 @@ const Libros = (() => {
 /* ===================== Portadas: con error + búsqueda automática ===================== */
 const Portadas = (() => {
   const root = () => $("#tab-portadas");
-  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, rows = new Map(), token = 0;
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, rows = new Map(), token = 0, errBooks = new Map(), errCands = new Map();
   function init(){
     root().innerHTML = `<div class="card">
       <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
@@ -892,26 +892,80 @@ const Portadas = (() => {
   async function loadErr(){
     const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
-      const r = await get("libros?select=id,titulo,autor,portada_url,portada_origen,portada_error&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
+      const r = await get("libros?select=id,titulo,autor,editorial,portada_url,portada_origen,portada_error&activo=is.true&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
       $("#nPortadas").textContent = r.total ?? r.data.length;
       if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay portadas por revisar.</div>`; $("#pvPager").innerHTML = ""; return; }
       L.innerHTML = r.data.map(b => { const o = safeUrl(b.portada_origen || b.portada_url);
         return `<div class="item" data-id="${b.id}">
           <div class="thumb">${ic('book-open')}</div>
-          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}</div>
             <div class="sub">${ic('triangle-alert')} ${esc(b.portada_error)}${o ? ` · <a href="${esc(o)}" target="_blank" rel="noopener noreferrer">ver enlace</a>` : ""}</div></div>
           <div class="acts">
+            <button class="btn sm" data-find="${b.id}">${ic('search')} Buscar portada</button>
             <label class="btn sm">${ic('upload')} Subir imagen<input type="file" accept="image/*" hidden data-up="${b.id}"></label>
             <button class="btn sm" data-url="${b.id}">${ic('link')} Otro enlace</button>
             <button class="btn sm" data-skip="${b.id}" title="Dejar el libro sin portada y quitar el aviso">Descartar</button>
             <button class="btn sm" data-edit="${b.id}">Editar libro</button>
-          </div></div>`; }).join("");
+          </div><div class="cands"></div></div>`; }).join("");
+      errBooks = new Map(r.data.map(b => [b.id, b]));
       $("#pvPager").innerHTML = r.total > r.data.length ? `Mostrando ${r.data.length} de ${r.total}. Resuelve estas y verás las siguientes.` : "";
+      $$("#pvList [data-find]").forEach(b => b.onclick = () => findCover(b.dataset.find));
       $$("#pvList [data-up]").forEach(i => i.onchange = () => upload(i));
       $$("#pvList [data-url]").forEach(b => b.onclick = () => setUrl(b.dataset.url));
       $$("#pvList [data-skip]").forEach(b => b.onclick = () => skip(b.dataset.skip));
       $$("#pvList [data-edit]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.edit));
     }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+
+  /* ---------- Con error: buscar por título + autor + editorial (se elige a ojo, nunca automático) ---------- */
+  const ED_STOP = new Set(["editorial","editoriales","ediciones","edicion","editores","editor","libros","libreria","publishing","publishers","publisher","company","co","inc","s","a","sa","ltda","y","de","la","el","del","los","las","grupo","casa","the"]);
+  const edTokens = ed => norm(ed).split(" ").filter(w => w.length >= 2 && !ED_STOP.has(w));
+  async function olFindEd(book){
+    const t = stripSub(book.titulo).replace(/"/g, ""), au = authorQuery(book.autor).replace(/"/g, ""), et = edTokens(book.editorial);
+    const F = "key,title,author_name,first_publish_year,cover_i,editions,editions.publisher,editions.cover_i,editions.publish_year";
+    const mk = withPub => { const q = [`title:"${t}"`, au ? `author:"${au}"` : "", withPub && et[0] ? `publisher:"${et[0]}"` : ""].filter(Boolean).join(" ");
+      return "https://openlibrary.org/search.json?" + new URLSearchParams({ q, fields: F, limit: "8" }); };
+    const run = async u => { const r = await fetch(u); if(!r.ok) throw new Error("Open Library respondió " + r.status); return (await r.json()).docs || []; };
+    const docs = [...(et.length ? await run(mk(true)) : []), ...await run(mk(false))];
+    const seen = new Set(), out = [];
+    for(const d of docs){
+      const e = (d.editions && d.editions.docs && d.editions.docs[0]) || null;
+      const cover = (e && e.cover_i) || d.cover_i; if(!cover || seen.has(cover)) continue;
+      const ts = titleScore(book.titulo, d.title); if(ts < 1) continue;
+      if(book.autor && !authorOk(book.autor, d.author_name)) continue;
+      seen.add(cover);
+      const pub = e && e.publisher ? e.publisher[0] : "";
+      const same = !!(e && e.cover_i && pub && et.some(w => norm(pub).split(" ").includes(w)));
+      out.push({ cover, title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
+    }
+    out.sort((x, y) => (y.same - x.same) || (y.ts - x.ts));
+    return out.slice(0, 6);
+  }
+  async function findCover(id){
+    const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
+    const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Open Library…</div>`;
+    try{
+      const cands = await olFindEd(b); errCands.set(id, cands);
+      const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>; si no, usa “Subir imagen”.</div>`;
+      box.innerHTML = cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}">
+          <img src="https://covers.openlibrary.org/b/id/${c.cover}-M.jpg?default=false" alt="" loading="lazy" referrerpolicy="no-referrer">
+          ${c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
+          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year || "—"}</span></div>`).join("")
+        : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No se encontró una portada confiable para este libro. Usa “Subir imagen” con una foto de tu ejemplar.</div>`;
+      $$(".cand", box).forEach(cd => cd.onclick = () => applyErrCand(id, +cd.dataset.i));
+    }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function applyErrCand(id, i){
+    const c = (errCands.get(id) || [])[i], el = $(`#pvList .item[data-id="${id}"]`); if(!c || !el || el.dataset.busy) return;
+    const msg = c.same ? `Se guardará la portada de la edición de ${c.pub}.` : `Esta portada no está confirmada como la de tu edición${c.pub ? ` (es de ${c.pub})` : ""}. Guárdala solo si se ve igual a tu ejemplar.`;
+    if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
+    el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{
+      const src = `https://covers.openlibrary.org/b/id/${c.cover}-L.jpg?default=false`;
+      const raw = await fetchBlob(src), blob = await resizeToJpeg(raw, 700, 0.85);
+      const url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: src }); done(id);
+    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
   }
   const done = id => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); const n = parseInt($("#nPortadas").textContent, 10); if(!isNaN(n)) $("#nPortadas").textContent = Math.max(0, n-1); toast("Listo"); };
   async function upload(input){
