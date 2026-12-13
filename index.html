@@ -5041,7 +5041,11 @@ async function updateVisibleCardsAvailability(){
 #statsDlg .st-v em{ font-style:normal; font-size:12.5px; font-weight:800; background:#f7e1e1; color:#a13d3d; padding:4px 12px; border-radius:999px; white-space:nowrap; }
 #statsDlg .st-more{ margin-top:12px; border:none; cursor:pointer; padding:9px 20px; border-radius:999px; background:#d3dae8; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
 #statsDlg .st-chart{ display:flex; align-items:flex-end; gap:10px; height:150px; }
-#statsDlg .st-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; }
+#statsDlg .st-col{ border:none; background:transparent; font-family:inherit; padding:6px 0 4px; border-radius:12px; cursor:pointer; transition:background .15s; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; }
+#statsDlg .st-col:hover:not(:disabled){ background:#e3e9f3; }
+#statsDlg .st-col:hover:not(:disabled) .st-cb{ filter:brightness(.93); }
+#statsDlg .st-col.on{ background:#cdeefd; box-shadow:inset 3px 3px 7px #a9d6ec, inset -3px -3px 7px #e6f8ff; }
+#statsDlg .st-col:disabled{ cursor:default; }
 #statsDlg .st-cb{ width:100%; max-width:34px; border-radius:7px 7px 3px 3px; background:linear-gradient(180deg,#74c3ee,#4fb0e6); }
 #statsDlg .st-cv{ font-size:11.5px; font-weight:800; color:#2f6f9a; min-height:14px; } #statsDlg .st-cl{ font-size:10.5px; color:#6b7690; white-space:nowrap; }
 #statsDlg .st-never{ display:flex; align-items:center; gap:16px; } #statsDlg .st-never b{ font-size:30px; font-weight:800; color:#2f6f9a; } #statsDlg .st-never span{ font-size:14px; color:#38425c; }
@@ -7172,10 +7176,16 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 
   const fmtD = ymd => { const m = String(ymd||'').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3]+'/'+m[2]+'/'+m[1] : '—'; };
   const KPI_TITLES = { total:'Todos los préstamos del período', activos:'Prestados ahora (del período)', devueltos:'Devueltos (del período)' };
+  const isMonthKpi = () => typeof openKpi === 'string' && openKpi.startsWith('mes:');
+  function detailTitle(m){
+    if(isMonthKpi()){ const x = m.months.find(y => 'mes:'+y.k === openKpi); return { t: 'Préstamos de ' + (x ? x.label : openKpi.slice(4)), n: x ? x.n : 0 }; }
+    return { t: KPI_TITLES[openKpi], n: m.total };
+  }
   function detailRows(m){
     const today = dayNum(iso(new Date()));
     let list = m.inP;
-    if(openKpi === 'activos') list = list.filter(x => x.estado === 'prestado').sort((a,b) => (a.fl||'9999').localeCompare(b.fl||'9999'));
+    if(isMonthKpi()) list = DATA.filter(x => (x.fp||'').slice(0,7) === openKpi.slice(4)).sort((a,b) => (b.fp||'').localeCompare(a.fp||''));
+    else if(openKpi === 'activos') list = list.filter(x => x.estado === 'prestado').sort((a,b) => (a.fl||'9999').localeCompare(b.fl||'9999'));
     else if(openKpi === 'devueltos') list = list.filter(x => x.estado === 'devuelto').sort((a,b) => (b.fd||'').localeCompare(a.fd||''));
     else list = list.slice().sort((a,b) => (b.fp||'').localeCompare(a.fp||''));
     const q = detQ.trim().toLowerCase();
@@ -7215,7 +7225,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 
     const mx = Math.max(1, ...m.months.map(x => x.n));
     const chart = '<div class="st-chart">' + m.months.map(x =>
-      `<div class="st-col"><span class="st-cv">${x.n||''}</span><div class="st-cb" style="height:${x.n ? Math.max(6, Math.round(x.n/mx*92)) : 3}px"></div><span class="st-cl">${x.label}</span></div>`).join('') + '</div>';
+      `<button type="button" class="st-col${openKpi==='mes:'+x.k?' on':''}" data-mes="${x.k}"${x.n?'':' disabled'} title="${x.n ? 'Ver los '+x.n+' préstamos de '+x.label : 'Sin préstamos'}"><span class="st-cv">${x.n||''}</span><div class="st-cb" style="height:${x.n ? Math.max(6, Math.round(x.n/mx*92)) : 3}px"></div><span class="st-cl">${x.label}</span></button>`).join('') + '</div>';
 
     const neverBody = m.never == null ? '' :
       `<div class="st-never"><b>${m.never.toLocaleString('es-CO')}</b><span>de ${m.catalog.toLocaleString('es-CO')} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%)</span></div>`;
@@ -7227,7 +7237,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
         <button type="button" class="st-kpi k3${openKpi==='devueltos'?' on':''}" data-k="devueltos"><b>${m.devueltos}</b><span>Devueltos</span><u>Ver lista</u></button>
         <button type="button" class="st-kpi k4" data-k="vencidos"><b>${m.venc.length}</b><span>Vencidos ahora</span><u>Ver lista</u></button>
       </div>
-      ${openKpi ? `<section class="st-sec st-detail"><h3>${icon('book')} ${KPI_TITLES[openKpi]} <small>(${m.total} en total)</small><button type="button" class="st-dclose" id="stDClose" aria-label="Cerrar lista">×</button></h3><div class="st-b"><input type="search" id="stDq" class="st-q" placeholder="Buscar por libro o persona…" value="${esc(detQ)}"><div class="st-vlist open" id="stDList">${detailRows(m)}</div></div></section>` : ''}
+      ${openKpi ? `<section class="st-sec st-detail"><h3>${icon('book')} ${esc(detailTitle(m).t)} <small>(${detailTitle(m).n} en total)</small><button type="button" class="st-dclose" id="stDClose" aria-label="Cerrar lista">×</button></h3><div class="st-b"><input type="search" id="stDq" class="st-q" placeholder="Buscar por libro o persona…" value="${esc(detQ)}"><div class="st-vlist open" id="stDList">${detailRows(m)}</div></div></section>` : ''}
       ${sec('clock','Préstamos vencidos <small>(hoy, sin importar el período)</small>', vBody, 'st-red')}
       ${sec('cal','Préstamos por mes <small>(últimos 12 meses)</small>', chart)}
       <div class="st-two">
@@ -7315,6 +7325,13 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
     const l = document.getElementById('stDList'); if(l) l.innerHTML = detailRows(lastModel);
   });
   document.getElementById('statsContent')?.addEventListener('click', e => {
+    const mc = e.target.closest('.st-col');
+    if(mc && !mc.disabled){
+      const k = 'mes:' + mc.dataset.mes;
+      openKpi = (openKpi === k) ? null : k; detQ = ''; render();
+      const d = document.querySelector('#statsContent .st-detail'); if(d) d.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      return;
+    }
     const kb = e.target.closest('.st-kpi');
     if(kb){
       const k = kb.dataset.k;
