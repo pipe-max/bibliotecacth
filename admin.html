@@ -140,6 +140,9 @@
   .cb-o:hover,.cb-o.act{background:rgba(29,78,216,.08)} .cb-o.sel.act,.cb-o.sel:hover{background:rgba(29,78,216,.15)}
   .cb-o.legacy{background:linear-gradient(135deg,#fff7dd,#ffefb8);color:#7a4d00} .cb-o.empty{color:var(--muted)}
   .cb-c{display:inline-block;min-width:34px;text-align:center;margin-right:9px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
+
+  .crow .sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .crow select{width:250px;padding:8px 12px}
+  .crow .tit{font-weight:800;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font:800 14.5px 'Inter',sans-serif} .crow .tit:hover{color:var(--accent);text-decoration:underline}
   .cb-none{padding:14px;text-align:center;color:var(--muted);font-size:13.5px}
   #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
   #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
@@ -278,6 +281,7 @@
     <button data-tab="libros" class="on"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Libros</button>
     <button data-tab="portadas"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Portadas por revisar <span class="n" id="nPortadas">·</span></button>
     <button data-tab="repetidos"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Repetidos <span class="n" id="nRep">·</span></button>
+    <button data-tab="categorias"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> Categorías por revisar <span class="n" id="nCat">·</span></button>
     <button data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> Portada del sitio</button>
     <button data-tab="raros"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Casos raros</button>
   </nav>
@@ -285,6 +289,7 @@
     <section id="tab-libros"></section>
     <section id="tab-portadas" class="hidden"></section>
     <section id="tab-repetidos" class="hidden"></section>
+    <section id="tab-categorias" class="hidden"></section>
     <section id="tab-home" class="hidden"></section>
     <section id="tab-raros" class="hidden"></section>
   </main>
@@ -670,16 +675,17 @@ function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $
   enhanceSelect($("#fLibro select[name=coleccion]"), { desc: v => (COLS.find(c => c.id === v) || {}).descripcion || "", minWidth: 320 });
   enhanceSelect($("#fLibro select[name=categoria]"), { search: true, placeholder: "Buscar categoría…", minWidth: 340 });
   enhanceSelect($("#fLibro select[name=activo]"));
-  Libros.init(); Portadas.init(); Repetidos.init(); Home.init(); Raros.init();
+  Libros.init(); Portadas.init(); Repetidos.init(); CatRev.init(); Home.init(); Raros.init();
   refreshBadge();
 })();
 function showTab(t){
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   $$("main section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + t));
-  if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
+  if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "categorias") CatRev.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
 }
 async function refreshBadge(){
   try{ const r = await get("libros?select=id&portada_error=not.is.null&limit=1", { count: true }); $("#nPortadas").textContent = r.total ?? "0"; }catch(_){ $("#nPortadas").textContent = "?"; }
+  CatRev.badge();
 }
 
 /* ===================== Libros ===================== */
@@ -820,7 +826,7 @@ const Libros = (() => {
     if(!Number.isInteger(ej) || ej < 0) return toast("Ejemplares debe ser un número entero (0 o más).", true);
     if(!b._nuevo && ej < b.en_prestamo && !await ask("Ejemplares menores que los prestados", `Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`, { ok: "Guardar de todos modos" })) return;
     const rows = {
-      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), categoria: nn(f.categoria.value),
+      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), categoria: nn(f.categoria.value), ...(CATS.some(c => c.nombre === f.categoria.value) ? { categoria_sugerida: null, sugerencia_confianza: null } : {}),
       clasificacion: nn(f.clasificacion.value), ejemplares: ej, coleccion: f.coleccion.value, activo: f.activo.value === "true",
       sinopsis: nn(f.sinopsis.value), observaciones: nn(f.observaciones.value)
     };
@@ -1275,6 +1281,70 @@ const Repetidos = (() => {
     toast(fail ? `${ok.size} fusionados, ${fail} con error: ${firstErr}` : `${ok.size} pares fusionados`, !!fail);
   }
   return { init, load };
+})();
+
+
+/* ===================== Categorías por revisar ===================== */
+const CatRev = (() => {
+  const root = () => $("#tab-categorias"); const PER = 25;
+  let rows = [], page = 0, total = 0, conf = "";
+  async function badge(){ try{ const r = await get("libros?select=id&activo=is.true&categoria_sugerida=not.is.null&limit=1", { count: true }); const n = $("#nCat"); if(n) n.textContent = r.total ?? "0"; }catch(_){ const n = $("#nCat"); if(n) n.textContent = "?"; } }
+  function init(){
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('tags','teal','Categorías por revisar','Sugeridas a partir del título y el autor: tú decides')}
+        <div class="seg" id="crSeg"><button data-c="" class="on">Todas</button><button data-c="alta">Seguras</button><button data-c="media">Dudosas</button></div></div>
+      <p class="hint">Cada libro trae una categoría sugerida (de la lista de la bibliotecóloga). Cámbiala si no es la correcta y pulsa <b>Aprobar</b>. <b>Descartar</b> quita la sugerencia y deja el libro como estaba.</p>
+      <div class="row" style="margin-bottom:10px"><button class="btn primary" id="crAll">${ic('check')} Aprobar las seguras de esta página</button><span class="sub" id="crInfo"></span></div>
+      <div id="crList" class="items"></div><div class="pager" id="crPager"></div></div>`;
+    $("#crSeg").onclick = e => { const b = e.target.closest("button[data-c]"); if(!b) return; $$("#crSeg button").forEach(x => x.classList.toggle("on", x === b)); conf = b.dataset.c; page = 0; load(); };
+    $("#crAll").onclick = approveSafe;
+    badge();
+  }
+  async function load(){
+    const L = $("#crList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      let p = `libros?select=id,titulo,autor,coleccion,categoria,categoria_sugerida,sugerencia_confianza,portada_url&activo=is.true&categoria_sugerida=not.is.null${conf ? "&sugerencia_confianza=eq." + conf : ""}&order=titulo.asc,id.asc&limit=${PER}&offset=${page * PER}`;
+      const r = await get(p, { count: true }); rows = r.data; total = r.total ?? rows.length; if(!rows.length && page > 0){ page--; return load(); } render();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  const opts = sel => CATS.map(c => `<option value="${esc(c.nombre)}"${c.nombre === sel ? " selected" : ""}>${esc((c.codigo && c.codigo !== "—" ? c.codigo + " · " : "") + c.nombre)}</option>`).join("");
+  function render(){
+    const L = $("#crList"), last = Math.max(0, Math.ceil(total / PER) - 1);
+    $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`;
+    if(!rows.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay categorías por revisar.</div>`; $("#crPager").innerHTML = ""; return; }
+    L.innerHTML = rows.map(b => `<div class="item crow" data-id="${b.id}">
+      <div class="thumb">${coverHtml(b.portada_url)}</div>
+      <div class="body"><button class="tit" data-ed="${b.id}">${esc(b.titulo)}</button>
+        <div class="sub">${esc(b.autor || "—")} · ${esc(colName(b.coleccion))}${b.categoria ? ` · Actual: <b>${esc(b.categoria.length > 40 ? b.categoria.slice(0, 40) + "…" : b.categoria)}</b>` : ` · <i>Sin categoría</i>`}</div></div>
+      <span class="pill ${b.sugerencia_confianza === "alta" ? "ok" : "warn"}">${b.sugerencia_confianza === "alta" ? "Segura" : "Dudosa"}</span>
+      <div class="sel"><select data-cat>${opts(b.categoria_sugerida)}</select>
+        <button class="btn sm primary" data-ok="${b.id}">${ic('check')} Aprobar</button><button class="btn sm" data-no="${b.id}">Descartar</button></div></div>`).join("");
+    $("#crPager").innerHTML = `<span>Página ${page + 1} de ${last + 1}</span><button class="btn sm" id="crA" ${page <= 0 ? "disabled" : ""}>${ic('arrow-left')}</button><button class="btn sm" id="crB" ${page >= last ? "disabled" : ""}>${ic('arrow-right')}</button>`;
+    $("#crA").onclick = () => { page--; load(); scrollTo(0, 0); }; $("#crB").onclick = () => { page++; load(); scrollTo(0, 0); };
+    $$("#crList [data-ok]").forEach(b => b.onclick = () => approve(b.dataset.ok, b));
+    $$("#crList [data-no]").forEach(b => b.onclick = () => discard(b.dataset.no, b));
+    $$("#crList [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+  }
+  const gone = id => { const el = $(`#crList .crow[data-id="${id}"]`); if(el) el.remove(); rows = rows.filter(r => r.id !== id); total = Math.max(0, total - 1); $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`; const n = $("#nCat"); if(n) n.textContent = total || "0"; if(!rows.length) load(); };
+  async function approve(id, btn, quiet){
+    const el = $(`#crList .crow[data-id="${id}"]`), v = $("select[data-cat]", el).value;
+    if(btn) btn.disabled = true;
+    try{ await patch(`libros?id=eq.${id}`, { categoria: v, categoria_sugerida: null, sugerencia_confianza: null }); gone(id); if(!quiet) toast("Categoría guardada"); }
+    catch(e){ if(btn) btn.disabled = false; toast(e.message, true); throw e; }
+  }
+  async function discard(id, btn){
+    btn.disabled = true;
+    try{ await patch(`libros?id=eq.${id}`, { categoria_sugerida: null, sugerencia_confianza: null }); gone(id); }catch(e){ btn.disabled = false; toast(e.message, true); }
+  }
+  async function approveSafe(){
+    const ids = rows.filter(r => r.sugerencia_confianza === "alta").map(r => r.id);
+    if(!ids.length) return toast("En esta página no hay sugerencias seguras.", true);
+    if(!await ask("Aprobar las seguras", `Se guardarán ${ids.length} categorías marcadas como “Segura” en esta página (con el valor que muestra cada lista).`, { ok: "Aprobar", tone: "info", icon: "check" })) return;
+    const btn = $("#crAll"); btn.disabled = true; let ok = 0;
+    try{ for(const id of ids){ await approve(id, null, true); ok++; } toast(`${ok} categorías guardadas`); }catch(_){ }
+    btn.disabled = false;
+  }
+  return { init, load, badge };
 })();
 
 /* ===================== Casos raros ===================== */
