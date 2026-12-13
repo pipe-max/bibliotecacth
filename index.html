@@ -787,15 +787,15 @@
   #dlg .close-btn:active:not([disabled]){ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff; }
   #dlg .close-btn[disabled]{ box-shadow:none; opacity:.55; }
   #dlg .fields > .kv{
-    background:#edf0f6; border:none; border-radius:24px; padding:14px 16px 16px; overflow:visible;
+    background:#edf0f6; border:none; border-radius:24px; padding:0; overflow:hidden;
     box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff; transition:box-shadow .2s ease;
   }
   #dlg .fields > .kv:hover{ border:none; box-shadow:9px 9px 20px #c9d0de, -9px -9px 20px #ffffff; }
   #dlg .fields > .kv b{
-    display:block; background:#8fbdf6; color:#14335d; padding:9px 18px; border-radius:999px; margin:0 0 10px;
+    display:block; background:#8fbdf6; color:#14335d; padding:11px 20px; border-radius:0; margin:0;
     font-size:11px; font-weight:800; letter-spacing:.8px;
   }
-  #dlg .fields > .kv .value{ display:block; padding:0 6px; }
+  #dlg .fields > .kv .value{ display:block; padding:14px 20px 16px; }
   #dlg .cover-wrap{
     background:#edf0f6; border:none; border-radius:28px; padding:12px; overflow:visible; box-sizing:border-box;
     box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff; cursor:default;
@@ -4153,14 +4153,15 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-card{ background:#edf0f6; border-radius:28px; }
 #reserveDlg .rv-head{ border-bottom-color:#dfe4ed; }
 #reserveDlg .rv-field{
-  background:#edf0f6; border:none; border-radius:24px; padding:14px 16px 16px;
+  background:#edf0f6; border:none; border-radius:24px; padding:0 0 16px; gap:0; overflow:hidden;
   box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff;
 }
 #reserveDlg .rv-field:hover{ border:none; }
 #reserveDlg .rv-field > .rv-label, #reserveDlg .rv-field > .rv-labelrow{
   display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:12px; white-space:nowrap;
-  background:#8fbdf6; border-radius:999px; padding:10px 20px; margin-bottom:6px;
+  background:#8fbdf6; border-radius:0; padding:12px 20px; margin:0 0 14px;
 }
+#reserveDlg .rv-field > .rv-input, #reserveDlg .rv-field > .rv-select, #reserveDlg .rv-field > .rv-stepper{ margin:0 16px; width:auto; }
 #reserveDlg .rv-labelrow .rv-hint{ flex:none; }
 #reserveDlg .rv-field > .rv-label{ justify-content:flex-start; }
 #reserveDlg .rv-labelrow .rv-label{ background:none; box-shadow:none; padding:0; color:#14335d; }
