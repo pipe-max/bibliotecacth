@@ -751,7 +751,7 @@ const Libros = (() => {
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
           <select id="lbCol">${colOpts("Todas las colecciones")}</select>
-          <select id="lbCat"><option value="">Todas las categorías</option>${CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo && c.codigo !== "—" ? c.codigo : "")}">${esc(c.nombre)}</option>`).join("")}<option value="__sin">Sin categoría</option><option value="__otra">Por reclasificar (fuera de la lista)</option></select>
+          <select id="lbCat"><option value="">Todas las clasificaciones</option>${CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo && c.codigo !== "—" ? c.codigo : "")}">${esc(c.nombre)}</option>`).join("")}<option value="__sin">Sin clasificación</option><option value="__otra">Por reclasificar (fuera de la lista)</option></select>
           <input type="hidden" id="lbVis" value="true">
           <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
         </div>
