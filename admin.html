@@ -143,6 +143,7 @@
 
   .crow .sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .crow select{width:250px;padding:8px 12px}
   .crow .tit{font-weight:800;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font:800 14.5px 'Inter',sans-serif} .crow .tit:hover{color:var(--accent);text-decoration:underline}
+  .row .cb{width:auto;flex:none;min-width:200px} .row .cb-btn{padding:11px 14px}
   .cb-none{padding:14px;text-align:center;color:var(--muted);font-size:13.5px}
   #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
   #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
@@ -701,7 +702,7 @@ const Libros = (() => {
         <div class="row">
           <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
           <select id="lbCol">${colOpts("Todas las colecciones")}</select>
-          <select id="lbCat"><option value="">Cualquier categoría</option><option value="infantil">Categoría infantil</option><option value="sincat">Sin categoría</option></select>
+          <select id="lbCat"><option value="">Todas las categorías</option>${CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo && c.codigo !== "—" ? c.codigo : "")}">${esc(c.nombre)}</option>`).join("")}<option value="__sin">Sin categoría</option><option value="__otra">Por reclasificar (fuera de la lista)</option></select>
           <select id="lbVis"><option value="true">Solo visibles</option><option value="">Visibles y ocultos</option><option value="false">Solo ocultos</option></select>
           <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
         </div>
@@ -709,7 +710,7 @@ const Libros = (() => {
         <div class="pager" id="lbPager"></div>
       </div>`;
     const go = debounce(() => { page = 0; load(); }, 300);
-    $("#lbQ").oninput = go; ["lbCol","lbCat","lbVis","lbCov"].forEach(i => $("#"+i).onchange = go);
+    $("#lbQ").oninput = go; ["lbCol","lbCat","lbVis","lbCov"].forEach(i => { const e = $("#"+i); e.onchange = go; enhanceSelect(e, { minWidth: 260 }); });
     $("#lbNuevo").onclick = () => openEdit(null);
     const d = dlg();
     d._dirty = () => d.open && sig() !== snap;
@@ -731,7 +732,10 @@ const Libros = (() => {
     if(q) p += `&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)`;
     const c = $("#lbCol").value, v = $("#lbVis").value, cv = $("#lbCov").value;
     if(c) p += `&coleccion=eq.${c}`; if(v) p += `&activo=is.${v}`;
-    const ct = $("#lbCat").value; if(ct === "infantil") p += `&categoria=ilike.*infantil*`; if(ct === "sincat") p += `&categoria=is.null`;
+    const ct = $("#lbCat").value;
+    if(ct === "__sin") p += `&categoria=is.null`;
+    else if(ct === "__otra") p += `&categoria=not.is.null&categoria=not.in.(${encodeURIComponent(CATS.map(c => `"${c.nombre.replace(/"/g, "")}"`).join(","))})`;
+    else if(ct) p += `&categoria=eq.${encodeURIComponent(ct)}`;
     if(cv === "sin") p += `&portada_url=is.null`; if(cv === "error") p += `&portada_error=not.is.null`;
     $("#lbList").innerHTML = `<div class="empty">Cargando…</div>`;
     try{
@@ -846,7 +850,7 @@ const Libros = (() => {
     }catch(e){ toast(e.message, true); }
     finally{ busy(btn, false); }
   }
-  return { init, load, openEdit, setFilter(o){ if(o.cat !== undefined) $("#lbCat").value = o.cat; if(o.col !== undefined) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; page = 0; load(); } };
+  return { init, load, openEdit, setFilter(o){ if(o.cat !== undefined) $("#lbCat").value = o.cat; if(o.col !== undefined) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; refreshCombos(); page = 0; load(); } };
 })();
 
 /* ===================== Portadas: con error + búsqueda automática ===================== */
@@ -1366,7 +1370,7 @@ const Raros = (() => {
         <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div></div>`;
     $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", cat: "", vis: "" }); };
     $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "infantil", cat: "", vis: "true" }); };
-    $("#rrSin").onclick = () => { showTab("libros"); Libros.setFilter({ col: "general", cat: "sincat", vis: "true" }); };
+    $("#rrSin").onclick = () => { showTab("libros"); Libros.setFilter({ col: "", cat: "__sin", vis: "true" }); };
   }
   async function load(){ viejos(); fechas(); ocultos(); }
   async function viejos(){
