@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Administración — Biblioteca CTH</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b1b2e; --muted:#53647a; --line:rgba(255,255,255,.55);
+    --accent:#334155; --accent2:#475569; --accent-light:rgba(71,85,105,.12); --slate:#1e293b;
+    --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --ring:rgba(71,85,105,.25); --radius:22px; --radius-sm:14px;
+    --glass:rgba(255,255,255,.42); --glass-strong:rgba(255,255,255,.66);
+    --glass-border:rgba(255,255,255,.7);
+    --shadow:0 10px 40px rgba(30,41,59,.14), 0 2px 6px rgba(30,41,59,.06);
+    --inset:inset 2px 2px 6px rgba(30,41,59,.10), inset -2px -2px 6px rgba(255,255,255,.85);
+  }
+  *{box-sizing:border-box}
+  html{min-height:100%}
+  body{margin:0;min-height:100vh;color:var(--ink);font:500 15px 'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(900px 600px at 10% -10%, #ffffff 0%, transparent 60%),
+      radial-gradient(800px 600px at 100% 10%, #d5d9df 0%, transparent 60%),
+      radial-gradient(900px 700px at 80% 100%, #c9ced6 0%, transparent 60%),
+      linear-gradient(160deg,#e9ecf0,#d9dde3);
+    background-attachment:fixed}
+  a{color:var(--accent);text-decoration:none}
+  .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--glass-border)}
+  header.top{margin:14px 16px 0;padding:14px 20px;border-radius:var(--radius);display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:linear-gradient(120deg,rgba(29,78,216,.92) 0%,rgba(2,132,199,.90) 55%,rgba(6,182,212,.86) 100%);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35);color:#fff;
+    box-shadow:0 14px 40px rgba(29,78,216,.38), inset 0 1px 0 rgba(255,255,255,.35)}
+  header.top h1{margin:0;font-size:19px;font-weight:800;flex:1;min-width:200px;letter-spacing:-.01em}
+  header.top .who{font-size:13px;opacity:.92;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--glass-border);background:var(--glass-strong);color:var(--ink);padding:9px 16px;border-radius:999px;font:600 14px 'Inter',sans-serif;cursor:pointer;text-decoration:none;
+    white-space:nowrap;box-shadow:0 3px 10px rgba(30,41,59,.10);transition:transform .15s, box-shadow .15s, background .15s}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(30,41,59,.16);color:var(--accent)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+  .btn.primary{background:linear-gradient(135deg,#334155,#1e293b);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(30,41,59,.35)}
+  .btn.primary:hover{color:#fff;box-shadow:0 12px 26px rgba(30,41,59,.45)}
+  .btn.danger{color:var(--bad)} .btn.danger:hover{color:#fff;background:var(--bad);border-color:var(--bad)}
+  .btn.sm{padding:6px 13px;font-size:13px}
+  header.top .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff;box-shadow:none}
+  header.top .btn:hover{background:rgba(255,255,255,.32);color:#fff}
+  nav.tabs{display:flex;gap:6px;padding:6px;margin:14px auto 0;width:fit-content;max-width:calc(100% - 32px);border-radius:999px;overflow-x:auto;position:sticky;top:10px;z-index:5;
+    background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--glass-border);box-shadow:var(--shadow)}
+  nav.tabs button{border:0;background:none;padding:10px 18px;font:700 14px 'Inter',sans-serif;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:all .18s}
+  nav.tabs button:hover{color:var(--accent);background:rgba(255,255,255,.55)}
+  nav.tabs button.on{color:#4a3200;background:linear-gradient(135deg,#ffe27a,#fdc83a);box-shadow:0 6px 18px rgba(245,180,20,.50), inset 0 1px 0 rgba(255,255,255,.6)}
+  nav.tabs button:focus-visible{outline:2px solid #e0a800;outline-offset:2px}
+  nav.tabs button.on:focus-visible{outline-color:#fff;outline-offset:-4px}
+  nav.tabs button.on .n{background:rgba(255,255,255,.85);color:#7a5200}
+  nav.tabs .n{background:rgba(255,255,255,.85);color:var(--accent);border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+  main{max-width:1100px;margin:0 auto;padding:22px 16px 70px}
+  .card{background:var(--glass);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--glass-border);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
+  .card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em} .card h3{margin:0 0 8px;font-size:15px}
+  .hint{color:var(--muted);font-size:13px;margin:2px 0 14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=search],input[type=number],input[type=date],select,textarea{font:500 14px 'Inter',sans-serif;border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-sm);padding:11px 14px;background:rgba(240,246,253,.85);color:var(--ink);width:100%;box-shadow:var(--inset);transition:box-shadow .15s, border-color .15s}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:var(--inset),0 0 0 4px var(--ring);background:#fff}
+  textarea{resize:vertical;min-height:90px}
+  .row input[type=search],.row input[type=text]{flex:1;min-width:200px;width:auto} .row select{width:auto}
+  label.f{display:block;font-size:13px;font-weight:700;margin:0 0 5px;color:#334155}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px} .grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:14px}
+  th{text-align:left;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#f1f5f9;padding:11px 12px;background:linear-gradient(135deg,rgba(51,65,85,.92),rgba(30,41,59,.92));box-shadow:0 6px 14px rgba(30,41,59,.18)}
+  th:first-child{border-radius:16px 0 0 16px} th:last-child{border-radius:0 16px 16px 0}
+  td{padding:10px 12px;background:rgba(255,255,255,.55);vertical-align:middle;transition:background .15s}
+  td:first-child{border-radius:16px 0 0 16px} td:last-child{border-radius:0 16px 16px 0}
+  tr:hover td{background:rgba(255,255,255,.92)}
+  .thumb{width:40px;height:56px;border-radius:7px;background:rgba(226,232,240,.8) center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;overflow:hidden;box-shadow:0 4px 10px rgba(30,41,59,.25)}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .tit{font-weight:700} .sub{color:var(--muted);font-size:13px}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;background:rgba(99,102,241,.14);color:#4338ca}
+  .pill.ok{background:rgba(34,197,94,.16);color:#166534} .pill.off{background:rgba(100,116,139,.16);color:#475569} .pill.warn{background:rgba(245,158,11,.20);color:#92400e} .pill.bad{background:rgba(239,68,68,.16);color:#991b1b}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--muted);font-size:13px}
+  .items{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;gap:14px;align-items:center;padding:12px 14px;flex-wrap:wrap;background:rgba(255,255,255,.55);border-radius:18px;transition:background .15s, transform .15s}
+  .item:hover{background:rgba(255,255,255,.9)}
+  .item .body{flex:1;min-width:220px}
+  .item .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .poster{width:150px;height:84px;border-radius:12px;background:#e2e8f0;object-fit:cover;box-shadow:0 6px 16px rgba(30,41,59,.25)}
+  dialog{border:1px solid var(--glass-border);border-radius:26px;padding:0;box-shadow:0 30px 80px rgba(15,23,42,.4);width:min(720px,94vw);max-height:92vh;
+    background:rgba(255,255,255,.80);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);color:var(--ink)}
+  dialog::backdrop{background:rgba(15,23,42,.35);backdrop-filter:blur(5px)}
+  dialog form{display:flex;flex-direction:column;max-height:92vh}
+  dialog .dh{padding:18px 24px;border-bottom:1px solid rgba(255,255,255,.7);font-weight:800;font-size:18px}
+  dialog .db{padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+  dialog .df{padding:14px 24px;border-top:1px solid rgba(255,255,255,.7);display:flex;gap:8px;justify-content:flex-end;background:rgba(255,255,255,.4)}
+  .cover-edit{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .cover-edit .big{width:110px;height:158px;border-radius:12px;background:rgba(226,232,240,.8);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:34px;flex:none;box-shadow:0 8px 20px rgba(30,41,59,.3)}
+  .cover-edit .big img{width:100%;height:100%;object-fit:cover}
+  .picker{border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-sm);max-height:170px;overflow:auto;background:rgba(255,255,255,.9)}
+  .picker button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;cursor:pointer;font:500 14px 'Inter',sans-serif;border-bottom:1px solid rgba(0,0,0,.05)}
+  .picker button:hover{background:var(--accent-light)}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(15,23,42,.88);backdrop-filter:blur(10px);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  #toast.show{opacity:1} #toast.err{background:rgba(185,28,28,.92)}
+  .gate{max-width:480px;margin:12vh auto;text-align:center;padding:0 20px}
+  .gate .card{padding:34px}
+  .hidden{display:none!important}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .ic{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+  .ic.ok{color:var(--ok)} .ic.warn{color:var(--warn)}
+  .thumb .ic{width:20px;height:20px;color:#64748b} .big .ic{width:44px;height:44px;color:#64748b}
+  .empty .ic{width:22px;height:22px;margin-right:4px}
+  nav.tabs button .ic{margin-right:2px} .sub .ic{width:1em;height:1em}
+  #toast .ic{margin-right:2px;vertical-align:-.25em}
+  dialog{width:min(1020px,96vw)} #dlgDest{width:min(560px,94vw)}
+  dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)} dialog[open]::backdrop{animation:fade .2s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* Desplegable propio (reemplaza el <select> nativo en el modal del libro) */
+  .cb{position:relative;width:100%}
+  .cb-btn{font:500 14px 'Inter',sans-serif;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;cursor:pointer;
+    border:1px solid rgba(255,255,255,.8);border-radius:var(--radius-sm);padding:8px 12px;background:rgba(240,246,253,.85);color:var(--ink);box-shadow:var(--inset);transition:box-shadow .15s,border-color .15s,background .15s}
+  .cb-btn:hover{background:#fff} .cb-btn:focus-visible,.cb-btn[aria-expanded=true]{outline:0;border-color:var(--accent);box-shadow:var(--inset),0 0 0 4px var(--ring);background:#fff}
+  .cb-btn .cb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cb-btn .cb-t.muted{color:var(--muted)} .cb-btn .cb-t.legacy{color:#8a5a00}
+  .cb-btn svg.chev{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .15s} .cb-btn[aria-expanded=true] svg.chev{transform:rotate(180deg)}
+  .cb-pan{display:none;position:fixed;inset:auto;margin:0;padding:8px;border:1px solid rgba(255,255,255,.9);border-radius:18px;background:rgba(255,255,255,.98);
+    box-shadow:0 24px 60px rgba(15,23,42,.28),0 2px 8px rgba(15,23,42,.08);color:var(--ink);flex-direction:column;gap:6px;overflow:hidden;z-index:60}
+  .cb-pan:popover-open{display:flex} .cb-pan.open{display:flex}
+  .cb-pan input[type=search]{flex:none;width:100%;padding:9px 12px}
+  .cb-list{overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px;outline:0}
+  .cb-g{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;margin:6px 2px 2px;padding:6px 8px;border-radius:10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#475569;background:linear-gradient(90deg,#eef2f7,#f8fafc)}
+  .cb-g b{font-size:11px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;letter-spacing:.02em}
+  .cb-o{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:500;border:0;background:none;text-align:left;width:100%;color:var(--ink)}
+  .cb-o .tx{flex:1;min-width:0;white-space:nowrap} .cb-o .tx small{white-space:normal;max-width:320px} .cb-o small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:1px}
+  .cb-o .ic{width:16px;height:16px;color:var(--accent);visibility:hidden;flex:none} .cb-o.sel .ic{visibility:visible} .cb-o.sel{background:rgba(29,78,216,.10);font-weight:700}
+  .cb-o:hover,.cb-o.act{background:rgba(29,78,216,.08)} .cb-o.sel.act,.cb-o.sel:hover{background:rgba(29,78,216,.15)}
+  .cb-o.legacy{background:linear-gradient(135deg,#fff7dd,#ffefb8);color:#7a4d00} .cb-o.empty{color:var(--muted)}
+  .cb-c{display:inline-block;min-width:34px;text-align:center;margin-right:9px;padding:2px 7px;border-radius:999px;background:#1e293b;color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em}
+
+  .crow .sel{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .crow select{width:250px;padding:8px 12px}
+  .crow .tit{font-weight:800;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font:800 14.5px 'Inter',sans-serif} .crow .tit:hover{color:var(--accent);text-decoration:underline}
+  .row .cb{width:auto;flex:none;min-width:200px} .row .cb-btn{padding:11px 14px}
+  .cb-none{padding:14px;text-align:center;color:var(--muted);font-size:13.5px}
+  #dlgAsk{width:min(440px,92vw);border-radius:26px;background:rgba(255,255,255,.94)}
+  #dlgAsk .ask{padding:26px 26px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+  #dlgAsk .aico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+  #dlgAsk .aico .ic{width:26px;height:26px}
+  #dlgAsk .aico.warn{background:linear-gradient(135deg,#fff1c2,#ffe08a);color:#8a5a00;box-shadow:0 8px 20px rgba(245,158,11,.30)}
+  #dlgAsk .aico.bad{background:linear-gradient(135deg,#ffe1e1,#fecaca);color:#b91c1c;box-shadow:0 8px 20px rgba(220,38,38,.25)}
+  #dlgAsk .aico.info{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8;box-shadow:0 8px 20px rgba(37,99,235,.25)}
+  #dlgAsk h3{margin:0;font-size:19px;font-weight:800;color:var(--ink)}
+  #dlgAsk p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+  #dlgAsk input{width:100%;margin-top:6px}
+  #dlgAsk .arow{display:flex;gap:10px;justify-content:center;margin-top:12px;width:100%}
+  #dlgAsk .arow .btn{min-width:120px;justify-content:center}
+  .btn.bad{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(185,28,28,.35)}
+  dialog .dh{display:flex;align-items:center;gap:14px;padding:16px 20px 16px 22px;background:linear-gradient(120deg,rgba(29,78,216,.14),rgba(6,182,212,.10) 60%,rgba(255,255,255,0));border-bottom:1px solid rgba(255,255,255,.8)}
+  .dh-ico{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);box-shadow:0 8px 18px rgba(29,78,216,.35)}
+  .dh-ico .ic{width:21px;height:21px}
+  .dh-t{flex:1;min-width:0;font-weight:800;font-size:18px;letter-spacing:-.01em}
+  .dh-s{font-weight:500;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  dialog .x{border:0;background:rgba(255,255,255,.7);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 3px 10px rgba(30,41,59,.12);transition:all .15s}
+  dialog .x:hover{background:#fff;color:var(--bad);transform:rotate(90deg)}
+  dialog .db{padding:20px 22px;gap:0} dialog .db:focus,dialog .db:focus-visible{outline:0}
+  .split{display:grid!important;grid-template-columns:200px 1fr;gap:24px!important;align-items:start}
+  .fields{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .cover-col{display:flex;flex-direction:column;gap:10px;position:sticky;top:0}
+  .cover-col .big{width:100%;height:auto;aspect-ratio:2/3;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(203,213,225,.6));display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 14px 30px rgba(30,41,59,.30),0 0 0 1px rgba(255,255,255,.8)}
+  .cover-col .big img{width:100%;height:100%;object-fit:cover}
+  .cover-col .big .ic{width:54px;height:54px;color:#94a3b8}
+  .btn.wide{width:100%;justify-content:center}
+  .linkbox{margin-top:8px}
+  .sect{display:flex;align-items:center;gap:8px;font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#475569;margin-top:6px}
+  .sect:first-child{margin-top:0}
+  .sect .ic{width:15px;height:15px;color:#1d4ed8} .sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(71,85,105,.35),transparent)}
+  .sect .sub{text-transform:none;letter-spacing:0;font-weight:500}
+  dialog .df{align-items:center;padding:14px 22px}
+  .grow{flex:1}
+  @media(max-width:720px){.split{grid-template-columns:1fr}.cover-col{position:static;max-width:200px;margin:0 auto}}
+  /* ---- diálogos: fondo blanco y más compactos (sin scroll en pantallas normales) ---- */
+  dialog{background:rgba(255,255,255,.97)!important;max-height:calc(100vh - 20px)}
+  dialog form{max-height:calc(100vh - 20px)}
+  dialog .dh{padding:11px 18px 11px 20px;background:linear-gradient(120deg,rgba(29,78,216,.10),rgba(6,182,212,.07) 60%,rgba(255,255,255,0))}
+  .dh-ico{width:36px;height:36px;border-radius:12px} .dh-ico .ic{width:19px;height:19px}
+  .dh-t{font-size:17px} dialog .x{width:32px;height:32px}
+  dialog .db{padding:14px 20px}
+  .split{grid-template-columns:250px 1fr;gap:28px!important}
+  .fields{gap:9px}
+  .grid3e{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid3e{grid-template-columns:1fr}}
+  dialog input[type=text],dialog input[type=search],dialog input[type=number],dialog select,dialog textarea{padding:8px 12px}
+  dialog label.f{margin-bottom:3px}
+  dialog textarea{min-height:72px;height:72px}
+  .cover-col{gap:12px} .cover-col .btn.sm{padding:8px 14px}
+  .sect{margin-top:2px}
+  dialog .df{padding:10px 20px;background:#f8fafc}
+  .loan-wrap{text-align:center}
+  .loan{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;font-weight:700;font-size:14.5px;white-space:nowrap;border:1px solid transparent}
+  .loan b{font-size:17px;font-weight:800}
+  .loan .ic{width:18px;height:18px}
+  .loan.ok{background:rgba(34,197,94,.14);color:#166534;border-color:rgba(34,197,94,.35)}
+  .loan.warn{background:rgba(245,158,11,.18);color:#92400e;border-color:rgba(245,158,11,.45)}
+  .loan.bad{background:rgba(239,68,68,.14);color:#991b1b;border-color:rgba(239,68,68,.4)}
+  /* ---- tres bloques de color en el modal de libro ---- */
+  .block{--c:29,78,216;display:flex;flex-direction:column;gap:8px;padding:9px 14px 12px;border-radius:16px;background:rgba(var(--c),.06);border:1px solid rgba(var(--c),.24)}
+  .b-cat{--c:217,150,6} .b-con{--c:13,148,136}
+  .block .sect{color:rgb(var(--c));margin:0;font-size:12px;min-height:30px}
+  .block .sect .ic{color:rgb(var(--c));width:17px;height:17px}
+  .block .sect::after{display:none}
+  .block .sect .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--c),.45),transparent)}
+  .block .sect + *{margin-top:0}
+  .fields{gap:10px}
+  .loan-wrap{margin-left:auto}
+  .loan{display:inline-flex;align-items:center;gap:7px;padding:4px 13px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:0;text-transform:none;white-space:nowrap;border:1px solid transparent}
+  .loan b{font-size:15px;font-weight:800}
+  .loan .ic{width:16px;height:16px}
+  dialog textarea{min-height:84px;height:84px}
+  /* ---- v3: cabeceras de tarjeta, segmentado, tarjetas de portadas y repetidos ---- */
+  dialog form{position:relative}
+  .chead{display:flex;align-items:center;gap:12px;min-width:0}
+  .cico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;box-shadow:0 8px 18px rgba(30,41,59,.25)}
+  .cico .ic{width:19px;height:19px}
+  .t-blue{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)} .t-gold{background:linear-gradient(135deg,#f5b014,#d98e04)}
+  .t-teal{background:linear-gradient(135deg,#0d9488,#2dd4bf)} .t-red{background:linear-gradient(135deg,#dc2626,#f97316)}
+  .ct h2{margin:0;font-size:18px} .csub{font-size:13px;color:var(--muted);font-weight:500;margin-top:1px}
+  .card .sec-title{margin-bottom:10px}
+  .acc{padding:0}
+  .acc-h{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:pointer;border-radius:var(--radius);user-select:none}
+  .acc-h:hover{background:rgba(255,255,255,.45)} .acc-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .acc-h .chead{flex:1}
+  .acc-n{background:rgba(255,255,255,.85);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;box-shadow:var(--inset)}
+  .acc-n.zero{color:var(--muted);font-weight:600}
+  .acc-chev .ic{width:20px;height:20px;color:var(--muted);transition:transform .2s}
+  .acc.open .acc-chev .ic{transform:rotate(90deg)}
+  .acc-b{padding:0 22px 22px}
+  .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--glass-border);box-shadow:var(--inset)}
+  .seg button{border:0;background:none;padding:7px 15px;border-radius:999px;font:700 13px 'Inter',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(30,41,59,.15)}
+  .callout{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;margin:4px 0 14px;border-radius:16px;background:rgba(245,176,20,.14);border:1px solid rgba(217,142,4,.35)}
+  .callout .grow{flex:1;min-width:220px} .callout b{font-weight:800}
+  .cands{display:flex;gap:10px;flex-wrap:wrap;flex-basis:100%;padding-top:4px}
+  .cand{width:96px;cursor:pointer;border-radius:12px;padding:6px;background:rgba(255,255,255,.8);border:2px solid transparent;text-align:center;transition:all .15s;font-size:11px;color:var(--muted);line-height:1.25}
+  .cand:hover{border-color:#1d4ed8;transform:translateY(-2px);box-shadow:0 10px 20px rgba(30,41,59,.2)}
+  .cand img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px;background:#e2e8f0}
+  .sug .sgcov img{width:120px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;display:block;background:#e2e8f0;box-shadow:0 6px 16px rgba(30,41,59,.18)} .sug .sgcov{flex:0 0 auto} .sug .body{flex:1;min-width:220px} .sug .acts{display:flex;flex-direction:column;gap:8px}
+  .cand.ed{width:118px} .cand.safe{border-color:rgba(34,197,94,.6)} .cand .tag{display:block;font-weight:800;color:#166534}
+  .cand span.t{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .grp{padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px}
+  .grp-h{display:flex;align-items:center;gap:10px;font-weight:800}
+  .prow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.7);cursor:pointer;border:2px solid transparent}
+  .prow:has(input:checked){border-color:rgba(2,132,199,.55);background:rgba(224,242,254,.8)}
+  .prow input{accent-color:#0284c7;width:18px;height:18px;flex:none}
+  .prow .body{flex:1;min-width:0}
+  .meta{font-size:12.5px;color:var(--muted)}
+  dialog .nv{border:0;background:rgba(255,255,255,.7);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);box-shadow:0 3px 10px rgba(30,41,59,.12);transition:all .15s}
+  dialog .nv:hover:not(:disabled){background:#fff;color:var(--accent);transform:scale(1.08)} dialog .nv:disabled{opacity:.35;cursor:default}
+  .navs{display:flex;gap:6px}
+  .stepper{display:flex;gap:6px;align-items:stretch}
+  .stepper button{width:38px;flex:none;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass-strong);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 3px 8px rgba(30,41,59,.1)}
+  .stepper button:hover{color:var(--accent);background:#fff}
+  .stepper input{text-align:center;-moz-appearance:textfield;appearance:textfield;min-width:0}
+  .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .cover-col .big{cursor:pointer;position:relative;transition:box-shadow .15s}
+  .cover-col .big.drag{outline:3px dashed #1d4ed8;outline-offset:-8px;background:rgba(29,78,216,.12)}
+  .cover-hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.35}
+  dialog .df .meta{display:flex;align-items:center;gap:8px}
+  .histpop{position:absolute;left:18px;bottom:64px;width:min(460px,92%);max-height:300px;overflow:auto;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.97);border:1px solid var(--glass-border);box-shadow:0 24px 60px rgba(15,23,42,.35);z-index:3}
+  .histpop h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .hrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(0,0,0,.06);font-size:13.5px}
+  .hrow:first-of-type{border-top:0}
+  .prog{height:8px;border-radius:999px;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:var(--inset);flex-basis:100%}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d4ed8,#0ea5e9);transition:width .2s}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* === Ventanas de la portada del sitio: mismo estilo neumórfico gris que la biblioteca === */
+#dlgDest, #dlgRec{ background:#edf0f6 !important; border:none; border-radius:24px; box-shadow:0 30px 80px rgba(15,23,42,.38); backdrop-filter:none; -webkit-backdrop-filter:none; }
+#dlgDest .dh, #dlgRec .dh{ background:none !important; border-bottom:none; padding:22px 26px 6px; }
+#dlgDest .dh-ico, #dlgRec .dh-ico{ width:46px; height:46px; border-radius:15px; color:#2f8fc9; background:#edf0f6; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#dlgDest .dh-t, #dlgRec .dh-t{ font-size:20px; font-weight:800; color:#2f3a55; }
+#dlgDest .x, #dlgRec .x{ width:38px; height:38px; background:#ef4444; color:#fff; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
+#dlgDest .x:hover, #dlgRec .x:hover{ background:#dc2626; color:#fff; transform:none; }
+#dlgDest .db{ padding:14px 26px 8px; gap:18px; }
+#dlgDest .db > div:not(.dest-img){ background:#edf0f6; border-radius:14px; overflow:hidden; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; padding-bottom:16px; }
+#dlgDest .dest-img{ background:#edf0f6; border-radius:14px; overflow:hidden; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#dlgDest label.f{ display:block; margin:0 0 14px; padding:11px 20px; background:#d3dae8; color:#38425c; font-size:11px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+#dlgDest input[type=text]{ display:block; width:calc(100% - 32px); margin:0 16px; background:#fff; border:1px solid #dde3ec; border-radius:10px; padding:11px 14px; font-size:15px; box-shadow:none; }
+#dlgDest input[type=text]:focus, #dlgRec input:focus, #dlgRec textarea:focus{ outline:none; border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.18); }
+#dlgDest .dest-body{ padding:0 16px 16px; }
+#dlgDest .drop{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; text-align:center;
+  padding:26px 16px; border:2px dashed #b9c4da; border-radius:12px; background:#f6f8fc; color:#38425c; cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+#dlgDest .drop:hover{ border-color:#0ea5e9; background:#fff; }
+#dlgDest .drop .ic{ width:30px; height:30px; color:#2f8fc9; margin-bottom:4px; }
+#dlgDest .drop b{ font-size:15px; font-weight:700; }
+#dlgDest .drop span{ font-size:13px; color:#6b7690; word-break:break-all; }
+#dlgDest .drop.has-img{ padding:12px 16px; flex-direction:row; flex-wrap:wrap; gap:8px 12px; justify-content:center; }
+#dlgDest .drop.has-img .ic{ width:20px; height:20px; margin:0; }
+#dlgDest #destPrev{ display:block; width:100%; height:auto; max-height:240px; object-fit:contain; margin-top:14px; border-radius:12px; background:#fff; box-shadow:0 6px 16px rgba(30,41,59,.18); }
+#dlgDest #destPrev.hidden{ display:none; }
+#dlgDest .vh{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+#dlgDest .df, #dlgRec .df{ background:none !important; border-top:none; padding:12px 26px 24px; gap:12px; }
+#dlgDest .df .btn, #dlgRec .df .btn{ background:#edf0f6; color:#38425c; border:none; padding:12px 28px; font-size:15px; font-weight:700; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#dlgDest .df .btn:hover, #dlgRec .df .btn:hover{ transform:none; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; color:#38425c; }
+#dlgDest .df .btn:active, #dlgRec .df .btn:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
+#dlgDest #destCancel, #dlgRec #recCancel{ background:#d3dae8; }
+#dlgDest .df .btn.primary, #dlgRec .df .btn.primary{ background:#0ea5e9; color:#fff; font-weight:800; }
+#dlgDest .df .btn.primary:hover, #dlgRec .df .btn.primary:hover{ color:#fff; filter:brightness(1.06); }
+/* Recomendado: campos con borde suave */
+#dlgRec input[type=text], #dlgRec input[type=search], #dlgRec textarea{ background:#fff; border:1px solid #dde3ec; border-radius:10px; }
+#dlgRec .sect{ color:#38425c; }
+/* Recomendado: portada más pequeña para que las dos columnas queden alineadas arriba y abajo */
+#dlgRec .split{ grid-template-columns:200px 1fr; align-items:stretch; }
+#dlgRec .cover-col{ position:static; }
+#dlgRec .cover-col .big{ aspect-ratio:4/5; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#dlgRec .fields{ display:flex; flex-direction:column; }
+#dlgRec .fields > div:has(textarea){ flex:1; display:flex; flex-direction:column; min-height:0; }
+#dlgRec .fields textarea{ flex:1; height:auto; min-height:90px; resize:none; }
+
+/* === Ventanita de preguntas/avisos (Otro enlace, Descartar, Eliminar…): estilo neumórfico gris === */
+#dlgAsk{ background:#edf0f6 !important; border:none; border-radius:24px; box-shadow:0 30px 80px rgba(15,23,42,.38); backdrop-filter:none; -webkit-backdrop-filter:none; width:min(460px,92vw); }
+#dlgAsk .ask{ padding:34px 34px 28px; gap:8px; }
+#dlgAsk .aico{ width:64px; height:64px; border-radius:20px; margin-bottom:10px; background:#edf0f6 !important; box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff !important; }
+#dlgAsk .aico .ic{ width:28px; height:28px; }
+#dlgAsk .aico.warn{ color:#d97706; }
+#dlgAsk .aico.bad{ color:#dc2626; }
+#dlgAsk .aico.info{ color:#2f8fc9; }
+#dlgAsk h3{ font-size:21px; font-weight:800; color:#2f3a55; letter-spacing:-.2px; }
+#dlgAsk p{ color:#6b7690; font-size:14.5px; line-height:1.5; margin-bottom:6px; }
+#dlgAsk input{ margin-top:8px; background:#fff; border:1px solid #dde3ec; border-radius:12px; padding:13px 16px; font-size:15px; color:#2f3a55; box-shadow:none; outline:none; }
+#dlgAsk input:focus, #dlgAsk input:focus-visible{ outline:none; border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.18); }
+#dlgAsk .arow{ gap:14px; margin-top:20px; }
+#dlgAsk .arow .btn{ min-width:130px; padding:12px 26px; border:none; font-size:15px; font-weight:700; background:#d3dae8; color:#38425c; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#dlgAsk .arow .btn:hover{ transform:none; color:#38425c; box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#dlgAsk .arow .btn:active{ box-shadow:inset 3px 3px 7px #c3cadb, inset -3px -3px 7px #f0f3f9; }
+#dlgAsk .arow .btn.primary{ background:#0ea5e9; color:#fff; font-weight:800; }
+#dlgAsk .arow .btn.primary:hover{ color:#fff; filter:brightness(1.06); }
+#dlgAsk .arow .btn.bad{ background:#ef4444; color:#fff; font-weight:800; }
+#dlgAsk .arow .btn.bad:hover{ color:#fff; filter:brightness(1.05); }
+
+
+/* === Botón que se transforma: círculo que gira -> círculo verde con visto === */
+.mb-morph{ position:relative; white-space:nowrap; overflow:hidden; box-sizing:border-box;
+  transition:width .75s cubic-bezier(.65,0,.35,1), height .75s cubic-bezier(.65,0,.35,1), padding .75s cubic-bezier(.65,0,.35,1), min-width .75s cubic-bezier(.65,0,.35,1), background-color .5s ease, box-shadow .5s ease, color .2s ease !important; }
+.mb-morph.mb-busy, .mb-morph.mb-ok{ color:transparent !important; text-shadow:none !important; pointer-events:none; padding:0 !important; min-width:0 !important; outline:none !important; border-color:transparent !important; }
+.mb-morph.mb-busy{ background:#0ea5e9 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-ok{ background:#22a559 !important; box-shadow:5px 5px 12px #d0d6e2,-5px -5px 12px #fff !important; filter:none !important; }
+.mb-morph.mb-busy::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-s,20px); height:var(--mb-s,20px); margin:calc(var(--mb-s,20px) / -2) 0 0 calc(var(--mb-s,20px) / -2); box-sizing:border-box;
+  border-radius:50%; border:3px solid rgba(255,255,255,.35); border-top-color:#fff; animation:mbSpin .75s linear infinite, mbFade .35s ease .45s both; }
+.mb-morph.mb-ok::after{ content:''; position:absolute; left:50%; top:50%; width:var(--mb-c,22px); height:var(--mb-c,22px); margin:calc(var(--mb-c,22px) / -2) 0 0 calc(var(--mb-c,22px) / -2);
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
+  animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
+.mb-morph.mb-shake{ animation:mbShake .42s ease; }
+@keyframes mbSpin{ to{ transform:rotate(360deg); } }
+@keyframes mbFade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes mbPop{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
+@keyframes mbShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
+/* Mientras trabaja: nada más se puede tocar en la ventana */
+dialog.mb-locked .cf-x, dialog.mb-locked .rv-x, dialog.mb-locked #rvCancel, dialog.mb-locked #cCancel{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step{ pointer-events:none; }
+@media (prefers-reduced-motion: reduce){ .mb-morph, .mb-morph::after{ transition-duration:.01s !important; animation-duration:.01s !important; } }
+
+.btn.sm.mb-busy::after{ border-width:2px; }
+dialog.mb-locked .df .btn:not(.mb-morph){ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+dialog.mb-locked .db{ pointer-events:none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-circle-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <rect x="9" y="9" width="6" height="6" rx="1" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /> <path d="m9 15 6-6" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /> <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M4.929 4.929 19.07 19.071" /></symbol><symbol id="i-party-popper" viewBox="0 0 24 24"><path d="M10 2.015a3 3 0 0 1 .836 3.216" /> <path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /> <path d="M15 2h.01" /> <path d="M21 16h.01" /> <path d="M22 11.764a3 3 0 0 0-4.246.247" /> <path d="M22 7h.01" /> <path d="M3.828 15.828 8.13 20.13" /> <path d="m5.46 11.462 7.001 7" /> <path d="M6 3h.01" /> <path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol><symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2" /> <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /> <path d="M12 6v14" /> <path d="M8 8v12" /> <path d="M4 4v16" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <circle cx="9" cy="9" r="2" /> <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /> <path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /> <circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /> <path d="m2 2 20 20" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol></defs></svg>
+
+<div id="gate" class="gate"><div class="card"><h2>Cargando…</h2></div></div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <h1><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Administración · Biblioteca CTH</h1>
+    <span class="who" id="who"></span>
+    <a class="btn" href="index.html"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg> Volver a la biblioteca</a>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="libros" class="on"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Libros <span class="n" id="nLibros">·</span></button>
+    <button data-tab="portadas"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg> Portadas por revisar <span class="n" id="nPortadas">·</span></button>
+    <button data-tab="repetidos"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Repetidos <span class="n" id="nRep">·</span></button>
+    <button data-tab="categorias"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> Categorías por revisar <span class="n" id="nCat">·</span></button>
+    <button data-tab="home"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg> Portada del sitio</button>
+    <button data-tab="raros"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Casos raros</button>
+  </nav>
+  <main>
+    <section id="tab-libros"></section>
+    <section id="tab-portadas" class="hidden"></section>
+    <section id="tab-repetidos" class="hidden"></section>
+    <section id="tab-categorias" class="hidden"></section>
+    <section id="tab-home" class="hidden"></section>
+    <section id="tab-raros" class="hidden"></section>
+  </main>
+</div>
+
+<!-- Diálogo: libro -->
+<dialog id="dlgLibro">
+  <form method="dialog" id="fLibro">
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></div><div class="dh-t"><div id="dlgLibroTitulo">Editar libro</div><div class="dh-s" id="libroSub"></div></div><div class="navs" id="libroNavs"><button type="button" class="nv" id="libroPrev" title="Libro anterior" aria-label="Libro anterior"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" class="nv" id="libroNext" title="Libro siguiente" aria-label="Libro siguiente"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="db split">
+      <aside class="cover-col">
+        <label class="big" id="libroCoverBig" for="libroFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></label>
+        <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="libroFile" accept="image/*" hidden></label>
+        <button type="button" class="btn sm danger wide" id="libroQuitar"><svg class="ic" aria-hidden="true"><use href="#i-trash-2"/></svg> Quitar portada</button>
+        <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+        <div class="sub" id="libroCoverInfo"></div>
+      </aside>
+      <div class="fields">
+        <section class="block b-info">
+          <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> <span>Información</span><span class="line"></span><div id="libroEstado" class="loan-wrap"></div></div>
+          <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+          <div class="grid2">
+            <div><label class="f">Autor</label><input type="text" name="autor" maxlength="300"></div>
+            <div><label class="f">Editorial</label><input type="text" name="editorial" maxlength="300"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="f">ISBN <span class="sub">(código de barras de la contraportada)</span></label><input type="text" name="isbn" maxlength="20" inputmode="numeric" placeholder="978…" autocomplete="off"></div>
+            <div style="align-self:end"><button type="button" class="btn sm" id="libroIsbnBuscar"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Traer portada por ISBN</button></div>
+          </div>
+        </section>
+        <section class="block b-cat">
+          <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-tags"/></svg> <span>Catálogo</span><span class="line"></span></div>
+          <div class="grid2">
+            <div><label class="f">Categoría</label><select name="categoria"></select></div>
+            <div><label class="f">Clasificación</label><input type="text" name="clasificacion" maxlength="100"></div>
+          </div>
+          <div class="grid3e">
+            <div><label class="f">Colección</label>
+              <select name="coleccion"></select></div>
+            <div><label class="f">Visible al público</label>
+              <select name="activo"><option value="true">Sí, visible</option><option value="false">No, oculto</option></select></div>
+            <div><label class="f">Ejemplares</label><div class="stepper"><button type="button" data-step="-1" aria-label="Menos"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><input type="number" name="ejemplares" min="0" max="999" step="1" value="1"><button type="button" data-step="1" aria-label="Más"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+          </div>
+        </section>
+        <section class="block b-con">
+          <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg> <span>Contenido</span><span class="line"></span></div>
+          <div><label class="f">Sinopsis</label><textarea name="sinopsis" maxlength="5000"></textarea></div>
+          <div><label class="f">Notas internas <span class="sub">(no las ve el público)</span></label><input type="text" name="observaciones" maxlength="1000"></div>
+        </section>
+      </div>
+    </div>
+    <div class="df">
+      <div class="meta" id="libroMeta"></div><span class="grow"></span>
+      <button type="button" class="btn sm" id="libroHistBtn"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg> Historial de préstamos</button>
+      <button type="button" class="btn" id="libroCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="libroSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Guardar</button>
+    </div>
+    <div class="histpop hidden" id="libroHist"></div>
+  </form>
+</dialog>
+
+<!-- Diálogo: recomendado -->
+<dialog id="dlgRec">
+  <form method="dialog" id="fRec">
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div><div class="dh-t"><div id="dlgRecTitulo">Recomendado</div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="db split">
+      <aside class="cover-col">
+        <label class="big" id="recCoverBig" for="recFile" title="Haz clic para subir una imagen"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></label>
+        <label class="btn sm wide"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg> Subir imagen<input type="file" id="recFile" accept="image/*" hidden></label>
+        <div class="linkbox"><label class="f">…o pegar un enlace</label><input type="text" name="portada_url" placeholder="https://…" maxlength="2000"></div>
+      </aside>
+      <div class="fields">
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> Tomar datos del catálogo <span class="sub">(opcional)</span></div>
+        <div><input type="search" id="recBuscar" placeholder="Escribe el título o autor…">
+          <div class="picker hidden" id="recPicker"></div></div>
+        <div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Tarjeta</div>
+        <div><label class="f">Título *</label><input type="text" name="titulo" required maxlength="400"></div>
+        <div><label class="f">Descripción <span class="sub">(se muestra en la tarjeta)</span></label><textarea name="descripcion" maxlength="1500"></textarea></div>
+        <div class="sub" id="recVinculo"></div>
+      </div>
+    </div>
+    <div class="df">
+      <span class="grow"></span>
+      <button type="button" class="btn" id="recCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="recSave"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg> Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Diálogo: destacado -->
+<dialog id="dlgDest">
+  <form method="dialog" id="fDest">
+    <div class="dh"><div class="dh-ico"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg></div><div class="dh-t"><div id="dlgDestTitulo">Nuevo afiche destacado</div></div><button type="button" class="x" aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="db">
+      <div><label class="f">Título (solo para ti y para lectores de pantalla) *</label><input type="text" name="titulo" required maxlength="200"></div>
+      <div class="dest-img"><label class="f">Imagen del afiche *</label>
+        <div class="dest-body">
+          <label class="drop" id="destDrop" for="destFile"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><b>Haz clic para elegir una imagen</b><span>Los afiches horizontales se ven mejor</span></label>
+          <input type="file" id="destFile" class="vh" accept="image/*" required>
+          <img id="destPrev" class="hidden" alt="Vista previa del afiche">
+        </div></div>
+    </div>
+    <div class="df">
+      <button type="button" class="btn" id="destCancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="destSave">Publicar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgAsk"><form method="dialog" class="ask" id="askForm">
+  <div class="aico warn" id="askIco"></div><h3 id="askTitle"></h3><p id="askMsg"></p>
+  <input id="askInput" class="hidden" autocomplete="off">
+  <div class="arow"><button type="button" class="btn" id="askNo">Cancelar</button><button type="submit" class="btn primary" id="askYes">Aceptar</button></div>
+</form></dialog>
+<div id="toast"></div>
+
+<script>
+/* ===================== Sesión y API ===================== */
+const SB = {
+  url: "https://qovdxtlkapolxhboqkgb.supabase.co",
+  key: "sb_publishable_dKesSaswxpWWCyPHK7W_cw_05m1vOLj", // clave pública; los datos los protege RLS
+  accessToken: null, refreshToken: null, expiresAt: 0
+};
+const SB_SESSION_KEY = "cth_sb_session_v1";   // misma clave que usa index.html
+const PUB_PREFIX = SB.url + "/storage/v1/object/public/portadas/";
+
+function sbSetSession(j){
+  SB.accessToken = j.access_token; SB.refreshToken = j.refresh_token || null;
+  SB.expiresAt = j.expires_at || (Math.floor(Date.now()/1000) + (j.expires_in || 3600));
+  try{ sessionStorage.setItem(SB_SESSION_KEY, JSON.stringify({ a: SB.accessToken, r: SB.refreshToken, e: SB.expiresAt })); }catch(_){}
+}
+function sbLoadSession(){
+  try{
+    const x = JSON.parse(sessionStorage.getItem(SB_SESSION_KEY) || "null");
+    if(!x || !x.a) return false;
+    SB.accessToken = x.a; SB.refreshToken = x.r || null; SB.expiresAt = x.e || 0;
+    return true;
+  }catch(_){ return false; }
+}
+async function sbToken(){
+  if(!SB.accessToken) return null;
+  if(SB.expiresAt && SB.expiresAt - Math.floor(Date.now()/1000) < 60){
+    if(!SB.refreshToken) return null;
+    try{
+      const res = await fetch(`${SB.url}/auth/v1/token?grant_type=refresh_token`, {
+        method:"POST", headers:{ apikey:SB.key, "Content-Type":"application/json" },
+        body: JSON.stringify({ refresh_token: SB.refreshToken })
+      });
+      const j = await res.json();
+      if(!res.ok || !j.access_token) throw new Error("refresh");
+      sbSetSession(j);
+    }catch(_){ return null; }
+  }
+  return SB.accessToken;
+}
+async function authHeaders(extra){
+  const t = await sbToken();
+  if(!t) throw new Error("Tu sesión venció. Vuelve a la biblioteca e inicia sesión otra vez.");
+  return Object.assign({ apikey: SB.key, Authorization: "Bearer " + t }, extra || {});
+}
+// Llamada REST. Devuelve { data, total }.
+async function api(method, path, body, opts = {}){
+  const h = await authHeaders({ Accept: "application/json" });
+  if(body !== undefined) h["Content-Type"] = "application/json";
+  if(opts.count) h.Prefer = "count=exact";
+  else if(opts.returning) h.Prefer = "return=representation";
+  const res = await fetch(`${SB.url}/rest/v1/${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+  const txt = await res.text();
+  let j = null; try{ j = txt ? JSON.parse(txt) : null; }catch(_){}
+  if(!res.ok) throw new Error((j && (j.message || j.hint || j.details)) || ("Error " + res.status));
+  const cr = res.headers.get("content-range");
+  const total = cr && cr.includes("/") ? parseInt(cr.split("/")[1], 10) : null;
+  return { data: j, total: Number.isFinite(total) ? total : null };
+}
+const get   = (path, opts) => api("GET", path, undefined, opts);
+const patch = (path, body) => api("PATCH", path, body, { returning: true });
+const rpc   = (fn, args) => api("POST", "rpc/" + fn, args || {}).then(r => r.data);
+
+/* ===================== Utilidades ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const ic = (n, c) => `<svg class="ic ${c || ""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+function imgFail(el, k){ const t = document.createElement("span"); t.innerHTML = ic(k); el.replaceWith(t.firstChild); }
+const esc = x => String(x == null ? "" : x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const nn = v => { v = String(v == null ? "" : v).trim(); return v === "" ? null : v; };
+function toast(msg, err){
+  const t = $("#toast"); t.innerHTML = ic(err ? "circle-alert" : "circle-check") + " " + esc(msg); t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = "", err ? 5000 : 2600);
+}
+function safeUrl(u){ return /^https?:\/\/[^\s"'<>]+$/i.test(u || "") ? u : ""; }
+// Las portadas externas pasan por el proxy del sitio (como en la biblioteca pública); las de Storage van directas.
+function coverSrc(u){
+  u = safeUrl(u); if(!u) return "";
+  return u.startsWith(PUB_PREFIX) ? u : "/img-proxy?url=" + encodeURIComponent(u);
+}
+function coverHtml(u, kind){
+  const s = coverSrc(u);
+  return s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="imgFail(this,'${kind || "book-open"}')">` : ic(kind || "book-open");
+}
+const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Búsqueda flexible: sin tildes ni signos, en cualquier orden; cada palabra debe aparecer en título + autor.
+const searchParams = q => norm(q).split(" ").filter(Boolean).map(w => `&busqueda_norm=ilike.*${w}*`).join("");
+const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
+// Colecciones: salen de la tabla public.colecciones (la bibliotecaria solo elige, no inventa)
+let COLS = [], CATS = [];
+const colName = id => (COLS.find(c => c.id === id) || {}).nombre || id || "—";
+const colOpts = (allLabel, sel) => (allLabel ? `<option value="">${esc(allLabel)}</option>` : "") + COLS.map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
+// Categorías (materias Dewey) desde la tabla public.categorias, agrupadas
+function catOptions(actual){
+  const cur = (actual || "").trim(), hit = CATS.find(c => norm(c.nombre) === norm(cur));
+  let h = `<option value="">— Sin categoría —</option>`;
+  if(cur && !hit) h += `<option value="${esc(cur)}" selected>${esc(cur)} (actual · por reclasificar)</option>`;
+  h += CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo || "")}"${hit && hit.nombre === c.nombre ? " selected" : ""}>${esc(c.nombre)}</option>`).join("");
+  return h;
+}
+// Desplegable propio: panel con búsqueda, grupos y descripción. Mantiene el <select> oculto como fuente del valor.
+function enhanceSelect(sel, o = {}){
+  if(sel._cb) return sel._cb;
+  const wrap = document.createElement("div"); wrap.className = "cb";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "cb-btn"; btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const pan = document.createElement("div"); pan.className = "cb-pan"; pan.setAttribute("role", "listbox");
+  const native = typeof pan.showPopover === "function";
+  if(native) pan.setAttribute("popover", "auto");
+  const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = o.placeholder || "Buscar…"; inp.autocomplete = "off";
+  const list = document.createElement("div"); list.className = "cb-list"; list.tabIndex = -1;
+  if(o.search) pan.append(inp); pan.append(list);
+  sel.style.display = "none"; sel.after(wrap); wrap.append(btn);
+  (sel.closest("dialog") || document.body).appendChild(pan);
+  const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+  let items = [];
+  const readItems = () => { items = []; [...sel.children].forEach(ch => {
+    if(ch.tagName === "OPTGROUP") { items.push({ g: ch.label }); [...ch.children].forEach(op => items.push({ v: op.value, t: op.textContent, c: op.dataset.code || "" })); }
+    else items.push({ v: ch.value, t: ch.textContent, c: ch.dataset.code || "" });
+  }); };
+  const refresh = () => {
+    const op = sel.options[sel.selectedIndex]; const t = op ? op.textContent : "";
+    const legacy = /por reclasificar/.test(t), empty = !sel.value && !!o.emptyLabel !== false && /^—/.test(t);
+    const code = op && op.dataset.code; btn.innerHTML = `<span class="cb-t ${legacy ? "legacy" : (empty ? "muted" : "")}">${code ? `<b class="cb-c">${esc(code)}</b>` : ""}${esc(t || o.placeholderBtn || "Elegir…")}</span>${chev}`;
+  };
+  const visible = () => [...list.querySelectorAll(".cb-o")];
+  const setAct = (el, scroll = true) => { visible().forEach(x => x.classList.remove("act")); if(el){ el.classList.add("act"); if(scroll) el.scrollIntoView({ block: "nearest" }); } };
+  const draw = () => {
+    const q = norm(inp.value); let html = "", lastG = null, any = false, gBuf = "";
+    items.forEach(it => {
+      if(it.g !== undefined){ lastG = it.g; gBuf = ""; const m = it.g.match(/^(\d{3})\s*·\s*(.*)$/); gBuf = `<div class="cb-g">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(it.g)}</div>`; return; }
+      if(q && !norm(it.t).includes(q)) return;
+      if(gBuf){ html += gBuf; gBuf = ""; }
+      const sel1 = it.v === sel.value, legacy = /por reclasificar/.test(it.t), emp = it.v === "";
+      const d = o.desc ? o.desc(it.v) : "";
+      html += `<button type="button" class="cb-o${sel1 ? " sel" : ""}${legacy ? " legacy" : ""}${emp ? " empty" : ""}" role="option" data-v="${esc(it.v)}"><span class="tx">${it.c ? `<b class="cb-c">${esc(it.c)}</b>` : ""}${esc(it.t)}${d ? `<small>${esc(d)}</small>` : ""}</span>${ic("check")}</button>`;
+      any = true;
+    });
+    list.innerHTML = any ? html : `<div class="cb-none">Sin resultados</div>`;
+    setAct(list.querySelector(".cb-o.sel") || list.querySelector(".cb-o"), false);
+  };
+  const place = () => {
+    const r = btn.getBoundingClientRect(), vh = innerHeight, vw = innerWidth;
+    const w = Math.min(Math.max(r.width, o.minWidth || 280), vw - 24), left = Math.min(Math.max(12, r.left), vw - w - 12);
+    const below = vh - r.bottom - 12, above = r.top - 12, up = below < 240 && above > below, maxH = Math.max(200, Math.min(380, up ? above : below));
+    pan.style.minWidth = w + "px"; pan.style.width = "max-content"; pan.style.maxWidth = (vw - 24) + "px"; pan.style.left = left + "px"; pan.style.maxHeight = maxH + "px";
+    if(up){ pan.style.top = "auto"; pan.style.bottom = (vh - r.top + 6) + "px"; } else { pan.style.bottom = "auto"; pan.style.top = (r.bottom + 6) + "px"; }
+    list.style.maxHeight = (maxH - (o.search ? 62 : 20)) + "px";
+  };
+  const isOpen = () => native ? pan.matches(":popover-open") : pan.classList.contains("open");
+  const open = () => {
+    readItems(); inp.value = ""; draw(); place();
+    if(native) pan.showPopover(); else pan.classList.add("open");
+    { const ow = pan.offsetWidth, l = parseFloat(pan.style.left); if(l + ow > innerWidth - 12) pan.style.left = Math.max(12, innerWidth - 12 - ow) + "px"; }
+    btn.setAttribute("aria-expanded", "true");
+    const cur = list.querySelector(".cb-o.sel"); if(cur) cur.scrollIntoView({ block: "center" });
+    setTimeout(() => (o.search ? inp : list).focus(), 20);
+  };
+  const close = () => { if(native){ if(isOpen()) pan.hidePopover(); } else pan.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const pick = v => { sel.value = v; sel.dispatchEvent(new Event("change", { bubbles: true })); refresh(); close(); btn.focus(); };
+  btn.onclick = () => isOpen() ? close() : open();
+  btn.addEventListener("keydown", e => { if(e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); if(!isOpen()) open(); } });
+  if(native) pan.addEventListener("toggle", e => { if(e.newState === "closed") btn.setAttribute("aria-expanded", "false"); });
+  list.addEventListener("click", e => { const b = e.target.closest(".cb-o"); if(b) pick(b.dataset.v); });
+  list.addEventListener("mousemove", e => { const b = e.target.closest(".cb-o"); if(b && !b.classList.contains("act")) setAct(b, false); });
+  inp.addEventListener("input", draw);
+  const keys = e => {
+    const v = visible(), i = v.findIndex(x => x.classList.contains("act"));
+    if(e.key === "ArrowDown"){ e.preventDefault(); setAct(v[Math.min(v.length - 1, i + 1)]); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); setAct(v[Math.max(0, i - 1)]); }
+    else if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); if(v[i]) pick(v[i].dataset.v); }
+    else if(e.key === "Escape" && !native){ e.preventDefault(); e.stopPropagation(); close(); btn.focus(); }
+  };
+  inp.addEventListener("keydown", keys); list.addEventListener("keydown", keys);
+  refresh();
+  return (sel._cb = { refresh, close });
+}
+const refreshCombos = () => $$("select").forEach(x => x._cb && x._cb.refresh());
+// Diálogos propios (reemplazan confirm() y prompt() del navegador)
+function askDlg({ title, msg, ok = "Aceptar", cancel = "Cancelar", tone = "warn", icon = "triangle-alert", input = null }){
+  const d = $("#dlgAsk"), inp = $("#askInput");
+  $("#askIco").className = "aico " + tone; $("#askIco").innerHTML = ic(icon);
+  $("#askTitle").textContent = title; $("#askMsg").textContent = msg || ""; $("#askMsg").style.display = msg ? "" : "none";
+  $("#askYes").textContent = ok; $("#askYes").className = "btn " + (tone === "bad" ? "bad" : "primary"); $("#askNo").textContent = cancel;
+  inp.classList.toggle("hidden", !input);
+  if(input){ inp.value = input.value || ""; inp.placeholder = input.placeholder || ""; }
+  return new Promise(res => {
+    const done = v => { d.removeEventListener("close", onClose); d.close(); res(v); };
+    const onClose = () => res(input ? null : false);
+    $("#askForm").onsubmit = e => { e.preventDefault(); done(input ? inp.value : true); };
+    $("#askNo").onclick = () => done(input ? null : false);
+    d.addEventListener("close", onClose, { once: true });
+    d.showModal(); setTimeout(() => (input ? inp : $("#askYes")).focus(), 30);
+  });
+}
+const ask = (title, msg, o = {}) => askDlg({ title, msg, ...o });
+const askText = (title, msg, o = {}) => askDlg({ title, msg, icon: "info", tone: "info", input: o, ok: "Guardar", ...(o.ok ? { ok: o.ok } : {}) });
+async function closeDlg(d){
+  if(d._dirty && d._dirty() && !await ask("¿Cerrar sin guardar?", "Hay cambios sin guardar. Si cierras, se pierden.", { ok: "Cerrar sin guardar", cancel: "Seguir editando" })) return false;
+  d.close(); return true;
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+function daysAgo(iso){ return Math.floor((Date.now() - new Date(iso + "T00:00:00").getTime()) / 864e5); }
+function fmtDate(iso){ if(!iso) return "—"; const [y,m,d] = String(iso).slice(0,10).split("-"); return `${d}/${m}/${y}`; }
+/*MB*/
+(function(){
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // start: fija el tamaño actual y lo encoge hasta un círculo que gira
+  function start(btn){
+    if(!btn || btn.__mb) return;
+    const r = btn.getBoundingClientRect();
+    btn.__mb = { style: btn.getAttribute('style'), w: r.width, h: r.height };
+    btn.style.width = r.width + 'px'; btn.style.height = r.height + 'px'; btn.style.flex = 'none';
+    btn.style.setProperty('--mb-s', Math.max(14, Math.round(r.height * 0.46)) + 'px');
+    btn.style.setProperty('--mb-c', Math.max(14, Math.round(r.height * 0.5)) + 'px');
+    btn.classList.add('mb-morph');
+    void btn.offsetWidth;
+    btn.style.width = r.height + 'px';
+    btn.classList.add('mb-busy');
+    btn.setAttribute('aria-busy', 'true');
+    btn.__mb.t0 = Date.now();
+  }
+  // end: éxito -> círculo verde con visto; fallo -> vuelve a ser botón y se sacude
+  async function end(btn, ok, hold){
+    if(!btn || !btn.__mb) return;
+    btn.setAttribute('aria-busy', 'false');
+    const left = (window.cthMorph && window.cthMorph.minBusy || 0) - (Date.now() - (btn.__mb.t0 || 0));
+    if(left > 0) await wait(left);
+    if(ok){
+      btn.classList.remove('mb-busy'); btn.classList.add('mb-ok');
+      await wait(hold == null ? 850 : hold);
+    } else {
+      btn.classList.remove('mb-busy');
+      btn.style.width = btn.__mb.w + 'px';
+      await wait(780);
+      btn.classList.add('mb-shake');
+      await wait(450);
+    }
+  }
+  // release: vuelve a ser botón sin éxito ni error (p. ej. el usuario detuvo el proceso)
+  async function release(btn){
+    if(!btn || !btn.__mb) return;
+    btn.classList.remove('mb-busy', 'mb-ok');
+    btn.style.width = btn.__mb.w + 'px';
+    await wait(800);
+    reset(btn);
+  }
+  // reset: deja el botón exactamente como estaba
+  function reset(btn){
+    if(!btn || !btn.__mb) return;
+    const st = btn.__mb.style;
+    btn.classList.remove('mb-morph', 'mb-busy', 'mb-ok', 'mb-shake');
+    if(st == null) btn.removeAttribute('style'); else btn.setAttribute('style', st);
+    btn.removeAttribute('aria-busy');
+    btn.__mb = null;
+  }
+  // run: atajo -> run(btn, promesaOFuncion) devuelve el resultado; ok = no lanzó error y no devolvió {ok:false}/false
+  async function run(btn, task, hold){
+    start(btn);
+    let res, ok = true;
+    try{ res = await (typeof task === 'function' ? task() : task); if(res === false || (res && res.ok === false)) ok = false; }
+    catch(e){ ok = false; await end(btn, false); reset(btn); throw e; }
+    await end(btn, ok, hold); reset(btn);
+    return res;
+  }
+  window.cthMorph = { start, end, reset, run, release, minBusy: 800 };
+})();
+
+function busy(btn, on, label){ if(!btn) return;
+  if(window.cthMorph && btn.closest('dialog')){
+    const dl = btn.closest('dialog');
+    if(on){ dl.classList.add('mb-locked'); cthMorph.start(btn); }
+    else { dl.classList.remove('mb-locked'); if(btn.__mb){ if(btn.classList.contains('mb-ok')) cthMorph.reset(btn); else cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); } }
+    return;
+  }
+  if(on){ btn.dataset.l = btn.innerHTML; btn.disabled = true; if(label) btn.textContent = label; } else { btn.disabled = false; if(btn.dataset.l) btn.innerHTML = btn.dataset.l; } }
+
+// El visto verde antes de cerrar la ventana
+async function busyDone(btn){ if(window.cthMorph && btn && btn.__mb) await cthMorph.end(btn, true, 650); }
+
+// ---- ISBN y portadas por ISBN ----
+const isbnClean = v => String(v || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+function isbnValid(i){
+  if(/^\d{13}$/.test(i)) return /^97[89]/.test(i) && [...i].reduce((a, c, k) => a + +c * (k % 2 ? 3 : 1), 0) % 10 === 0;
+  if(/^\d{9}[\dX]$/.test(i)) return [...i].reduce((a, c, k) => a + (c === "X" ? 10 : +c) * (10 - k), 0) % 11 === 0;
+  return false;
+}
+const isbn13to10 = i => { if(!/^978\d{10}$/.test(i)) return ""; const d = i.slice(3, 12); let sum = 0; for(let k = 0; k < 9; k++) sum += (10 - k) * +d[k]; const c = (11 - sum % 11) % 11; return d + (c === 10 ? "X" : c); };
+const isbn10to13 = i => { if(!/^\d{9}[\dX]$/.test(i)) return ""; const d = "978" + i.slice(0, 9); const c = (10 - [...d].reduce((a, ch, k) => a + +ch * (k % 2 ? 3 : 1), 0) % 10) % 10; return d + c; };
+// Misma edición (mismo ISBN) en varias fuentes, de más a menos fiable.
+function isbnCoverUrls(isbn){
+  const i13 = isbn.length === 13 ? isbn : isbn10to13(isbn), i10 = isbn.length === 10 ? isbn : isbn13to10(i13);
+  return [`https://books.google.com/books/content?printsec=frontcover&img=1&zoom=3&source=gbs_api&vid=ISBN${isbn}`,
+    ...(i10 ? [`https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`] : []),
+    `https://covers.openlibrary.org/b/isbn/${i13 || isbn}-L.jpg?default=false`];
+}
+// Google devuelve imágenes "no hay portada" (gris claro sobre blanco, o un fondo azul grisáceo genérico): se detectan por los píxeles.
+async function isPlaceholder(blob){
+  if(blob.size === 9103 || blob.size === 246264) return true;
+  try{
+    const bmp = await createImageBitmap(blob), W = 48, H = 64, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.drawImage(bmp, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, n = W * H; let gray = 0, white = 0, dark = 0; const R = [], G = [], B = [];
+    for(let k = 0; k < d.length; k += 4){ const mx = Math.max(d[k], d[k+1], d[k+2]), mn = Math.min(d[k], d[k+1], d[k+2]); if(mx - mn < 10) gray++; if(mn > 235) white++; if(mx < 110) dark++; R.push(d[k]); G.push(d[k+1]); B.push(d[k+2]); }
+    if(dark) return false;
+    if(gray / n > .99 && white / n > .6) return true;
+    const med = a => a.sort((p, q) => p - q)[a.length >> 1], mr = med(R), mg = med(G), mb = med(B);
+    let near = 0; for(let k = 0; k < d.length; k += 4) if(Math.abs(d[k] - mr) + Math.abs(d[k+1] - mg) + Math.abs(d[k+2] - mb) < 60) near++;
+    return near / n > .93 && Math.max(mr, mg, mb) - Math.min(mr, mg, mb) < 40;
+  }catch(_){ return false; }
+}
+async function getImg(url){
+  let b = null;
+  try{ const r = await fetch(url); if(r.ok) b = await r.blob(); }catch(_){}
+  if(!b || b.size < 1500){ try{ const r2 = await fetch("/img-proxy?url=" + encodeURIComponent(url)); if(r2.ok) b = await r2.blob(); else b = null; }catch(_){ b = null; } }
+  return b && b.size >= 1500 && /^image\//.test(b.type || "image/") ? b : null;
+}
+// Devuelve la primera imagen real de la lista, o null.
+async function firstRealImage(urls){
+  for(const u of urls){ const b = await getImg(u); if(b && !await isPlaceholder(b)) return { blob: b, src: u }; }
+  return null;
+}
+
+// Reduce la imagen (máx. lado) y la convierte a JPEG para ahorrar espacio y cargar rápido.
+function resizeToJpeg(file, maxSide, quality){
+  return new Promise((resolve, reject) => {
+    if(!/^image\//.test(file.type)) return reject(new Error("El archivo no es una imagen."));
+    if(file.size > 25 * 1024 * 1024) return reject(new Error("La imagen pesa más de 25 MB."));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      const k = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error("No se pudo procesar la imagen.")), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("No se pudo leer la imagen (formato no soportado).")); };
+    img.src = url;
+  });
+}
+async function uploadPortada(path, blob){
+  const h = await authHeaders({ "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "max-age=31536000" });
+  const res = await fetch(`${SB.url}/storage/v1/object/portadas/${path}`, { method: "POST", headers: h, body: blob });
+  if(!res.ok){ const j = await res.json().catch(() => ({})); throw new Error(j.message || j.error || ("No se pudo subir la imagen (" + res.status + ")")); }
+  return `${PUB_PREFIX}${path}?v=${Date.now()}`;     // ?v= evita que el navegador/CDN muestren la portada vieja
+}
+async function deletePortadaObj(url){
+  if(!url || !url.startsWith(PUB_PREFIX)) return;
+  const path = url.slice(PUB_PREFIX.length).split("?")[0];
+  try{ const h = await authHeaders(); await fetch(`${SB.url}/storage/v1/object/portadas/${path}`, { method: "DELETE", headers: h }); }catch(_){}
+}
+const objPath = url => url && url.startsWith(PUB_PREFIX) ? url.slice(PUB_PREFIX.length).split("?")[0] : null;
+
+/* ===================== Arranque ===================== */
+function gate(html){ $("#gate").innerHTML = `<div class="card">${html}</div>`; $("#gate").classList.remove("hidden"); $("#app").classList.add("hidden"); }
+(async function init(){
+  if(!sbLoadSession()) return gate(`<h2>${ic('lock')} Acceso solo para administradores</h2><p class="hint">Inicia sesión desde la biblioteca (botón <b>Login</b>) y luego entra con <b>Administrar</b>.</p><a class="btn primary" href="index.html">Ir a la biblioteca</a>`);
+  try{
+    const es = await rpc("soy_admin");
+    if(es !== true) return gate(`<h2>${ic('ban')} Sin permiso</h2><p class="hint">Esta cuenta no es administradora de la biblioteca.</p><a class="btn" href="index.html">Volver</a>`);
+  }catch(e){
+    return gate(`<h2>${ic('lock')} Sesión vencida</h2><p class="hint">${esc(e.message)}</p><a class="btn primary" href="index.html">Ir a la biblioteca</a>`);
+  }
+  try{ const p = JSON.parse(atob(SB.accessToken.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))); $("#who").textContent = p.email || ""; }catch(_){}
+  $("#gate").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $$("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  document.addEventListener("click", e => { const x = e.target.closest("dialog .x"); if(x) closeDlg(x.closest("dialog")); });
+  // Esc con cambios sin guardar
+  $$("dialog").forEach(d => d.addEventListener("cancel", ev => { if(d._dirty && d._dirty()){ ev.preventDefault(); closeDlg(d); } }));
+  // Cmd/Ctrl+S guarda el diálogo abierto
+  document.addEventListener("keydown", e => {
+    if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s"){
+      const d = $$("dialog[open]").pop(); if(!d) return;
+      e.preventDefault(); const f = $("form", d); if(f) f.requestSubmit();
+    }
+  });
+  // Pegar una imagen (Cmd+V) o arrastrarla sobre la portada
+  const imgFrom = dt => { const it = [...(dt.items || [])].find(i => i.kind === "file" && /^image\//.test(i.type)); return it ? it.getAsFile() : ((dt.files && [...dt.files].find(f => /^image\//.test(f.type))) || null); };
+  document.addEventListener("paste", e => {
+    const d = $$("dialog[open]").pop(); if(!d || !d._onFile) return;
+    if(/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && !(e.clipboardData.files && e.clipboardData.files.length)) return;
+    const f = imgFrom(e.clipboardData); if(f){ e.preventDefault(); d._onFile(f); }
+  });
+  $$("dialog .cover-col").forEach(col => {
+    const d = col.closest("dialog"), big = $(".big", col);
+    ["dragenter","dragover"].forEach(t => col.addEventListener(t, e => { e.preventDefault(); big.classList.add("drag"); }));
+    ["dragleave","drop"].forEach(t => col.addEventListener(t, e => { e.preventDefault(); if(t === "dragleave" && col.contains(e.relatedTarget)) return; big.classList.remove("drag"); }));
+    col.addEventListener("drop", e => { const f = imgFrom(e.dataTransfer); if(f && d._onFile) d._onFile(f); else toast("Eso no parece una imagen.", true); });
+  });
+  try{ COLS = await get("colecciones?select=id,nombre,descripcion,orden,activa&activa=is.true&order=orden.asc"); }catch(_){ COLS = [{ id: "general", nombre: "General" }]; }
+  if(Array.isArray(COLS) === false) COLS = (COLS && COLS.data) || [];
+  try{ const r = await get("categorias?select=nombre,codigo,orden&activa=is.true&order=orden.asc"); CATS = Array.isArray(r) ? r : (r.data || []); }catch(_){ CATS = []; }
+  $("#fLibro select[name=coleccion]").innerHTML = colOpts();
+  enhanceSelect($("#fLibro select[name=coleccion]"), { desc: v => (COLS.find(c => c.id === v) || {}).descripcion || "", minWidth: 320 });
+  enhanceSelect($("#fLibro select[name=categoria]"), { search: true, placeholder: "Buscar categoría…", minWidth: 340 });
+  enhanceSelect($("#fLibro select[name=activo]"));
+  Libros.init(); Portadas.init(); Repetidos.init(); CatRev.init(); Home.init(); Raros.init();
+  refreshBadge();
+  setTimeout(() => Repetidos.load(), 800); // calcula el número de la pestaña Repetidos sin tener que entrar
+})();
+function showTab(t){
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $$("main section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + t));
+  if(t === "portadas") Portadas.load(); if(t === "repetidos") Repetidos.load(); if(t === "categorias") CatRev.load(); if(t === "home") Home.load(); if(t === "raros") Raros.load();
+}
+async function refreshBadge(){
+  Portadas.counts();
+  CatRev.badge();
+}
+
+/* ===================== Libros ===================== */
+const Libros = (() => {
+  const PAGE = 20; let page = 0, lastPage = 0, ids = [], editing = null, newCover = null, coverRemoved = false, navOn = false, snap = "";
+  const root = () => $("#tab-libros"), dlg = () => $("#dlgLibro");
+  const sig = () => JSON.stringify([...new FormData($("#fLibro")).entries()]) + "|" + (newCover ? 1 : 0) + (coverRemoved ? 1 : 0);
+  function init(){
+    root().innerHTML = `
+      <div class="card">
+        <div class="sec-title">${chead('library','blue','Catálogo de libros','Busca, edita y crea libros')}<button class="btn primary" id="lbNuevo">${ic('plus')} Nuevo libro</button></div>
+        <p class="hint">Busca por título o autor. Los libros no se borran: se <b>ocultan</b> (así no se pierde el historial de préstamos).</p>
+        <div class="row">
+          <input type="search" id="lbQ" placeholder="Buscar por título o autor…">
+          <select id="lbCol">${colOpts("Todas las colecciones")}</select>
+          <select id="lbCat"><option value="">Todas las categorías</option>${CATS.map(c => `<option value="${esc(c.nombre)}" data-code="${esc(c.codigo && c.codigo !== "—" ? c.codigo : "")}">${esc(c.nombre)}</option>`).join("")}<option value="__sin">Sin categoría</option><option value="__otra">Por reclasificar (fuera de la lista)</option></select>
+          <input type="hidden" id="lbVis" value="true">
+          <select id="lbCov"><option value="">Con o sin portada</option><option value="sin">Sin portada</option><option value="error">Portada con error</option></select>
+        </div>
+        <div id="lbList" style="margin-top:12px"></div>
+        <div class="pager" id="lbPager"></div>
+      </div>`;
+    const go = debounce(() => { page = 0; load(); }, 300);
+    $("#lbQ").oninput = go; ["lbCol","lbCat","lbCov"].forEach(i => { const e = $("#"+i); e.onchange = go; enhanceSelect(e, { minWidth: 260 }); });
+    $("#lbNuevo").onclick = () => openEdit(null);
+    const d = dlg();
+    d._dirty = () => d.open && sig() !== snap;
+    d._onFile = setCoverFile;
+    $("#libroCancel").onclick = () => closeDlg(d);
+    $("#fLibro").onsubmit = save;
+    $("#libroFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; setCoverFile(f); };
+    $("#libroIsbnBuscar").onclick = async () => {
+      const f = $("#fLibro"), isbn = isbnClean(f.isbn.value), info = $("#libroCoverInfo");
+      if(!isbn) return toast("Escribe primero el ISBN del libro.", true);
+      if(!isbnValid(isbn)) return toast("El ISBN no es válido: revisa los dígitos (10 o 13, el último es de control).", true);
+      const btn = $("#libroIsbnBuscar"); btn.disabled = true; info.textContent = "Buscando la portada de ese ISBN…";
+      try{
+        const r = await firstRealImage(isbnCoverUrls(isbn));
+        if(!r) info.innerHTML = ic("triangle-alert", "warn") + " No hay portada publicada para ese ISBN. Sube una foto de tu ejemplar.";
+        else { await setCoverFile(r.blob); info.textContent = "Portada de ese ISBN lista: compárala con tu libro y, si es igual, guarda. Se sube al guardar."; }
+      }catch(e){ info.textContent = ""; toast(e.message, true); }
+      finally{ btn.disabled = false; }
+    };
+    $("#libroQuitar").onclick = () => { newCover = null; coverRemoved = true; $("#fLibro").portada_url.value = ""; paintCover(""); };
+    $("#fLibro").portada_url.oninput = e => { newCover = null; coverRemoved = !e.target.value.trim(); paintCover(e.target.value.trim()); };
+    $("#libroPrev").onclick = () => navigate(-1); $("#libroNext").onclick = () => navigate(1);
+    $$("#fLibro .stepper button").forEach(b => b.onclick = () => { const i = $("#fLibro").ejemplares; i.value = Math.max(0, Math.min(999, (parseInt(i.value, 10) || 0) + (+b.dataset.step))); });
+    $("#libroHistBtn").onclick = e => { e.stopPropagation(); $("#libroHist").classList.toggle("hidden"); };
+    d.addEventListener("click", e => { if(!e.target.closest("#libroHist,#libroHistBtn")) $("#libroHist").classList.add("hidden"); });
+    load();
+  }
+  let totalAll = null;
+  async function loadTotal(){
+    try{
+      const r = await get("libros?select=id&activo=is.true&limit=1", { count: true });
+      totalAll = r.total;
+      const n = $("#nLibros"); if(n) n.textContent = Number(totalAll).toLocaleString("es");
+    }catch(e){}
+  }
+  async function load(){
+    loadTotal();
+    const q = $("#lbQ").value;
+    let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc,id.asc&limit=${PAGE}&offset=${page*PAGE}`;
+    p += searchParams(q);
+    const c = $("#lbCol").value, v = $("#lbVis").value, cv = $("#lbCov").value;
+    if(c) p += `&coleccion=eq.${c}`; if(v) p += `&activo=is.${v}`;
+    const ct = $("#lbCat").value;
+    if(ct === "__sin") p += `&categoria=is.null`;
+    else if(ct === "__otra") p += `&categoria=not.is.null&categoria=not.in.(${encodeURIComponent(CATS.map(c => `"${c.nombre.replace(/"/g, "")}"`).join(","))})`;
+    else if(ct) p += `&categoria=eq.${encodeURIComponent(ct)}`;
+    if(cv === "sin") p += `&portada_url=is.null`; if(cv === "error") p += `&portada_error=not.is.null`;
+    $("#lbList").innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get(p, { count: true });
+      ids = r.data.map(b => b.id);
+      if(!r.data.length){ $("#lbList").innerHTML = `<div class="empty">No hay libros con ese filtro.</div>`; $("#lbPager").innerHTML = ""; lastPage = 0; return; }
+      $("#lbList").innerHTML = `<table><thead><tr><th></th><th>Libro</th><th>Colección</th><th>Ejemplares</th><th>Estado</th><th></th></tr></thead><tbody>` +
+        r.data.map(b => `<tr>
+          <td><div class="thumb">${coverHtml(b.portada_url)}</div></td>
+          <td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td>
+          <td><span class="pill">${esc(colName(b.coleccion))}</span></td>
+          <td style="white-space:nowrap">${b.en_prestamo}/${b.ejemplares} <span class="sub">en préstamo</span></td>
+          <td>${b.activo ? `<span class="pill ok">Visible</span>` : `<span class="pill off">Oculto</span>`}${b.portada_error ? ` <span class="pill warn" title="${esc(b.portada_error)}">Portada con error</span>` : ""}</td>
+          <td><button class="btn sm" data-id="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#lbList button[data-id]").forEach(b => b.onclick = () => openEdit(b.dataset.id, true));
+      const tot = r.total ?? r.data.length; lastPage = Math.max(0, Math.ceil(tot / PAGE) - 1);
+      $("#lbPager").innerHTML = `<span>${tot === 1 ? "1 libro encontrado" : tot.toLocaleString("es") + " libros encontrados"} · página ${page+1} de ${lastPage+1}</span>
+        <button class="btn sm" id="pgA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="pgB" ${page>=lastPage?"disabled":""}>${ic('arrow-right')}</button>`;
+      $("#pgA").onclick = () => { page--; load(); scrollTo(0,0); }; $("#pgB").onclick = () => { page++; load(); scrollTo(0,0); };
+    }catch(e){ $("#lbList").innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function paintCover(url){ $("#libroCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url); }
+  async function setCoverFile(f){
+    if(!f) return;
+    try{
+      const blob = await resizeToJpeg(f, 700, 0.85);
+      newCover = { blob, preview: URL.createObjectURL(blob) }; coverRemoved = false;
+      $("#fLibro").portada_url.value = ""; paintCover("");
+      $("#libroCoverInfo").textContent = `Imagen lista (${Math.round(blob.size/1024)} KB). Se sube al guardar.`;
+    }catch(err){ toast(err.message, true); }
+  }
+  async function navigate(dir){
+    if(!editing || editing._nuevo) return;
+    if(dlg()._dirty() && !await ask("¿Pasar a otro libro?", "Hay cambios sin guardar en este libro. Si sigues, se pierden.", { ok: "Pasar sin guardar", cancel: "Quedarme aquí" })) return;
+    let i = ids.indexOf(editing.id) + dir;
+    if(i < 0){ if(page <= 0) return; page--; await load(); i = ids.length - 1; }
+    else if(i >= ids.length){ if(page >= lastPage) return; page++; await load(); i = 0; }
+    if(ids[i]) openEdit(ids[i], true);
+  }
+  function navState(){
+    $("#libroNavs").classList.toggle("hidden", !navOn);
+    if(!navOn) return;
+    const i = ids.indexOf(editing.id);
+    $("#libroPrev").disabled = (i <= 0 && page <= 0);
+    $("#libroNext").disabled = (i >= ids.length - 1 && page >= lastPage);
+  }
+  async function loadHist(id){
+    const H = $("#libroHist"); H.innerHTML = `<h4>${ic('history')} Préstamos recientes</h4><div class="sub">Cargando…</div>`;
+    try{
+      const r = await get(`prestamos?select=prestatario,grado,rol,fecha_prestamo,fecha_devolucion,estado&libro_id=eq.${id}&order=fecha_prestamo.desc,created_at.desc&limit=8`, { count: true });
+      if(!editing || editing.id !== id) return;
+      H.innerHTML = `<h4>${ic('history')} Préstamos recientes <span class="sub">(${r.total ?? r.data.length} en total)</span></h4>` + (r.data.length ? r.data.map(p => `<div class="hrow">
+        <div><b>${esc(p.prestatario || "—")}</b> <span class="sub">${esc([p.grado, p.rol].filter(Boolean).join(" · "))}</span></div>
+        <div style="white-space:nowrap">${p.estado === "prestado" ? `<span class="pill warn">En préstamo desde ${fmtDate(p.fecha_prestamo)}</span>` : `<span class="sub">${fmtDate(p.fecha_prestamo)} → ${fmtDate(p.fecha_devolucion)}</span>`}</div></div>`).join("") : `<div class="sub">Este libro todavía no se ha prestado.</div>`);
+    }catch(e){ H.innerHTML = `<h4>${ic('history')} Préstamos recientes</h4><div class="sub">${esc(e.message)}</div>`; }
+  }
+  async function openEdit(id, nav){
+    newCover = null; coverRemoved = false; $("#libroCoverInfo").textContent = "";
+    const f = $("#fLibro");
+    if(id){
+      let row = null;
+      try{ const r = await get(`libros?select=*&id=eq.${id}`); row = r.data[0]; }catch(e){ return toast(e.message, true); }
+      if(!row) return toast("No se encontró el libro.", true);
+      editing = row; navOn = !!nav;
+      $("#dlgLibroTitulo").textContent = "Editar libro"; $("#libroSub").textContent = editing.titulo || "";
+    }else{
+      editing = { id: crypto.randomUUID(), _nuevo: true, coleccion: "general", activo: true, ejemplares: 1 }; navOn = false;
+      $("#dlgLibroTitulo").textContent = "Nuevo libro"; $("#libroSub").textContent = "Completa los datos y guarda";
+    }
+    const b = editing;
+    f.titulo.value = b.titulo || ""; f.autor.value = b.autor || ""; f.editorial.value = b.editorial || ""; f.isbn.value = b.isbn || "";
+    f.categoria.innerHTML = catOptions(b.categoria); f.clasificacion.value = b.clasificacion || ""; f.ejemplares.value = b.ejemplares ?? 1;
+    f.coleccion.value = b.coleccion || "general"; f.activo.value = String(b.activo !== false); refreshCombos();
+    f.sinopsis.value = b.sinopsis || ""; f.observaciones.value = b.observaciones || "";
+    f.portada_url.value = b.portada_url && !b.portada_url.startsWith(PUB_PREFIX) ? b.portada_url : "";
+    paintCover(b.portada_url || "");
+    $("#libroCoverInfo").innerHTML = b.portada_url && b.portada_url.startsWith(PUB_PREFIX) ? "" : (b.portada_error ? ic("triangle-alert","warn") + " " + esc(b.portada_error) : "");
+    { const n = b.en_prestamo, t = b.ejemplares, cls = n <= 0 ? "ok" : (n >= t ? "bad" : "warn");
+      $("#libroEstado").innerHTML = b._nuevo ? "" : `<span class="loan ${cls}">${ic("library")} En préstamo ahora: <b>${n}</b> de <b>${t}</b> ejemplares</span>`; }
+    $("#libroMeta").innerHTML = "";
+    $("#libroHistBtn").classList.toggle("hidden", !!b._nuevo);
+    $("#libroHist").classList.add("hidden");
+    snap = sig(); navState();
+    if(!dlg().open) dlg().showModal();
+    $(".db", dlg()).scrollTop = 0;
+    if(!b._nuevo) loadHist(b.id);
+  }
+  async function save(ev){
+    ev.preventDefault();
+    const f = $("#fLibro"), btn = $("#libroSave"), b = editing;
+    const ej = parseInt(f.ejemplares.value, 10);
+    if(!Number.isInteger(ej) || ej < 0) return toast("Ejemplares debe ser un número entero (0 o más).", true);
+    if(!b._nuevo && ej < b.en_prestamo && !await ask("Ejemplares menores que los prestados", `Hay ${b.en_prestamo} ejemplares en préstamo y pones ${ej}. ¿Guardar de todos modos?`, { ok: "Guardar de todos modos" })) return;
+    const rows = {
+      titulo: f.titulo.value.trim(), autor: nn(f.autor.value), editorial: nn(f.editorial.value), isbn: nn(isbnClean(f.isbn.value)), categoria: nn(f.categoria.value), ...(CATS.some(c => c.nombre === f.categoria.value) ? { categoria_sugerida: null, sugerencia_confianza: null } : {}),
+      clasificacion: nn(f.clasificacion.value), ejemplares: ej, coleccion: f.coleccion.value, activo: f.activo.value === "true",
+      sinopsis: nn(f.sinopsis.value), observaciones: nn(f.observaciones.value)
+    };
+    if(!rows.titulo) return toast("El título es obligatorio.", true);
+    if(rows.isbn && !isbnValid(rows.isbn)) return toast("El ISBN no es válido: revisa los dígitos (10 o 13, el último es de control).", true);
+    const link = f.portada_url.value.trim();
+    if(link && !safeUrl(link)) return toast("El enlace de la portada debe empezar por http:// o https://", true);
+    busy(btn, true, "Guardando…");
+    try{
+      const old = b.portada_url || null;
+      if(newCover){ rows.portada_url = await uploadPortada(`libros/${b.id}.jpg`, newCover.blob); rows.portada_error = null; }
+      else if(link){ rows.portada_url = link; rows.portada_error = null; }
+      else if(coverRemoved){ rows.portada_url = null; rows.portada_error = null; }
+      if(b._nuevo) await api("POST", "libros", Object.assign({ id: b.id }, rows), { returning: true });
+      else await patch(`libros?id=eq.${b.id}`, rows);
+      if("portada_url" in rows && old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
+      await busyDone(btn); snap = sig(); dlg().close(); toast("Guardado"); load(); refreshBadge();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+  return { init, load, openEdit, setFilter(o){ if(o.cat !== undefined) $("#lbCat").value = o.cat; if(o.col !== undefined) $("#lbCol").value = o.col; if(o.vis !== undefined) $("#lbVis").value = o.vis; refreshCombos(); page = 0; load(); } };
+})();
+
+/* ===================== Portadas: con error + búsqueda automática ===================== */
+const Portadas = (() => {
+  const root = () => $("#tab-portadas");
+  const APAGE = 10; let mode = "err", aPage = 0, aTotal = 0, autoCands = new Map(), token = 0, errBooks = new Map(), errCands = new Map(), cntErr = null, cntSin = null, nSug = null, sugAll = [], sugShown = 0, batchRun = false, batchStop = false;
+  const SPAGE = 12;
+  // Cuántos libros necesitan portada: los que fallaron (con error) + los que nunca tuvieron.
+  function paintCounts(){
+    const fmt = n => n == null ? "·" : Math.max(0, n).toLocaleString("es");
+    const a = $("#pvNErr"), b = $("#pvNSin"), t = $("#nPortadas"), g = $("#pvNSug");
+    if(a) a.textContent = fmt(cntErr); if(b) b.textContent = fmt(cntSin); if(g) g.textContent = fmt(nSug);
+    if(t) t.textContent = (cntErr == null || cntSin == null) ? "?" : fmt(cntErr + cntSin);
+  }
+  async function counts(){
+    try{
+      const [e, n] = await Promise.all([get("libros?select=id&activo=is.true&portada_error=not.is.null&limit=1", { count: true }), get("libros?select=id&activo=is.true&portada_url=is.null&limit=1", { count: true })]);
+      cntErr = e.total ?? 0; cntSin = n.total ?? 0;
+    }catch(_){ cntErr = cntSin = null; }
+    try{ nSug = (await get("portada_sugerencias?select=libro_id&estado=eq.pendiente&limit=1", { count: true })).total ?? 0; }catch(_){ nSug = null; }
+    paintCounts();
+  }
+  function init(){
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('image','teal','Portadas','Arregla las que fallaron y busca las que faltan')}
+        <div class="seg" id="pvSeg"><button data-m="err" class="on">Con error <span class="n" id="pvNErr">·</span></button><button data-m="auto">Sin portada · buscar automáticamente <span class="n" id="pvNSin">·</span></button><button data-m="sug">Sugeridas para revisar <span class="n" id="pvNSug">·</span></button></div></div>
+      <div id="pvErrBox">
+        <div class="row" style="justify-content:space-between"><p class="hint" style="margin:0">Libros cuya portada no se pudo copiar a nuestro servidor (enlace roto, sitio caído…). Sube una imagen, prueba otro enlace, o descártalos si no importan.</p>
+          <button class="btn sm" id="pvRef">${ic('refresh-cw')} Actualizar</button></div>
+        <div id="pvList" class="items" style="margin-top:12px"></div><div class="pager" id="pvPager"></div>
+      </div>
+      <div id="pvAutoBox" class="hidden">
+        <div class="callout">${ic('sparkles')}<div class="grow">Busca en <b>Google Libros, Amazon y Open Library</b> con el título, autor, editorial e ISBN, y te muestra las portadas que existen. <b>Nada se guarda solo</b>: elige la que sea igual a tu ejemplar. Las de <b>“Misma editorial”</b> o <b>“ISBN exacto”</b> son las más seguras; las de “Edición sin confirmar” pueden ser de otra edición.</div></div>
+        <div class="row" style="margin-bottom:12px">
+          <button class="btn primary" id="paBatch">${ic('sparkles')} Buscar sugerencias para todos</button>
+          <span class="sub grow" id="paBatchSt">Recorre los libros sin portada y deja lo que encuentre en <b>“Sugeridas para revisar”</b>. Nada se guarda solo. Mantén esta pestaña abierta mientras busca; puedes detenerla cuando quieras.</span>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <select id="paPri"><option value="prestados">Prestados alguna vez primero</option><option value="infantil">Infantil y juvenil</option><option value="editorial">Con editorial anotada</option><option value="">Todos (A-Z)</option></select>
+          <select id="paCol">${colOpts("Todas las colecciones", "")}</select>
+          <span class="grow"></span><span class="sub" id="paCount"></span>
+        </div>
+        <div id="paList" class="items"></div><div class="pager" id="paPager"></div>
+      </div>
+      <div id="pvSugBox" class="hidden">
+        <div class="callout">${ic('sparkles')}<div class="grow">Estas portadas las encontró la búsqueda automática, pero <b>todavía no están puestas</b>. Compara <b>“Tu libro”</b> con <b>“Encontrado”</b> (título, autor, editorial). Si es la misma edición, pulsa <b>Es la correcta</b>; si no, <b>No es</b> y no vuelve a aparecer. Las de “ISBN exacto” y “Misma editorial” son las más seguras; las de “Solo título y autor” pueden ser de otra edición.</div></div>
+        <div class="row" style="margin:12px 0"><span class="grow"></span><span class="sub" id="psCount"></span></div>
+        <div id="psList" class="items"></div><div class="pager" id="psPager"></div>
+      </div></div>`;
+    $("#pvRef").onclick = loadErr;
+    $$("#pvSeg button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+    $("#paBatch").onclick = runBatch;
+    $("#paCol").onchange = () => { aPage = 0; loadAuto(); };
+    $("#paPri").onchange = () => { aPage = 0; loadAuto(); };
+  }
+  function setMode(m){
+    mode = m; $$("#pvSeg button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    $("#pvErrBox").classList.toggle("hidden", m !== "err"); $("#pvAutoBox").classList.toggle("hidden", m !== "auto"); $("#pvSugBox").classList.toggle("hidden", m !== "sug");
+    load();
+  }
+  function load(){ return mode === "err" ? loadErr() : mode === "sug" ? loadSug() : loadAuto(); }
+
+  /* ---------- Con error ---------- */
+  async function loadErr(){
+    const L = $("#pvList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("libros?select=id,titulo,autor,editorial,isbn,portada_url,portada_origen,portada_error&activo=is.true&portada_error=not.is.null&order=titulo.asc&limit=100", { count: true });
+      cntErr = r.total ?? r.data.length; paintCounts();
+      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay portadas por revisar.</div>`; $("#pvPager").innerHTML = ""; return; }
+      L.innerHTML = r.data.map(b => { const o = safeUrl(b.portada_origen || b.portada_url);
+        return `<div class="item" data-id="${b.id}">
+          <div class="thumb">${ic('book-open')}</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ""}</div>
+            <div class="sub">${ic('triangle-alert')} ${esc(b.portada_error)}${o ? ` · <a href="${esc(o)}" target="_blank" rel="noopener noreferrer">ver enlace</a>` : ""}</div></div>
+          <div class="acts">
+            <button class="btn sm" data-find="${b.id}">${ic('search')} Buscar portada</button>
+            <label class="btn sm">${ic('upload')} Subir imagen<input type="file" accept="image/*" hidden data-up="${b.id}"></label>
+            <button class="btn sm" data-url="${b.id}">${ic('link')} Otro enlace</button>
+            <button class="btn sm" data-skip="${b.id}" title="Dejar el libro sin portada y quitar el aviso">Descartar</button>
+            <button class="btn sm" data-edit="${b.id}">Editar libro</button>
+          </div><div class="cands"></div></div>`; }).join("");
+      errBooks = new Map(r.data.map(b => [b.id, b]));
+      $("#pvPager").innerHTML = r.total > r.data.length ? `Mostrando ${r.data.length} de ${r.total}. Resuelve estas y verás las siguientes.` : "";
+      $$("#pvList [data-find]").forEach(b => b.onclick = () => findCover(b.dataset.find));
+      $$("#pvList [data-up]").forEach(i => i.onchange = () => upload(i));
+      $$("#pvList [data-url]").forEach(b => b.onclick = () => setUrl(b.dataset.url));
+      $$("#pvList [data-skip]").forEach(b => b.onclick = () => skip(b.dataset.skip));
+      $$("#pvList [data-edit]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.edit));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+
+  /* ---------- Con error: buscar por título + autor + editorial (se elige a ojo, nunca automático) ---------- */
+  const ED_STOP = new Set(["editorial","editoriales","ediciones","edicion","editores","editor","libros","libreria","publishing","publishers","publisher","company","co","inc","s","a","sa","ltda","y","de","la","el","del","los","las","grupo","casa","the"]);
+  const edTokens = ed => norm(ed).split(" ").filter(w => w.length >= 2 && !ED_STOP.has(w));
+  async function olFindEd(book){
+    const t = stripSub(book.titulo).replace(/"/g, ""), au = authorQuery(book.autor).replace(/"/g, ""), et = edTokens(book.editorial);
+    const F = "key,title,author_name,first_publish_year,cover_i,isbn,editions,editions.publisher,editions.cover_i,editions.publish_year,editions.isbn";
+    const mk = withPub => { const q = [`title:"${t}"`, au ? `author:"${au}"` : "", withPub && et[0] ? `publisher:"${et[0]}"` : ""].filter(Boolean).join(" ");
+      return "https://openlibrary.org/search.json?" + new URLSearchParams({ q, fields: F, limit: "8" }); };
+    const run = async u => { const r = await fetch(u); if(!r.ok) throw new Error("Open Library respondió " + r.status); return (await r.json()).docs || []; };
+    const docs = [...(et.length ? await run(mk(true)) : []), ...await run(mk(false))];
+    const seen = new Set(), out = [];
+    for(const d of docs){
+      const e = (d.editions && d.editions.docs && d.editions.docs[0]) || null;
+      // ISBN de la edición (Open Library los trae): con él también se prueba la portada de Amazon y la de Google de esa misma edición
+      const isbnOf = a => (a || []).map(isbnClean).find(isbnValid) || "";
+      const isbn = isbnOf(e && e.isbn) || isbnOf(d.isbn);
+      const cover = (e && e.cover_i) || d.cover_i; if((!cover && !isbn) || seen.has(cover || isbn)) continue;
+      const ts = titleScore(book.titulo, d.title); if(ts < 1) continue;
+      if(book.autor && !authorOk(book.autor, d.author_name)) continue;
+      seen.add(cover || isbn);
+      const pub = e && e.publisher ? e.publisher[0] : "";
+      const same = !!(e && e.cover_i && pub && et.some(w => norm(pub).split(" ").includes(w)));
+      out.push({ urls: [...(cover ? [`https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false`] : []), ...(isbn ? isbnCoverUrls(isbn) : [])], isbn, from: "Open Library", title: d.title, author: (d.author_name || [])[0] || "", pub, year: (e && e.publish_year && e.publish_year[0]) || d.first_publish_year || "", same, ts });
+    }
+    out.sort((x, y) => (y.same - x.same) || (y.ts - x.ts));
+    return out.slice(0, 6);
+  }
+
+  async function gbFind(book){
+    const t = stripSub(book.titulo).replace(/"/g, ""), sur = norm(String(book.autor || "").split(",")[0]).split(" ").filter(w => w.length > 2)[0] || "", et = edTokens(book.editorial);
+    const run = async q => { const r = await fetch("https://www.google.com/books/feeds/volumes?" + new URLSearchParams({ q, alt: "json", "max-results": "10" })); if(!r.ok) throw new Error("Google Libros respondió " + r.status); const j = await r.json(); return (j.feed && j.feed.entry) || []; };
+    const T = x => (x && x.$t) || "";
+    let ents = await run(`intitle:"${t}"${sur ? " inauthor:" + sur : ""}`);
+    if(ents.length < 3 && sur) ents = ents.concat(await run(`intitle:"${t}"`));
+    const seen = new Set(), out = [];
+    for(const e of ents){
+      const ids = (e.dc$identifier || []).map(T), gid = ids.find(x => /^[\w-]{12}$/.test(x)); if(!gid || seen.has(gid)) continue;
+      const title = T(e.title), ts = titleScore(book.titulo, title); if(ts < 1) continue;
+      const auths = (e.dc$creator || e.author || []).map(a => T(a.name || a)).filter(Boolean);
+      if(book.autor && auths.length && !authorOk(book.autor, auths)) continue;
+      seen.add(gid);
+      const i13 = (ids.find(x => /^ISBN:97[89]\d{10}$/.test(x)) || "").slice(5), i10 = (ids.find(x => /^ISBN:\d{9}[\dX]$/.test(x)) || "").slice(5) || isbn13to10(i13), isbn = i13 || i10;
+      const pub = T((e.dc$publisher || [])[0]), year = (T((e.dc$date || [])[0]).match(/\d{4}/) || [""])[0];
+      const g = `https://books.google.com/books/content?printsec=frontcover&img=1&zoom=3&source=gbs_api&`;
+      // misma edición (mismo ISBN) por varias fuentes; se usa la primera que traiga una imagen real
+      const urls = [g + "id=" + gid, ...(isbn ? [g + "vid=ISBN" + isbn] : []), ...(i10 ? [`https://images-na.ssl-images-amazon.com/images/P/${i10}.01.LZZZZZZZ.jpg`] : []), ...(isbn ? [`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`] : [])];
+      out.push({ urls, from: "Google Libros", title, author: auths[0] || "", pub, year, isbn, same: !!(pub && et.some(w => norm(pub).split(" ").includes(w))), ts });
+    }
+    return out;
+  }
+  async function resolveCand(c){
+    const r = await firstRealImage(c.urls); if(!r) return false;
+    c.blob = r.blob; c.src = r.src; c.view = URL.createObjectURL(r.blob);
+    if(!c.exact && /amazon/.test(r.src)) c.from = "Amazon";
+    return true;
+  }
+  // Busca portadas (Google Libros + Open Library + ISBN) y se queda solo con las que tienen imagen real.
+  async function searchCands(b, max){
+    const rs = await Promise.allSettled([gbFind(b), olFindEd(b)]);
+    if(rs.every(x => x.status === "rejected")) throw rs[0].reason;
+    const exact = b.isbn && isbnValid(b.isbn) ? [{ urls: isbnCoverUrls(b.isbn), from: "ISBN " + b.isbn, title: b.titulo, author: b.autor || "", pub: b.editorial || "", year: "", isbn: b.isbn, same: true, exact: true, ts: 9 }] : [];
+    const all = [...exact, ...rs.flatMap(x => x.status === "fulfilled" ? x.value : []).filter(c => !(exact.length && c.isbn === b.isbn))].sort((x, y) => (y.same - x.same) || (y.ts - x.ts)).slice(0, max + 4);
+    const queue = all.slice(), good = [];
+    await Promise.all([0, 1, 2].map(async () => { while(queue.length){ const c = queue.shift(); if(await resolveCand(c)) good.push(c); } }));
+    return all.filter(c => good.includes(c)).slice(0, max);
+  }
+  function candsHtml(b, cands){
+    const gimg = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent([b.titulo, b.autor, b.editorial, "portada"].filter(Boolean).join(" "));
+    const more = `<div class="sub" style="flex-basis:100%"><a href="${gimg}" target="_blank" rel="noopener noreferrer">Buscar más en Google Imágenes</a> · descarga la que sea igual a tu ejemplar y súbela con “Subir imagen”.</div>`;
+    const head = `<div class="sub" style="flex-basis:100%">Tu libro: <b>${esc(b.titulo)}</b> · ${esc(b.autor || "—")} · <b>${esc(b.editorial || "editorial no indicada")}</b>. Elige solo si la portada es <b>igual a tu ejemplar</b>.</div>`;
+    return cands.length ? head + cands.map((c, i) => `<div class="cand ed ${c.same ? "safe" : ""}" data-i="${i}" title="${esc(c.title)} — ${esc(c.author)}${c.pub ? " · " + esc(c.pub) : ""} ${c.year}${c.isbn ? " · ISBN " + c.isbn : ""} (${c.from})">
+          <img src="${c.view}" alt="">
+          ${c.exact ? `<span class="tag">ISBN exacto</span>` : c.same ? `<span class="tag">Misma editorial</span>` : `<span class="tag" style="color:#92400e">Edición sin confirmar</span>`}
+          <span class="t">${esc(c.pub || "editorial desconocida")}</span><span class="t">${c.year ? c.year + " · " : ""}${esc(c.from)}</span></div>`).join("") + more
+      : `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} No apareció ninguna portada real de este libro. ${more.replace('<div class="sub" style="flex-basis:100%">', "<span>").replace("</div>", "</span>")}</div>`;
+  }
+  async function findCover(id){
+    const b = errBooks.get(id), el = $(`#pvList .item[data-id="${id}"]`); if(!b || !el) return;
+    const box = $(".cands", el); box.innerHTML = `<div class="sub" style="flex-basis:100%">Buscando en Google Libros y Open Library…</div>`;
+    try{
+      const cands = await searchCands(b, 8); errCands.set(id, cands);
+      box.innerHTML = candsHtml(b, cands);
+      $$(".cand", box).forEach(cd => cd.onclick = () => saveCand(id, errCands.get(id)[+cd.dataset.i], el, () => done(id)));
+    }catch(e){ box.innerHTML = `<div class="sub" style="flex-basis:100%">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  // Guarda la portada elegida (siempre con confirmación; si la edición no está confirmada, el aviso lo dice).
+  async function saveCand(id, c, el, after){
+    if(!c || !el || el.dataset.busy) return;
+    const msg = c.exact ? `Se guardará la portada que corresponde al ${c.from}.` : c.same ? `Se guardará la portada de la edición de ${c.pub}.` : `Esta portada no está confirmada como la de tu edición${c.pub ? ` (es de ${c.pub})` : ""}. Guárdala solo si se ve igual a tu ejemplar.`;
+    if(!await ask("Usar esta portada", msg, { ok: "Guardar portada", tone: c.same ? "info" : "warn", icon: "image" })) return;
+    el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{
+      const blob = await resizeToJpeg(c.blob, 700, 0.85);
+      const url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: c.src }); after();
+    }catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
+  }
+  const done = (id, quiet) => { const el = $(`#pvList .item[data-id="${id}"]`); if(el) el.remove(); if(cntErr != null) cntErr--; paintCounts(); if(!quiet) toast("Listo"); };
+  // El botón se transforma mientras trabaja: círculo que gira -> visto verde (si falla, se sacude y avisa)
+  async function mbTask(btn, task){
+    if(!btn || !window.cthMorph || btn.__mb) return task();
+    cthMorph.start(btn);
+    try{ const r = await task(); await cthMorph.end(btn, true, 550); return r; }
+    catch(e){ cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); throw e; }
+  }
+  async function upload(input){
+    const f = input.files[0]; if(!f) return; const id = input.dataset.up;
+    try{
+      await mbTask(input.closest("label"), async () => {
+        const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+        await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null });
+      });
+      done(id, true);
+    }catch(e){ input.value = ""; toast(e.message, true); }
+  }
+  async function setUrl(id){
+    const u = ((await askText("Enlace de la imagen", "Pega la dirección de la imagen (empieza por https://).", { placeholder: "https://…" })) || "").trim(); if(!u) return;
+    if(!safeUrl(u)) return toast("El enlace debe empezar por http:// o https://", true);
+    try{ await mbTask($(`#pvList [data-url="${id}"]`), () => patch(`libros?id=eq.${id}`, { portada_url: u, portada_error: null })); done(id, true); }catch(e){ toast(e.message, true); }
+  }
+  async function skip(id){
+    try{ await mbTask($(`#pvList [data-skip="${id}"]`), () => patch(`libros?id=eq.${id}`, { portada_url: null, portada_error: null })); done(id, true); }catch(e){ toast(e.message, true); }
+  }
+
+  /* ---------- Sin portada: búsqueda automática en Open Library ---------- */
+  function authorQuery(a){
+    a = String(a || "").split(/[;\/&]| y /)[0];
+    if(a.includes(",")){ const [ap, no] = a.split(",", 2); return `${no} ${ap}`.replace(/\s+/g, " ").trim(); }
+    return a.trim();
+  }
+  const stripSub = t => String(t || "").replace(/[¡!¿?]/g, "").split(/[:\/(]/)[0].trim();
+  function titleScore(a, b){
+    a = norm(stripSub(a)); b = norm(stripSub(b)); if(!a || !b) return 0;
+    if(a === b) return 3;
+    if(a.startsWith(b + " ") || b.startsWith(a + " ")) return 2;
+    const ta = new Set(a.split(" ")), tb = b.split(" "); const hit = tb.filter(t => ta.has(t)).length;
+    return hit / Math.max(ta.size, tb.length) >= 0.8 ? 1 : 0;
+  }
+  function authorOk(ours, theirs){
+    const toks = norm(ours).split(" ").filter(t => t.length > 2); if(!toks.length) return false;
+    const T = norm((theirs || []).join(" "));
+    return toks.some(t => T.includes(t));
+  }
+  const autoDone = (id, quiet) => { const el = $(`#paList .item[data-id="${id}"]`); if(el) el.remove(); autoCands.delete(id); aTotal--; if(cntSin != null) cntSin--; paintCounts(); $("#paCount").textContent = `${Math.max(0, aTotal).toLocaleString("es")} libros sin portada`; if(!quiet) toast("Portada guardada"); };
+  function autoFilter(){
+    const col = $("#paCol").value, pri = $("#paPri").value; let sel = "id,titulo,autor,editorial,isbn", q = "";
+    if(col) q += "&coleccion=eq." + col;
+    if(pri === "prestados") sel += ",prestamos!inner(id)";
+    if(pri === "infantil") q += "&or=" + encodeURIComponent(`(coleccion.eq.infantil,categoria.in.("Literatura infantil","Literatura juvenil"))`);
+    if(pri === "editorial") q += "&editorial=not.is.null&editorial=neq.";
+    return `libros?select=${sel}&activo=is.true&portada_url=is.null${q}&order=titulo.asc,id.asc`;
+  }
+  async function loadAuto(){
+    const my = ++token; autoCands = new Map();
+    const L = $("#paList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get(`${autoFilter()}&limit=${APAGE}&offset=${aPage*APAGE}`, { count: true });
+      aTotal = r.total ?? r.data.length;
+      $("#paCount").textContent = `${aTotal.toLocaleString("es")} libros sin portada con este filtro`;
+      const last = Math.max(0, Math.ceil(aTotal / APAGE) - 1);
+      $("#paPager").innerHTML = `<span>Página ${aPage+1} de ${last+1}</span><button class="btn sm" id="paA" ${aPage<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="paB" ${aPage>=last?"disabled":""}>${ic('arrow-right')}</button>`;
+      $("#paA").onclick = () => { aPage--; loadAuto(); }; $("#paB").onclick = () => { aPage++; loadAuto(); };
+      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No quedan libros sin portada con este filtro.</div>`; return; }
+      L.innerHTML = r.data.map(b => `<div class="item" data-id="${b.id}">
+          <div class="thumb">${ic('book-open')}</div>
+          <div class="body"><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}${b.isbn ? ` · ISBN ${esc(b.isbn)}` : ""}</div><div class="sub st">Buscando…</div></div>
+          <div class="acts"><label class="btn sm">${ic('upload')} Subir yo<input type="file" accept="image/*" hidden data-aup="${b.id}"></label>
+            <button class="btn sm" data-aed="${b.id}">Editar libro</button></div>
+          <div class="cands"></div></div>`).join("");
+      $$("#paList [data-aup]").forEach(i => i.onchange = () => autoUpload(i));
+      $$("#paList [data-aed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.aed));
+      // de 2 en 2 para no saturar a Google ni al servidor de imágenes
+      const queue = r.data.slice();
+      await Promise.all([0, 1].map(async () => {
+        while(queue.length && my === token){
+          const b = queue.shift(), el = $(`#paList .item[data-id="${b.id}"]`); if(!el) continue;
+          try{
+            const cands = await searchCands(b, 6); if(my !== token) return;
+            autoCands.set(b.id, cands);
+            $(".st", el).innerHTML = cands.length ? (b.editorial || b.isbn ? `Posibles portadas (se comparan con la editorial${b.isbn ? " y el ISBN" : ""}):` : `${ic('triangle-alert','warn')} Sin editorial ni ISBN: no se puede confirmar la edición, mira bien que sea igual a tu ejemplar.`) : `No apareció una portada real.`;
+            $(".cands", el).innerHTML = candsHtml(b, cands);
+            $$(".cand", el).forEach(cd => cd.onclick = () => saveCand(b.id, autoCands.get(b.id)[+cd.dataset.i], el, () => autoDone(b.id)));
+          }catch(e){ const st = $(".st", el); if(st) st.innerHTML = `${ic('triangle-alert','warn')} ${esc(e.message)}`; }
+        }
+      }));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function autoUpload(input){
+    const f = input.files[0]; if(!f) return; const id = input.dataset.aup, el = $(`#paList .item[data-id="${id}"]`);
+    try{
+      await mbTask(input.closest("label"), async () => {
+        const blob = await resizeToJpeg(f, 700, 0.85); const url = await uploadPortada(`libros/${id}.jpg`, blob);
+        await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null });
+      });
+      autoDone(id, true);
+    }catch(e){ input.value = ""; toast(e.message, true); }
+  }
+  /* ---------- Búsqueda en lote: deja las sugerencias "para revisar" (nunca pone portadas solas) ---------- */
+  function pickSuggestion(b, cands){
+    for(const c of cands){ if(c.exact) return { c, conf: "isbn" }; if(c.same && c.ts >= 2) return { c, conf: "editorial" }; }
+    if(b.autor){ for(const c of cands){ if(c.ts >= 2) return { c, conf: "titulo" }; } }   // título igual + autor coincide (ya filtrado)
+    return null;
+  }
+  async function runBatch(){
+    const btn = $("#paBatch"), st = $("#paBatchSt");
+    if(batchRun || btn.__mb) return;
+    batchRun = true; batchStop = false;
+    // el botón se vuelve un círculo que gira; aparece un botón "Detener" al lado
+    let outcome = "ok";
+    cthMorph.start(btn);
+    const stopBtn = document.createElement("button");
+    stopBtn.type = "button"; stopBtn.className = "btn sm"; stopBtn.id = "paBatchStop"; stopBtn.innerHTML = ic('circle-stop') + " Detener";
+    stopBtn.onclick = () => { batchStop = true; stopBtn.disabled = true; stopBtn.textContent = "Deteniendo…"; };
+    btn.insertAdjacentElement("afterend", stopBtn);
+    const say = t => st.innerHTML = t;
+    try{
+      say("Preparando la lista…");
+      const have = new Set();
+      for(let off = 0; ; off += 1000){ const r = await get(`portada_sugerencias?select=libro_id&limit=1000&offset=${off}`); r.data.forEach(x => have.add(x.libro_id)); if(r.data.length < 1000) break; }
+      const todo = [], seen = new Set();
+      for(let off = 0; ; off += 1000){
+        const r = await get(`${autoFilter()}&limit=1000&offset=${off}`);
+        r.data.forEach(b => { if(!have.has(b.id) && !seen.has(b.id)){ seen.add(b.id); todo.push(b); } });
+        if(r.data.length < 1000) break;
+      }
+      if(!todo.length){ outcome = "release"; say("No hay libros nuevos por buscar con este filtro."); return; }
+      let n = 0, found = 0, none = 0, errs = 0, consec = 0;
+      const paint = () => say(`Buscando… <b>${n}</b> de ${todo.length} · <b>${found}</b> sugerencias · ${none} sin resultado seguro${errs ? ` · ${errs} con error` : ""}`);
+      paint();
+      const queue = todo.slice();
+      await Promise.all([0, 1].map(async () => {
+        while(queue.length && !batchStop){
+          const b = queue.shift();
+          try{
+            const cands = await searchCands(b, 3), pk = pickSuggestion(b, cands);
+            const row = pk
+              ? { libro_id: b.id, src: pk.c.src, fuente: pk.c.from, titulo_enc: pk.c.title || null, autor_enc: pk.c.author || null, editorial_enc: pk.c.pub || null, anio: String(pk.c.year || "") || null, isbn: pk.c.isbn || null, confianza: pk.conf, estado: "pendiente" }
+              : { libro_id: b.id, src: "", fuente: "sin-resultado", confianza: "titulo", estado: "rechazada" };
+            try{ await api("POST", "portada_sugerencias", row, { returning: true }); }catch(e){ if(!/duplicate|unique/i.test(e.message)) throw e; }
+            if(pk) found++; else none++; consec = 0;
+          }catch(e){ errs++; if(++consec >= 6){ batchStop = true; outcome = "fail"; say(`${ic('triangle-alert','warn')} Se detuvo: hay muchos errores seguidos (${esc(e.message)}). Prueba de nuevo en unos minutos.`); } }
+          n++; if(consec < 6) paint();
+        }
+      }));
+      if(consec < 6) say(`${batchStop ? "Detenida" : "Terminó"}: ${n} de ${todo.length} revisados · <b>${found}</b> sugerencias para revisar · ${none} sin resultado seguro${errs ? ` · ${errs} con error` : ""}.`);
+      toast(found ? `${found} sugerencias listas para revisar` : "Búsqueda terminada");
+    }catch(e){ outcome = "fail"; say(`${ic('triangle-alert','warn')} ${esc(e.message)}`); }
+    finally{
+      if(batchStop && outcome === "ok") outcome = "release";
+      batchRun = false; batchStop = false; stopBtn.remove(); counts();
+      if(outcome === "release") cthMorph.release(btn);
+      else { cthMorph.end(btn, outcome === "ok", 1200).then(() => cthMorph.reset(btn)); }
+    }
+  }
+
+  /* ---------- Sugeridas para revisar ---------- */
+  const CONF = { isbn: ["ISBN exacto", "Muy seguro: es la edición de tu ISBN."], editorial: ["Misma editorial", "Seguro: título, autor y editorial coinciden."], titulo: ["Solo título y autor", "Revisa que sea tu edición: la editorial no está confirmada."] };
+  async function loadSug(){
+    const L = $("#psList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("portada_sugerencias?select=libro_id,src,fuente,titulo_enc,autor_enc,editorial_enc,anio,isbn,confianza,libros(titulo,autor,editorial)&estado=eq.pendiente&limit=2000", { count: true });
+      const ord = { isbn: 0, editorial: 1, titulo: 2 };
+      sugAll = r.data.filter(x => x.libros).sort((a, b) => (ord[a.confianza] - ord[b.confianza]) || String(a.libros.titulo).localeCompare(b.libros.titulo, "es"));
+      nSug = sugAll.length; paintCounts(); sugShown = 0; L.innerHTML = "";
+      if(!sugAll.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay sugerencias por revisar. Usa “Buscar sugerencias para todos” en la pestaña de al lado.</div>`; $("#psCount").textContent = ""; $("#psPager").innerHTML = ""; return; }
+      moreSug();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function moreSug(){
+    const L = $("#psList"), part = sugAll.slice(sugShown, sugShown + SPAGE); sugShown += part.length;
+    L.insertAdjacentHTML("beforeend", part.map(s => { const b = s.libros, cf = CONF[s.confianza] || CONF.titulo;
+      return `<div class="item sug" data-id="${s.libro_id}">
+        <div class="sgcov"><img src="${esc(coverSrc(s.src))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;sub&quot;>Imagen no disponible</span>'"></div>
+        <div class="body">
+          <div class="sub"><b>Tu libro:</b></div><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}${b.editorial ? ` · <b>${esc(b.editorial)}</b>` : ""}</div>
+          <div class="sub" style="margin-top:8px"><b>Encontrado</b> (${esc(s.fuente || "")}):</div>
+          <div class="sub">${esc(s.titulo_enc || "—")} — ${esc(s.autor_enc || "—")}${s.editorial_enc ? ` · <b>${esc(s.editorial_enc)}</b>` : ""}${s.anio ? " · " + esc(s.anio) : ""}${s.isbn ? " · ISBN " + esc(s.isbn) : ""}</div>
+          <div class="sub" style="margin-top:6px"><span class="pill ${s.confianza === "titulo" ? "warn" : "ok"}">${cf[0]}</span> ${cf[1]}</div>
+        </div>
+        <div class="acts"><button class="btn sm primary" data-ok="${s.libro_id}">${ic('check')} Es la correcta</button><button class="btn sm" data-no="${s.libro_id}">No es</button></div></div>`; }).join(""));
+    $$("#psList [data-ok]").forEach(x => x.onclick = () => acceptSug(x.dataset.ok));
+    $$("#psList [data-no]").forEach(x => x.onclick = () => rejectSug(x.dataset.no));
+    $("#psCount").textContent = `${(nSug ?? sugAll.length).toLocaleString("es")} por revisar`;
+    $("#psPager").innerHTML = sugShown < sugAll.length ? `<button class="btn sm" id="psMore">Mostrar más</button>` : "";
+    if($("#psMore")) $("#psMore").onclick = moreSug;
+  }
+  function sugGone(id){
+    const el = $(`#psList .item[data-id="${id}"]`); if(el) el.remove();
+    sugAll = sugAll.filter(x => x.libro_id !== id); sugShown = Math.max(0, sugShown - 1); if(nSug != null) nSug--; paintCounts();
+    $("#psCount").textContent = `${Math.max(0, nSug ?? 0).toLocaleString("es")} por revisar`;
+    if(!$$("#psList .item").length) loadSug();
+  }
+  async function acceptSug(id){
+    const s = sugAll.find(x => x.libro_id === id), el = $(`#psList .item[data-id="${id}"]`); if(!s || !el || el.dataset.busy) return;
+    el.dataset.busy = "1"; el.style.opacity = ".55";
+    const mbtn = $("[data-ok]", el); if(window.cthMorph && mbtn) cthMorph.start(mbtn);
+    try{
+      const img = await firstRealImage([s.src]); if(!img) throw new Error("Esa imagen ya no está disponible. Pulsa “No es” o súbela tú.");
+      const blob = await resizeToJpeg(img.blob, 700, 0.85), url = await uploadPortada(`libros/${id}.jpg`, blob);
+      await patch(`libros?id=eq.${id}`, { portada_url: url, portada_error: null, portada_origen: s.src });
+      await api("DELETE", `portada_sugerencias?libro_id=eq.${id}`);
+      if(window.cthMorph && mbtn) await cthMorph.end(mbtn, true, 550);
+      if(cntSin != null) cntSin--; sugGone(id); toast("Portada guardada");
+    }catch(e){
+      if(window.cthMorph && mbtn){ cthMorph.end(mbtn, false).then(() => cthMorph.reset(mbtn)); }
+      el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true);
+    }
+  }
+  async function rejectSug(id){
+    const el = $(`#psList .item[data-id="${id}"]`); if(!el || el.dataset.busy) return; el.dataset.busy = "1"; el.style.opacity = ".55";
+    try{ await api("PATCH", `portada_sugerencias?libro_id=eq.${id}`, { estado: "rechazada" }); sugGone(id); }
+    catch(e){ el.dataset.busy = ""; el.style.opacity = ""; toast(e.message, true); }
+  }
+  return { init, load, counts };
+})();
+
+/* ===================== Portada del sitio: banner + tarjetas ===================== */
+const Home = (() => {
+  const root = () => $("#tab-home"); let recs = [], editing = null, newCover = null, recSnap = "";
+  const recSig = () => JSON.stringify([...new FormData($("#fRec")).entries()]) + "|" + (newCover ? 1 : 0) + "|" + (editing ? editing.libro_id : "");
+  const TAGS = ["Recomendación del mes", "Libros nuevos"];
+  function init(){
+    root().innerHTML = `
+      <div class="card"><div class="sec-title">${chead('image','blue','Banner “Destacado de biblioteca”','El afiche grande de la portada')}<button class="btn primary" id="hmNewDest">${ic('plus')} Nuevo afiche</button></div>
+        <p class="hint">Se muestra el afiche marcado como <b>En portada</b>. Para cambiar el banner: sube un afiche nuevo y se publica de inmediato.</p>
+        <div id="hmDest" class="items"></div></div>
+      <div class="card"><div class="sec-title">${chead('star','gold','Tarjetas de la portada','Recomendación del mes y Libros nuevos')}<button class="btn primary" id="hmNewRec">${ic('plus')} Nuevo recomendado</button></div>
+        <p class="hint">Las <b>dos primeras</b> (activas) son las que se ven en la portada: la 1.ª como “${TAGS[0]}” y la 2.ª como “${TAGS[1]}”. Usa ${ic('arrow-up')} ${ic('arrow-down')} para cambiar el orden. Las demás quedan guardadas.</p>
+        <div id="hmRec" class="items"></div></div>`;
+    $("#hmNewDest").onclick = openDest; $("#hmNewRec").onclick = () => openRec(null);
+    $("#destCancel").onclick = () => $("#dlgDest").close(); $("#fDest").onsubmit = saveDest;
+    $("#destFile").onchange = e => { const f = e.target.files[0], p = $("#destPrev"), d = $("#destDrop"); if(f){ p.src = URL.createObjectURL(f); p.classList.remove("hidden"); d.classList.add("has-img"); d.querySelector("b").textContent = "Cambiar imagen"; d.querySelector("span").textContent = f.name; } };
+    $("#recCancel").onclick = () => closeDlg($("#dlgRec")); $("#fRec").onsubmit = saveRec;
+    $("#recFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; setRecFile(f); };
+    $("#dlgRec")._onFile = setRecFile; $("#dlgRec")._dirty = () => $("#dlgRec").open && recSig() !== recSnap;
+    $("#fRec").portada_url.oninput = e => { newCover = null; paintRec(e.target.value.trim()); };
+    $("#recBuscar").oninput = debounce(buscarLibro, 300);
+  }
+  function load(){ loadDest(); loadRec(); }
+
+  /* ---- Destacados ---- */
+  async function loadDest(){
+    const L = $("#hmDest"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("destacados?select=*&order=orden.asc,created_at.desc");
+      if(!r.data.length){ L.innerHTML = `<div class="empty">No hay afiches. Con la lista vacía, el banner se oculta en la biblioteca.</div>`; return; }
+      const first = r.data.find(d => d.activo);
+      L.innerHTML = r.data.map(d => `<div class="item">
+        <img class="poster" src="${esc(safeUrl(d.imagen_url) ? coverSrc(d.imagen_url) : d.imagen_url)}" alt="">
+        <div class="body"><div class="tit">${esc(d.titulo || "(sin título)")}</div>
+          <div class="sub">${first && first.id === d.id ? `<span class="pill ok">En portada</span>` : (d.activo ? `<span class="pill">Activo (detrás de otro)</span>` : `<span class="pill off">Oculto</span>`)}</div></div>
+        <div class="acts">
+          ${first && first.id === d.id ? "" : `<button class="btn sm" data-show="${d.id}">Mostrar este</button>`}
+          ${d.activo && first && first.id === d.id ? `<button class="btn sm" data-hide="${d.id}">Ocultar</button>` : ""}
+          <button class="btn sm danger" data-del="${d.id}">Eliminar</button></div></div>`).join("");
+      $$("#hmDest [data-show]").forEach(b => b.onclick = () => showDest(b.dataset.show));
+      $$("#hmDest [data-hide]").forEach(b => b.onclick = async () => { try{ await patch(`destacados?id=eq.${b.dataset.hide}`, { activo: false }); toast("Banner oculto"); loadDest(); }catch(e){ toast(e.message, true); } });
+      $$("#hmDest [data-del]").forEach(b => b.onclick = () => delDest(r.data.find(d => d.id === b.dataset.del)));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function showDest(id){
+    try{
+      await patch(`destacados?id=neq.${id}`, { activo: false });
+      await patch(`destacados?id=eq.${id}`, { activo: true, orden: 0 });
+      toast("Ya se muestra en la portada"); loadDest();
+    }catch(e){ toast(e.message, true); }
+  }
+  async function delDest(d){
+    if(!await ask("¿Eliminar este afiche?", `“${d.titulo}” se quitará de la portada del sitio.`, { ok: "Eliminar", tone: "bad", icon: "trash-2" })) return;
+    try{ await api("DELETE", `destacados?id=eq.${d.id}`); deletePortadaObj(d.imagen_url); toast("Eliminado"); loadDest(); }catch(e){ toast(e.message, true); }
+  }
+  function openDest(){ $("#fDest").reset(); $("#destPrev").classList.add("hidden"); const d = $("#destDrop"); d.classList.remove("has-img"); d.querySelector("b").textContent = "Haz clic para elegir una imagen"; d.querySelector("span").textContent = "Los afiches horizontales se ven mejor"; $("#dlgDest").showModal(); }
+  async function saveDest(ev){
+    ev.preventDefault(); const btn = $("#destSave"), f = $("#destFile").files[0], titulo = $("#fDest").titulo.value.trim();
+    if(!f || !titulo) return; busy(btn, true, "Publicando…");
+    try{
+      const blob = await resizeToJpeg(f, 1800, 0.88), id = crypto.randomUUID();
+      const url = await uploadPortada(`destacados/${id}.jpg`, blob);
+      await patch("destacados?activo=is.true", { activo: false });
+      await api("POST", "destacados", { id, titulo, imagen_url: url, texto_alt: titulo, activo: true, orden: 0 }, { returning: true });
+      await busyDone(btn); $("#dlgDest").close(); toast("Banner publicado"); loadDest();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+
+  /* ---- Recomendados ---- */
+  async function loadRec(){
+    const L = $("#hmRec"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("recomendados?select=*&order=orden.asc,created_at.asc"); recs = r.data;
+      if(!recs.length){ L.innerHTML = `<div class="empty">Aún no hay recomendados.</div>`; return; }
+      let shown = 0;
+      L.innerHTML = recs.map((d, i) => {
+        const slot = d.activo && shown < 2 ? shown++ : -1;
+        return `<div class="item">
+          <div class="thumb">${coverHtml(d.portada_url, "book-marked")}</div>
+          <div class="body"><div class="tit">${esc(d.titulo)}</div>
+            <div class="sub">${esc((d.descripcion || "").slice(0, 110))}${(d.descripcion || "").length > 110 ? "…" : ""}</div>
+            <div style="margin-top:4px">${slot >= 0 ? `<span class="pill ok">En portada · ${TAGS[slot]}</span>` : (d.activo ? `<span class="pill">En reserva</span>` : `<span class="pill off">Oculto</span>`)}
+              ${d.libro_id ? "" : ` <span class="pill warn" title="No está enlazado a un libro del catálogo">Sin libro del catálogo</span>`}</div></div>
+          <div class="acts">
+            <button class="btn sm" data-up="${i}" ${i === 0 ? "disabled" : ""}>${ic('arrow-up')}</button><button class="btn sm" data-dn="${i}" ${i === recs.length-1 ? "disabled" : ""}>${ic('arrow-down')}</button>
+            <button class="btn sm" data-ed="${d.id}">Editar</button>
+            <button class="btn sm" data-tg="${d.id}">${d.activo ? "Ocultar" : "Activar"}</button>
+            <button class="btn sm danger" data-rm="${d.id}">Eliminar</button></div></div>`; }).join("");
+      $$("#hmRec [data-up]").forEach(b => b.onclick = () => move(+b.dataset.up, -1));
+      $$("#hmRec [data-dn]").forEach(b => b.onclick = () => move(+b.dataset.dn, 1));
+      $$("#hmRec [data-ed]").forEach(b => b.onclick = () => openRec(b.dataset.ed));
+      $$("#hmRec [data-tg]").forEach(b => b.onclick = async () => { const d = recs.find(x => x.id === b.dataset.tg); try{ await patch(`recomendados?id=eq.${d.id}`, { activo: !d.activo }); loadRec(); }catch(e){ toast(e.message, true); } });
+      $$("#hmRec [data-rm]").forEach(b => b.onclick = () => delRec(recs.find(x => x.id === b.dataset.rm)));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function move(i, dir){
+    const j = i + dir; if(j < 0 || j >= recs.length) return;
+    const order = recs.map(d => d.id); [order[i], order[j]] = [order[j], order[i]];
+    try{ await Promise.all(order.map((id, k) => patch(`recomendados?id=eq.${id}`, { orden: k + 1 }))); loadRec(); }catch(e){ toast(e.message, true); }
+  }
+  async function delRec(d){
+    if(!await ask("¿Eliminar de los recomendados?", `“${d.titulo}” dejará de estar en las tarjetas de la portada. El libro del catálogo no se toca.`, { ok: "Eliminar", tone: "bad", icon: "trash-2" })) return;
+    try{ await api("DELETE", `recomendados?id=eq.${d.id}`); deletePortadaObj(d.portada_url); toast("Eliminado"); loadRec(); }catch(e){ toast(e.message, true); }
+  }
+  function paintRec(url){ $("#recCoverBig").innerHTML = newCover ? `<img src="${newCover.preview}" alt="">` : coverHtml(url, "book-marked"); }
+  function openRec(id){
+    newCover = null; const f = $("#fRec"); $("#recPicker").classList.add("hidden"); $("#recBuscar").value = "";
+    editing = id ? Object.assign({}, recs.find(x => x.id === id)) : { id: crypto.randomUUID(), _nuevo: true, libro_id: null, activo: true };
+    $("#dlgRecTitulo").textContent = id ? "Editar recomendado" : "Nuevo recomendado";
+    f.titulo.value = editing.titulo || ""; f.descripcion.value = editing.descripcion || "";
+    f.portada_url.value = editing.portada_url && !editing.portada_url.startsWith(PUB_PREFIX) ? editing.portada_url : "";
+    paintRec(editing.portada_url || ""); vinculo(); recSnap = recSig(); $("#dlgRec").showModal();
+  }
+  const vinculo = () => $("#recVinculo").innerHTML = editing.libro_id ? ic("link") + " Enlazado a un libro del catálogo." : "Sin enlace a un libro del catálogo (opcional).";
+  async function buscarLibro(){
+    const q = $("#recBuscar").value, P = $("#recPicker");
+    if(norm(q).length < 2){ P.classList.add("hidden"); return; }
+    try{
+      const r = await get(`libros?select=id,titulo,autor,sinopsis,portada_url${searchParams(q)}&activo=is.true&order=titulo.asc&limit=8`);
+      P.innerHTML = r.data.length ? r.data.map((b, i) => `<button type="button" data-i="${i}">${esc(b.titulo)} <span class="sub">· ${esc(b.autor || "—")}</span></button>`).join("") : `<div class="empty">Sin resultados</div>`;
+      P.classList.remove("hidden");
+      $$("#recPicker button").forEach(btn => btn.onclick = () => {
+        const b = r.data[+btn.dataset.i], f = $("#fRec");
+        editing.libro_id = b.id; f.titulo.value = b.titulo;
+        if(!f.descripcion.value.trim() && b.sinopsis) f.descripcion.value = b.sinopsis;
+        if(b.portada_url){ newCover = null; f.portada_url.value = b.portada_url; paintRec(b.portada_url); }
+        P.classList.add("hidden"); $("#recBuscar").value = ""; vinculo();
+      });
+    }catch(e){ toast(e.message, true); }
+  }
+  async function setRecFile(f){
+    if(!f) return;
+    try{ const blob = await resizeToJpeg(f, 700, 0.85); newCover = { blob, preview: URL.createObjectURL(blob) }; $("#fRec").portada_url.value = ""; paintRec(""); }
+    catch(err){ toast(err.message, true); }
+  }
+  async function saveRec(ev){
+    ev.preventDefault(); const f = $("#fRec"), btn = $("#recSave"), d = editing;
+    const rows = { titulo: f.titulo.value.trim(), descripcion: nn(f.descripcion.value), libro_id: d.libro_id || null };
+    if(!rows.titulo) return toast("El título es obligatorio.", true);
+    const link = f.portada_url.value.trim();
+    if(link && !safeUrl(link)) return toast("El enlace de la portada debe empezar por http:// o https://", true);
+    busy(btn, true, "Guardando…");
+    try{
+      const old = d.portada_url || null;
+      if(newCover) rows.portada_url = await uploadPortada(`recomendados/${d.id}.jpg`, newCover.blob);
+      else rows.portada_url = link || (old && old.startsWith(PUB_PREFIX) ? old : null);
+      rows.portada_error = null;
+      if(d._nuevo){ rows.orden = recs.length ? Math.max(...recs.map(x => x.orden)) + 1 : 1; await api("POST", "recomendados", Object.assign({ id: d.id }, rows), { returning: true }); }
+      else await patch(`recomendados?id=eq.${d.id}`, rows);
+      if(old && old !== rows.portada_url && objPath(old) && objPath(old) !== objPath(rows.portada_url || "")) deletePortadaObj(old);
+      await busyDone(btn); recSnap = recSig(); $("#dlgRec").close(); toast("Guardado"); loadRec();
+    }catch(e){ toast(e.message, true); }
+    finally{ busy(btn, false); }
+  }
+  return { init, load };
+})();
+
+/* ===================== Repetidos ===================== */
+const Repetidos = (() => {
+  const root = () => $("#tab-repetidos"); const PER = 8;
+  let groups = [], page = 0, loaded = false, ign = new Set();
+  try{ ign = new Set(JSON.parse(localStorage.getItem("cth_dup_ign") || "[]")); }catch(_){}
+  const saveIgn = () => { try{ localStorage.setItem("cth_dup_ign", JSON.stringify([...ign])); }catch(_){} };
+  const toks = s => norm(s).split(" ").filter(t => t.length > 2);
+  const compat = (a, b) => { const x = toks(a), y = toks(b); return !x.length || !y.length || x.some(t => y.includes(t)); };
+  const rank = r => (r.coleccion === "general" ? 1000 : 0) + (r.portada_url ? 100 : 0) + r.en_prestamo * 10 + r.ejemplares;
+  function init(){
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('copy','gold','Libros repetidos','El mismo título aparece más de una vez en el catálogo')}<button class="btn sm" id="rpRef">${ic('refresh-cw')} Buscar de nuevo</button></div>
+      <p class="hint">Elige cuál se conserva. Los préstamos del repetido pasan al que conservas, y el repetido queda oculto (no se borra).</p>
+      <div id="rpAuto"></div><div id="rpList" class="items"></div><div class="pager" id="rpPager"></div></div>`;
+    $("#rpRef").onclick = () => load(true);
+  }
+  async function fetchAll(){
+    const cols = "id,titulo,autor,coleccion,ejemplares,en_prestamo,portada_url,titulo_norm";
+    const q = o => `libros?select=${cols}&activo=is.true&order=id.asc&limit=1000&offset=${o}`;
+    const first = await get(q(0), { count: true }); let rows = first.data; const total = first.total || rows.length;
+    const offs = []; for(let o = 1000; o < total; o += 1000) offs.push(o);
+    (await Promise.all(offs.map(o => get(q(o)).then(r => r.data)))).forEach(p => { rows = rows.concat(p); });
+    return rows;
+  }
+  async function load(force){
+    if(loaded && !force){ render(); return; }
+    $("#rpList").innerHTML = `<div class="empty">Buscando repetidos en todo el catálogo…</div>`; $("#rpAuto").innerHTML = ""; $("#rpPager").innerHTML = "";
+    try{
+      const rows = await fetchAll(), map = new Map();
+      for(const r of rows){ const k = r.titulo_norm; if(!k || k.length < 3) continue; if(!map.has(k)) map.set(k, []); map.get(k).push(r); }
+      groups = [...map.entries()].filter(([k, g]) => g.length > 1 && !ign.has(k)).map(([k, g]) => ({ key: k, rows: g.sort((a, b) => rank(b) - rank(a)) }))
+        .sort((a, b) => a.rows[0].titulo.localeCompare(b.rows[0].titulo, "es"));
+      loaded = true; page = 0; render();
+    }catch(e){ $("#rpList").innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  // Pares "seguros": una copia General y una Infantil, mismo autor, y los préstamos caben en un solo ejemplar de la General
+  const safePairs = () => groups.filter(g => g.rows.length === 2 && g.rows[0].coleccion === "general" && g.rows[1].coleccion === "infantil"
+    && compat(g.rows[0].autor, g.rows[1].autor) && (g.rows[0].en_prestamo + g.rows[1].en_prestamo) <= g.rows[0].ejemplares);
+  function render(){
+    $("#nRep").textContent = groups.length;
+    const sp = []; // aviso de "pares seguros General+Infantil" desactivado: Infantil vuelve a ser una colección propia
+    $("#rpAuto").innerHTML = sp.length ? `<div class="callout">${ic('sparkles')}<div class="grow"><b>${sp.length}</b> pares son claramente la misma copia (una en General y otra en Infantil, mismo autor y sin préstamos en conflicto).
+      Puedo fusionarlos todos: se conserva la de General con su portada y sus datos, y la de Infantil queda oculta.</div><button class="btn primary" id="rpGo">${ic('copy')} Fusionar los ${sp.length} pares seguros</button></div><div class="prog hidden" id="rpProg"><i></i></div>` : "";
+    if(sp.length) $("#rpGo").onclick = () => autoMerge(sp);
+    const L = $("#rpList");
+    if(!groups.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay libros repetidos.</div>`; $("#rpPager").innerHTML = ""; return; }
+    const last = Math.max(0, Math.ceil(groups.length / PER) - 1); if(page > last) page = last;
+    const slice = groups.slice(page * PER, page * PER + PER);
+    L.innerHTML = slice.map((g, gi) => `<div class="grp" data-k="${esc(g.key)}">
+      <div class="grp-h">${esc(g.rows[0].titulo)} <span class="pill warn">${g.rows.length} copias</span></div>
+      ${g.rows.map((r, i) => `<label class="prow"><input type="radio" name="k${gi}" value="${r.id}" ${i === 0 ? "checked" : ""}>
+        <div class="thumb" style="width:30px;height:42px">${coverHtml(r.portada_url)}</div>
+        <div class="body"><div><span class="pill">${esc(colName(r.coleccion))}</span> <b>${esc(r.titulo)}</b></div><div class="meta">${esc(r.autor || "—")} · ${r.en_prestamo}/${r.ejemplares} en préstamo</div></div>
+        <span class="sub">${i === 0 ? "Sugerido para conservar" : ""}</span></label>`).join("")}
+      <div class="acts">
+        <button class="btn sm primary" data-m="0" data-g="${gi}">${ic('copy')} Es la misma copia: fusionar</button>
+        <button class="btn sm" data-m="1" data-g="${gi}">${ic('plus')} Son copias distintas: fusionar y sumar ejemplares</button>
+        <button class="btn sm" data-n="${gi}">No son repetidos</button></div></div>`).join("");
+    $("#rpPager").innerHTML = `<span>${groups.length.toLocaleString("es")} grupos · página ${page+1} de ${last+1}</span><button class="btn sm" id="rpA" ${page<=0?"disabled":""}>${ic('arrow-left')}</button><button class="btn sm" id="rpB" ${page>=last?"disabled":""}>${ic('arrow-right')}</button>`;
+    $("#rpA").onclick = () => { page--; render(); scrollTo(0, 0); }; $("#rpB").onclick = () => { page++; render(); scrollTo(0, 0); };
+    $$("#rpList [data-m]").forEach(b => b.onclick = () => mergeGroup(slice[+b.dataset.g], +b.dataset.g, b.dataset.m === "1", b));
+    $$("#rpList [data-n]").forEach(b => b.onclick = () => { const g = slice[+b.dataset.n]; ign.add(g.key); saveIgn(); groups = groups.filter(x => x !== g); render(); toast("Marcado como no repetido"); });
+  }
+  async function mergeGroup(g, gi, sumar, btn){
+    const keep = $(`#rpList input[name="k${gi}"]:checked`).value, others = g.rows.filter(r => r.id !== keep);
+    if(sumar && !await ask("Fusionar y sumar ejemplares", `Se sumarán los ejemplares de ${others.length} copia(s) a la que conservas y las demás quedarán ocultas.`, { ok: "Fusionar", tone: "info", icon: "copy" })) return;
+    $$(`#rpList .grp[data-k="${CSS.escape(g.key)}"] button`).forEach(b => b.disabled = true);
+    try{
+      for(const o of others) await rpc("fusionar_libros", { p_conservar: keep, p_duplicado: o.id, p_sumar: sumar });
+      groups = groups.filter(x => x !== g); render(); toast("Fusionados");
+    }catch(e){ toast(e.message, true); $$(`#rpList .grp button`).forEach(b => b.disabled = false); }
+  }
+  async function autoMerge(sp){
+    if(!await ask("Fusionar pares seguros", `Se fusionarán ${sp.length} pares (se conserva la copia de General, la de Infantil queda oculta y sus préstamos pasan a la General).`, { ok: "Fusionar", tone: "info", icon: "copy" })) return;
+    const btn = $("#rpGo"), bar = $("#rpProg"); cthMorph.start(btn); bar.classList.remove("hidden");
+    let n = 0, fail = 0, firstErr = ""; const queue = sp.slice(), ok = new Set();
+    await Promise.all([0,1,2,3].map(async () => {
+      while(queue.length){
+        const g = queue.shift();
+        try{ await rpc("fusionar_libros", { p_conservar: g.rows[0].id, p_duplicado: g.rows[1].id, p_sumar: false }); ok.add(g); }
+        catch(e){ fail++; firstErr = firstErr || e.message; }
+        n++; $("i", bar).style.width = Math.round(n / sp.length * 100) + "%";
+      }
+    }));
+    await cthMorph.end(btn, !fail, 1200);
+    groups = groups.filter(g => !ok.has(g)); render();
+    toast(fail ? `${ok.size} fusionados, ${fail} con error: ${firstErr}` : `${ok.size} pares fusionados`, !!fail);
+  }
+  return { init, load };
+})();
+
+
+/* ===================== Categorías por revisar ===================== */
+const CatRev = (() => {
+  const root = () => $("#tab-categorias"); const PER = 25;
+  let rows = [], page = 0, total = 0, conf = "", view = "sug", lomoAll = null;
+  async function badge(){ loadLomoAll().catch(() => {}); try{ const r = await get("libros?select=id&activo=is.true&categoria_sugerida=not.is.null&limit=1", { count: true }); const n = $("#nCat"); if(n) n.textContent = r.total ?? "0"; }catch(_){ const n = $("#nCat"); if(n) n.textContent = "?"; } }
+  function init(){
+    root().innerHTML = `<div class="card">
+      <div class="sec-title">${chead('tags','teal','Categorías por revisar','Tú decides: el sistema solo sugiere')}
+        <div class="seg" id="crView"><button data-v="sug" class="on">Sugeridas por el sistema</button><button data-v="lomo">No coinciden con el número del lomo <span class="n" id="nLomo">·</span></button></div></div>
+      <div id="crSugBox"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><div class="seg" id="crSeg"><button data-c="" class="on">Todas</button><button data-c="alta">Seguras</button><button data-c="media">Dudosas</button></div></div></div>
+      <p class="hint" id="crHint"></p>
+      <div class="row" style="margin-bottom:10px"><button class="btn primary" id="crAll">${ic('check')} Aprobar las seguras de esta página</button><span class="sub" id="crInfo"></span></div>
+      <div id="crList" class="items"></div><div class="pager" id="crPager"></div></div>`;
+    $("#crSeg").onclick = e => { const b = e.target.closest("button[data-c]"); if(!b) return; $$("#crSeg button").forEach(x => x.classList.toggle("on", x === b)); conf = b.dataset.c; page = 0; load(); };
+    $("#crAll").onclick = approveSafe;
+    $("#crView").onclick = e => { const b = e.target.closest("button[data-v]"); if(!b) return; $$("#crView button").forEach(x => x.classList.toggle("on", x === b)); view = b.dataset.v; page = 0; load(); };
+    setHint(); badge();
+  }
+  function setHint(){
+    $("#crHint").innerHTML = view === "lomo"
+      ? `Aquí están los libros cuya <b>categoría no coincide con el número del lomo</b> (la columna Clasificación de tu Excel). Por ejemplo, un lomo <b>303.3</b> es de Ciencias sociales, pero el libro dice Filosofía. Mira el libro y decide: <b>Cambiar</b> a la categoría que corresponde al número, o <b>Dejar como está</b> si la categoría actual es la correcta (los infantiles con “I” no aparecen aquí).`
+      : `Cada libro trae una categoría sugerida (de tu lista de 13). Cámbiala si no es la correcta y pulsa <b>Aprobar</b>. <b>Descartar</b> quita la sugerencia y deja el libro como estaba.`;
+    $("#crSugBox").classList.toggle("hidden", view === "lomo"); $("#crAll").classList.toggle("hidden", view === "lomo");
+  }
+
+  // Número del lomo -> categoría de la lista de 13 (primer dígito Dewey, con prefijos de letras como I, J, HEB)
+  const DEWEY = { 0: "Generalidades", 1: "Filosofía y psicología", 2: "Religión", 3: "Ciencias sociales", 4: "Lingüística", 5: "Ciencias exactas y naturales", 6: "Ciencias aplicadas", 7: "Arte y deportes", 8: "Literatura", 9: "Historia y geografía" };
+  function lomoMismatch(b){
+    const m = /^[A-Za-z]{0,3}\s*(\d)/.exec(String(b.clasificacion || "").trim()); if(!m || !b.categoria) return null;
+    const exp = DEWEY[+m[1]]; if(!exp) return null;
+    if(+m[1] === 8) return b.categoria.startsWith("Literatura") ? null : exp;
+    if(b.categoria === exp) return null;
+    if(b.categoria === "Literatura infantil" && (b.coleccion === "infantil" || /^I\s/.test(b.clasificacion))) return null;   // regla de la bibliotecaria: lo infantil va en Literatura infantil
+    if(b.categoria === "Literatura juvenil" && /^J/.test(b.clasificacion)) return null;
+    return exp;
+  }
+  async function loadLomoAll(){
+    const out = []; let off = 0;
+    for(;;){
+      const r = await get(`libros?select=id,titulo,autor,coleccion,clasificacion,categoria,portada_url&activo=is.true&categoria_confirmada=is.false&categoria=not.is.null&clasificacion=not.is.null&order=titulo.asc,id.asc&limit=1000&offset=${off}`);
+      out.push(...r.data); if(r.data.length < 1000) break; off += 1000;
+    }
+    lomoAll = out.map(b => ({ ...b, esperado: lomoMismatch(b) })).filter(b => b.esperado);
+    const n = $("#nLomo"); if(n) n.textContent = lomoAll.length;
+  }
+  async function loadLomo(){
+    const L = $("#crList"); L.innerHTML = `<div class="empty">Comparando categorías con el número del lomo…</div>`;
+    try{
+      if(!lomoAll) await loadLomoAll();
+      total = lomoAll.length; rows = lomoAll.slice(page * PER, page * PER + PER);
+      if(!rows.length && page > 0){ page--; return loadLomo(); }
+      renderLomo();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function renderLomo(){
+    const L = $("#crList"), last = Math.max(0, Math.ceil(total / PER) - 1);
+    $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`;
+    if(!rows.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} Todas las categorías coinciden con el número del lomo.</div>`; $("#crPager").innerHTML = ""; return; }
+    L.innerHTML = rows.map(b => `<div class="item crow" data-id="${b.id}">
+      <div class="thumb">${coverHtml(b.portada_url)}</div>
+      <div class="body"><button class="tit" data-ed="${b.id}">${esc(b.titulo)}</button>
+        <div class="sub">${esc(b.autor || "—")} · ${esc(colName(b.coleccion))}</div>
+        <div class="sub">Lomo: <b>${esc(b.clasificacion)}</b> · Categoría actual: <b>${esc(b.categoria.length > 40 ? b.categoria.slice(0, 40) + "…" : b.categoria)}</b></div></div>
+      <div class="sel"><span class="sub">Según el número:</span><select data-cat>${opts(b.esperado)}</select>
+        <button class="btn sm primary" data-chg="${b.id}">Cambiar</button><button class="btn sm" data-keep="${b.id}">Dejar como está</button></div></div>`).join("");
+    $("#crPager").innerHTML = `<span>Página ${page + 1} de ${last + 1}</span><button class="btn sm" id="crA" ${page <= 0 ? "disabled" : ""}>${ic('arrow-left')}</button><button class="btn sm" id="crB" ${page >= last ? "disabled" : ""}>${ic('arrow-right')}</button>`;
+    $("#crA").onclick = () => { page--; loadLomo(); scrollTo(0, 0); }; $("#crB").onclick = () => { page++; loadLomo(); scrollTo(0, 0); };
+    $$("#crList [data-chg]").forEach(b => b.onclick = () => lomoAct(b.dataset.chg, true, b));
+    $$("#crList [data-keep]").forEach(b => b.onclick = () => lomoAct(b.dataset.keep, false, b));
+    $$("#crList [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+  }
+  async function lomoAct(id, change, btn){
+    const el = $(`#crList .crow[data-id="${id}"]`), v = $("select[data-cat]", el).value; btn.disabled = true;
+    try{
+      await patch(`libros?id=eq.${id}`, change ? { categoria: v, categoria_confirmada: true, categoria_sugerida: null, sugerencia_confianza: null } : { categoria_confirmada: true });
+      lomoAll = lomoAll.filter(b => b.id !== id); total = lomoAll.length; rows = rows.filter(r => r.id !== id); el.remove();
+      $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`; const n = $("#nLomo"); if(n) n.textContent = total;
+      toast(change ? "Categoría cambiada" : "Listo, se queda como está"); if(!rows.length) loadLomo();
+    }catch(e){ btn.disabled = false; toast(e.message, true); }
+  }
+  async function load(){
+    setHint(); if(view === "lomo") return loadLomo();
+    const L = $("#crList"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      let p = `libros?select=id,titulo,autor,coleccion,categoria,categoria_sugerida,sugerencia_confianza,portada_url&activo=is.true&categoria_sugerida=not.is.null${conf ? "&sugerencia_confianza=eq." + conf : ""}&order=titulo.asc,id.asc&limit=${PER}&offset=${page * PER}`;
+      const r = await get(p, { count: true }); rows = r.data; total = r.total ?? rows.length; if(!rows.length && page > 0){ page--; return load(); } render();
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  const opts = sel => CATS.map(c => `<option value="${esc(c.nombre)}"${c.nombre === sel ? " selected" : ""}>${esc((c.codigo && c.codigo !== "—" ? c.codigo + " · " : "") + c.nombre)}</option>`).join("");
+  function render(){
+    const L = $("#crList"), last = Math.max(0, Math.ceil(total / PER) - 1);
+    $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`;
+    if(!rows.length){ L.innerHTML = `<div class="empty">${ic('party-popper')} No hay categorías por revisar.</div>`; $("#crPager").innerHTML = ""; return; }
+    L.innerHTML = rows.map(b => `<div class="item crow" data-id="${b.id}">
+      <div class="thumb">${coverHtml(b.portada_url)}</div>
+      <div class="body"><button class="tit" data-ed="${b.id}">${esc(b.titulo)}</button>
+        <div class="sub">${esc(b.autor || "—")} · ${esc(colName(b.coleccion))}${b.categoria ? ` · Actual: <b>${esc(b.categoria.length > 40 ? b.categoria.slice(0, 40) + "…" : b.categoria)}</b>` : ` · <i>Sin categoría</i>`}</div></div>
+      <span class="pill ${b.sugerencia_confianza === "alta" ? "ok" : "warn"}">${b.sugerencia_confianza === "alta" ? "Segura" : "Dudosa"}</span>
+      <div class="sel"><select data-cat>${opts(b.categoria_sugerida)}</select>
+        <button class="btn sm primary" data-ok="${b.id}">${ic('check')} Aprobar</button><button class="btn sm" data-no="${b.id}">Descartar</button></div></div>`).join("");
+    $("#crPager").innerHTML = `<span>Página ${page + 1} de ${last + 1}</span><button class="btn sm" id="crA" ${page <= 0 ? "disabled" : ""}>${ic('arrow-left')}</button><button class="btn sm" id="crB" ${page >= last ? "disabled" : ""}>${ic('arrow-right')}</button>`;
+    $("#crA").onclick = () => { page--; load(); scrollTo(0, 0); }; $("#crB").onclick = () => { page++; load(); scrollTo(0, 0); };
+    $$("#crList [data-ok]").forEach(b => b.onclick = () => approve(b.dataset.ok, b));
+    $$("#crList [data-no]").forEach(b => b.onclick = () => discard(b.dataset.no, b));
+    $$("#crList [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+  }
+  const gone = id => { const el = $(`#crList .crow[data-id="${id}"]`); if(el) el.remove(); rows = rows.filter(r => r.id !== id); total = Math.max(0, total - 1); $("#crInfo").textContent = `${total.toLocaleString("es")} por revisar`; const n = $("#nCat"); if(n) n.textContent = total || "0"; if(!rows.length) load(); };
+  async function approve(id, btn, quiet){
+    const el = $(`#crList .crow[data-id="${id}"]`), v = $("select[data-cat]", el).value;
+    const mb = !!(btn && window.cthMorph);
+    if(mb) cthMorph.start(btn); else if(btn) btn.disabled = true;
+    try{
+      await patch(`libros?id=eq.${id}`, { categoria: v, categoria_sugerida: null, sugerencia_confianza: null });
+      if(mb) await cthMorph.end(btn, true, 450);
+      gone(id); if(!quiet) toast("Categoría guardada");
+    }
+    catch(e){ if(mb){ cthMorph.end(btn, false).then(() => cthMorph.reset(btn)); } else if(btn) btn.disabled = false; toast(e.message, true); throw e; }
+  }
+  async function discard(id, btn){
+    btn.disabled = true;
+    try{ await patch(`libros?id=eq.${id}`, { categoria_sugerida: null, sugerencia_confianza: null }); gone(id); }catch(e){ btn.disabled = false; toast(e.message, true); }
+  }
+  async function approveSafe(){
+    const ids = rows.filter(r => r.sugerencia_confianza === "alta").map(r => r.id);
+    if(!ids.length) return toast("En esta página no hay sugerencias seguras.", true);
+    if(!await ask("Aprobar las seguras", `Se guardarán ${ids.length} categorías marcadas como “Segura” en esta página (con el valor que muestra cada lista).`, { ok: "Aprobar", tone: "info", icon: "check" })) return;
+    const btn = $("#crAll"); cthMorph.start(btn); let ok = 0, bad = false;
+    try{ for(const id of ids){ await approve(id, null, true); ok++; } toast(`${ok} categorías guardadas`); }catch(_){ bad = true; }
+    await cthMorph.end(btn, !bad, 1000); cthMorph.reset(btn);
+  }
+  return { init, load, badge };
+})();
+
+/* ===================== Casos raros ===================== */
+const Raros = (() => {
+  const root = () => $("#tab-raros");
+  function init(){
+    const acc = (id, icon, tone, title, count, body) => `<div class="card acc" id="acc-${id}">
+        <div class="acc-h" role="button" tabindex="0" aria-expanded="false" data-acc="${id}">${chead(icon, tone, title)}${count ? `<span class="acc-n" id="n-${id}">·</span>` : ""}<span class="acc-chev">${ic('chevron-right')}</span></div>
+        <div class="acc-b" hidden>${body}</div></div>`;
+    root().innerHTML =
+      `<p class="hint" style="margin:0 4px 14px">Toca una sección para abrirla. Los números te dicen cuántos casos hay en cada una.</p>` +
+      acc("viejos", "clock", "gold", "Préstamos activos hace más de 180 días", true,
+        `<p class="hint">Probablemente ya fueron devueltos y nunca se registró. Revisa con la persona y marca como devuelto lo que corresponda.</p><div id="rrViejos"></div>`) +
+      acc("fechas", "triangle-alert", "red", "Fechas límite incoherentes", true,
+        `<p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p><div id="rrFechas"></div>`) +
+      acc("ocultos", "eye-off", "teal", "Libros ocultos", true,
+        `<p class="hint">No aparecen en el catálogo público: anuarios que no existen y títulos que se prestaron pero no estaban en el catálogo. Reactívalos solo si el libro sí existe. (Los repetidos que fusionaste no se listan aquí.)</p><div id="rrOcultos"></div>`) +
+      acc("otros", "library", "blue", "Anuarios, infantil y sin categoría", false,
+        `<p class="hint">Los libros infantiles viven en la colección <b>Infantil</b> y los anuarios en <b>Anuarios</b> (estos últimos aún no se muestran al público). Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
+        <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div>`);
+    const toggle = h => {
+      const card = h.closest(".acc"), open = !card.classList.contains("open");
+      $$("#tab-raros .acc").forEach(c => { c.classList.remove("open"); c.querySelector(".acc-h").setAttribute("aria-expanded", "false"); c.querySelector(".acc-b").hidden = true; });
+      if(open){ card.classList.add("open"); h.setAttribute("aria-expanded", "true"); card.querySelector(".acc-b").hidden = false; }
+    };
+    $$("#tab-raros .acc-h").forEach(h => {
+      h.onclick = () => toggle(h);
+      h.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(h); } };
+    });
+    $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", cat: "", vis: "" }); };
+    $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "infantil", cat: "", vis: "true" }); };
+    $("#rrSin").onclick = () => { showTab("libros"); Libros.setFilter({ col: "", cat: "__sin", vis: "true" }); };
+  }
+  function setN(id, n){ const e = $("#n-" + id); if(!e) return; e.textContent = n; e.classList.toggle("zero", !n); }
+  async function load(){ viejos(); fechas(); ocultos(); }
+  async function viejos(){
+    const L = $("#rrViejos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const lim = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
+      const r = await get(`prestamos?select=id,prestatario,grado,rol,fecha_prestamo,titulo_original,libros(titulo)&estado=eq.prestado&fecha_prestamo=lt.${lim}&order=fecha_prestamo.asc&limit=200`, { count: true });
+      setN("viejos", r.total);
+      if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('circle-check','ok')} Ninguno.</div>`; return; }
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} préstamos${r.total > r.data.length ? ` (mostrando ${r.data.length})` : ""}</div><table><thead><tr><th>Libro</th><th>Persona</th><th>Desde</th><th>Días</th><th></th></tr></thead><tbody>` +
+        r.data.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")} <span class="sub">${esc([p.grado, p.rol].filter(Boolean).join(" · "))}</span></td>
+          <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill warn">${daysAgo(p.fecha_prestamo)}</span></td>
+          <td><button class="btn sm" data-dev="${p.id}">Marcar devuelto</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrViejos [data-dev]").forEach(b => b.onclick = async () => {
+        if(!await ask("¿Marcar como devuelto?", "El préstamo quedará devuelto con la fecha de hoy.", { ok: "Marcar devuelto", tone: "info", icon: "circle-check" })) return;
+        try{ await rpc("devolver_libro", { p_prestamo: b.dataset.dev }); toast("Devuelto"); viejos(); }catch(e){ toast(e.message, true); }
+      });
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  async function fechas(){
+    const L = $("#rrFechas"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get(`prestamos?select=id,prestatario,fecha_prestamo,fecha_limite,titulo_original,estado,libros(titulo)&fecha_limite=not.is.null&order=fecha_prestamo.desc&limit=1000`);
+      const bad = r.data.filter(p => p.fecha_limite < p.fecha_prestamo);
+      setN("fechas", bad.length);
+      if(!bad.length){ L.innerHTML = `<div class="empty">${ic('circle-check','ok')} Ninguna.</div>`; return; }
+      L.innerHTML = `<table><thead><tr><th>Libro</th><th>Persona</th><th>Prestado</th><th>Límite</th><th></th></tr></thead><tbody>` +
+        bad.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")}</td>
+          <td>${fmtDate(p.fecha_prestamo)}</td><td><span class="pill bad">${fmtDate(p.fecha_limite)}</span></td>
+          <td><button class="btn sm" data-fix="${p.id}" data-pr="${p.fecha_prestamo}">Corregir</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrFechas [data-fix]").forEach(b => b.onclick = async () => {
+        const v = ((await askText("Nueva fecha límite", "Escríbela como AAAA-MM-DD (igual o posterior a la fecha del préstamo).", { value: b.dataset.pr, placeholder: "AAAA-MM-DD" })) || "").trim(); if(!v) return;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < b.dataset.pr) return toast("Fecha inválida (debe ser igual o posterior a la del préstamo).", true);
+        try{ await patch(`prestamos?id=eq.${b.dataset.fix}`, { fecha_limite: v }); toast("Corregido"); fechas(); }catch(e){ toast(e.message, true); }
+      });
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  function motivo(o){
+    o = String(o || "");
+    if(/SIN EXISTENCIA/i.test(o)) return `<div class="sub" style="color:var(--muted);font-style:italic">Motivo: la hoja de la bibliotecaria dice "sin existencia" (no está en la biblioteca)</div>`;
+    if(/Creado en la migraci/i.test(o)) return `<div class="sub" style="color:var(--muted);font-style:italic">Motivo: alguien lo prestó, pero ese título no estaba en el catálogo. Si el libro existe, edítalo (autor, ejemplares) y hazlo visible.</div>`;
+    return "";
+  }
+  async function ocultos(){
+    const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
+    try{
+      const r = await get("libros?select=id,titulo,autor,coleccion,observaciones&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.*Fusionado*)&order=titulo.asc&limit=100", { count: true });
+      setN("ocultos", r.total);
+      if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
+      L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div>${motivo(b.observaciones)}</td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
+        <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
+      $$("#rrOcultos [data-on]").forEach(b => b.onclick = async () => { try{ await patch(`libros?id=eq.${b.dataset.on}`, { activo: true }); toast("Visible"); ocultos(); }catch(e){ toast(e.message, true); } });
+      $$("#rrOcultos [data-ed]").forEach(b => b.onclick = () => Libros.openEdit(b.dataset.ed));
+    }catch(e){ L.innerHTML = `<div class="empty">${ic('triangle-alert','warn')} ${esc(e.message)}</div>`; }
+  }
+  return { init, load };
+})();
+</script>
+</body>
+</html>
