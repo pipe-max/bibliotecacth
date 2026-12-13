@@ -4616,6 +4616,22 @@ function uiConfirm(title, message, sub='', okText='Confirmar devolución'){
   dlg.querySelector('#cTitle').textContent = title || 'Confirmar';
   dlg.querySelector('#cSub').textContent = sub || '';
   (function(){
+    const ico = dlg.querySelector('.cf-ico');
+    if(ico){
+      if(!ico.__book) ico.__book = ico.innerHTML;
+      ico.innerHTML = ico.__book; ico.classList.remove('cf-ico-cover');
+      try{
+        const mc = document.getElementById('mCover');
+        const src = mc && mc.complete && mc.naturalWidth > 0 ? (mc.currentSrc || mc.src) : '';
+        if(src && !/default_cover/i.test(src)){
+          const im = document.createElement('img');
+          im.src = src; im.alt = ''; im.referrerPolicy = 'no-referrer';
+          ico.innerHTML = ''; ico.appendChild(im); ico.classList.add('cf-ico-cover');
+        }
+      }catch(_){}
+    }
+  })();
+  (function(){
     const box = dlg.querySelector('#cMsg');
     const text = String(message || '');
     box.classList.remove('nf-list'); box.textContent = '';
@@ -4708,6 +4724,7 @@ if (!window.uiPickBorrower) {
     const dlg = document.getElementById('confirmDlg');
     if(!dlg){ return Promise.resolve(null); }
     // Set headings
+    const _ico = dlg.querySelector('.cf-ico'); if(_ico && _ico.__book){ _ico.innerHTML = _ico.__book; _ico.classList.remove('cf-ico-cover'); }
     const tEl = dlg.querySelector('#cTitle'); if(tEl) tEl.textContent = title || 'Selecciona un nombre';
     const sEl = dlg.querySelector('#cSub');   if(sEl) sEl.textContent = sub || '';
     // Elements
@@ -4964,10 +4981,12 @@ async function updateVisibleCardsAvailability(){
 #confirmDlg .cf-x:active{ box-shadow:inset 2px 2px 5px rgba(0,0,0,.25); }
 #confirmDlg .cf-x:focus-visible{ outline:3px solid rgba(239,68,68,.35); outline-offset:3px; }
 /* En el selector de nombres no hace falta el botón Cancelar: se cierra con la X */
-#confirmDlg #cOk[style*="none"] + #cCancel{ display:none; }
+#confirmDlg #cCancel{ display:none; }
 #confirmDlg #cCancel{ background:#d3dae8; color:#38425c; }
 #confirmDlg #cCancel:hover{ background:#cbd3e3; }
-#confirmDlg .cf-btn.cf-primary{ background:#0ea5e9; color:#fff; font-weight:800; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
+#confirmDlg .cf-btn.cf-primary{ background:#22a559; color:#fff; font-weight:800; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; flex:0 1 auto; min-width:280px; }
+#confirmDlg .cf-ico.cf-ico-cover{ width:auto; height:auto; padding:8px; border-radius:16px; }
+#confirmDlg .cf-ico.cf-ico-cover img{ display:block; height:104px; width:auto; max-width:90px; object-fit:cover; border-radius:10px; }
 #confirmDlg .cf-btn.cf-primary:hover{ filter:brightness(1.06); }
 /* En el selector de nombres solo queda "Cancelar": centrado y más angosto */
 #confirmDlg #cOk[style*="none"] + #cCancel{ flex:0 0 auto; min-width:200px; }
