@@ -775,15 +775,18 @@
   .kv b{color:#374151;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:3px;}
   .kv .value{color:var(--ink);font-size:14px;font-weight:500;}
   .kv.full{grid-column:1/-1}
-  .kv-dup, #dlg .kv-disp{display:none !important}
+  .kv-dup, #dlg .kv-ej{display:none !important}
+  #dlg .cover-wrap .cover{order:-2}
+  #dlg .cover-wrap .kv-disp{order:-1}
   @media(min-width:821px){
     #dlg .detail{ align-items:flex-start !important; }
     #dlg .detail .fields{ align-self:flex-start !important; }
   }
-  .avail{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
+  .avail{display:none;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
   .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
   .avail.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
   .avail.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  @media(max-width:820px){ .avail{display:inline-flex} }
   footer{margin-top:18px;text-align:center;color:#94a3b8;font-size:13px;padding:16px 0;border-top:1px solid #edf0f5;}
 
 /* ---- Date dialog polish (scoped) ---- */
@@ -1631,7 +1634,7 @@ html{ scroll-behavior: smooth; }
         <div class="kv"><b>Editorial</b><span class="value" id="fEditorial"></span></div>
         <div class="kv"><b>Clasificación</b><span class="value" id="fClas"></span></div>
         <div class="kv full"><b>Sinopsis</b><span class="value" id="fSinopsis"></span></div>
-        <div class="kv stat"><b>Ejemplares: </b><span class="value" id="fEjem"></span></div>
+        <div class="kv stat kv-ej"><b>Ejemplares: </b><span class="value" id="fEjem"></span></div>
         <div class="kv"><b>Categoría</b><span class="value" id="fCat"></span></div>
         <div class="kv stat kv-disp"><b>Disponibilidad</b><span class="value" id="fDisp"></span></div>
         <div class="kv stat"><b>En préstamo: </b><span class="value" id="fPrestamo"></span></div>
@@ -2028,16 +2031,22 @@ function validCover(url){
 
 function updateAvail(){
   try{
-    const el = document.getElementById('mAvail'); if(!el) return;
     const num = id => { const e = document.getElementById(id); return e ? (parseInt(String(e.textContent).replace(/[^0-9-]/g,''), 10) || 0) : 0; };
     const ej = num('fEjem'), pr = num('fPrestamo');
-    const dt = (document.getElementById('fDisp')?.textContent || '').toLowerCase();
     const libres = Math.max(0, ej - pr);
-    const ok = dt.includes('dispon') && !dt.includes('no dispon') && libres > 0;
-    const txt = ej > 0 ? (ok ? 'Disponible · ' : 'No disponible · ') + libres + ' de ' + ej + (ej === 1 ? ' ejemplar' : ' ejemplares') : 'Sin ejemplares';
-    if(el.textContent !== txt) el.textContent = txt;
-    el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok);
-    el.hidden = false;
+    const ok = libres > 0;
+    // Cuadro bajo la portada: "Disponible 4/6" (verde) o "No disponible 0/6" (rojo)
+    const corto = ej > 0 ? (ok ? 'Disponible ' : 'No disponible ') + libres + '/' + ej : 'Sin ejemplares';
+    document.querySelectorAll('#fDisp').forEach(e => { if(e.textContent !== corto) e.textContent = corto; });
+    document.querySelectorAll('#dlg .kv-disp').forEach(k => { k.classList.toggle('pill-ok', ok); k.classList.toggle('pill-bad', !ok); });
+    // Etiqueta de la cabecera (solo se ve en celular)
+    const el = document.getElementById('mAvail');
+    if(el){
+      const txt = ej > 0 ? (ok ? 'Disponible · ' : 'No disponible · ') + libres + ' de ' + ej + (ej === 1 ? ' ejemplar' : ' ejemplares') : 'Sin ejemplares';
+      if(el.textContent !== txt) el.textContent = txt;
+      el.classList.toggle('ok', ok); el.classList.toggle('bad', !ok);
+      el.hidden = false;
+    }
   }catch(_){}
 }
 (function(){
