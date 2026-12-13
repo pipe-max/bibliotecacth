@@ -4809,6 +4809,7 @@ async function updateVisibleCardsAvailability(){
 
 <dialog id="confirmDlg" class="rv-modal rv-backdrop">
   <div class="rv-card cf-card">
+    <button type="button" class="cf-x" id="cClose" aria-label="Cerrar" onclick="document.getElementById('cCancel').click()"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="cf-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></svg></div>
     <h2 id="cTitle" class="cf-title">Confirmar</h2>
     <div id="cSub" class="cf-sub"></div>
@@ -4932,6 +4933,19 @@ async function updateVisibleCardsAvailability(){
 #confirmDlg .cf-btn:hover{ box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
 #confirmDlg .cf-btn:active{ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
 #confirmDlg .cf-btn:focus-visible{ outline:3px solid rgba(14,165,233,.35); outline-offset:3px; }
+#confirmDlg .cf-card{ position:relative; }
+#confirmDlg .cf-x{
+  position:absolute; top:16px; right:16px; width:38px; height:38px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+  border:none; border-radius:50%; background:#ef4444; color:#fff; cursor:pointer;
+  box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff;
+  transition:background .15s ease, box-shadow .15s ease;
+}
+#confirmDlg .cf-x:hover{ background:#dc2626; }
+#confirmDlg .cf-x:active{ box-shadow:inset 2px 2px 5px rgba(0,0,0,.25); }
+#confirmDlg .cf-x:focus-visible{ outline:3px solid rgba(239,68,68,.35); outline-offset:3px; }
+/* En el selector de nombres no hace falta el botón Cancelar: se cierra con la X */
+#confirmDlg #cOk[style*="none"] + #cCancel{ display:none; }
 #confirmDlg #cCancel{ background:#d3dae8; color:#38425c; }
 #confirmDlg #cCancel:hover{ background:#cbd3e3; }
 #confirmDlg .cf-btn.cf-primary{ background:#0ea5e9; color:#fff; font-weight:800; box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff; }
