@@ -2748,7 +2748,7 @@ async function handleGoogleCredential(response){
     saveLoginSession();
     updateLoginBtn();
     const nombre = email.startsWith('pipe@') ? 'Pipe' : 'Maritza';
-    uiAlert && uiAlert('👋 ¡Hola, ' + nombre + '!', 'Ya puedes reservar o registrar devoluciones.', 'login');
+    uiAlert && uiAlert('¡Hola, ' + nombre + '!', 'Sesión iniciada', null, { hideOk:true, autoCloseMs:3000 });
   }catch(err){
     console.error('Error al procesar login Google:', err);
   }
@@ -4746,6 +4746,7 @@ function uiAlert(title, message, variant, opts){
   if(!dlg) { alert(`${title}
 ${message||''}`); return Promise.resolve(); }
   opts = opts || {};
+  if(dlg.__nfClk){ dlg.removeEventListener('click', dlg.__nfClk); dlg.__nfClk = null; }
   try{ dlg.querySelectorAll('.nf-bar').forEach(e=>e.remove()); }catch(_){}
   if(opts.hideOk){ try{ dlg.classList.add('no-ok'); }catch(_){ } }
   try{
@@ -4824,6 +4825,9 @@ ${message||''}`); resolve(); return; }
         }
       }catch(_){}
       t = setTimeout(() => { cleanup(); resolve(); }, opts.autoCloseMs);
+      // un clic en cualquier parte también la cierra
+      dlg.__nfClk = () => { dlg.removeEventListener('click', dlg.__nfClk); dlg.__nfClk = null; cleanup(); resolve(); };
+      dlg.addEventListener('click', dlg.__nfClk);
     }
   });
 }
