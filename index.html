@@ -820,8 +820,8 @@
     #dlg .detail{ align-items:flex-start !important; }
     /* la columna de tarjetas se estira hasta la altura de la tarjeta de la portada; la sinopsis absorbe el espacio sobrante */
     #dlg .detail .fields{ align-self:stretch !important; margin-top:0; row-gap:20px; grid-template-rows:auto 1fr; }
-    /* sin tarjeta "En manos de" (no hay préstamos o no es admin): la sinopsis conserva su altura natural, no se estira */
-    #dlg .detail .fields:has(#kvEnManosDeRow[style*="none"]){ grid-template-rows:auto auto; align-content:start; }
+    /* sin tarjeta "En manos de" (no hay préstamos o no es admin): los bloques conservan su altura natural y quedan centrados junto a la portada */
+    #dlg .detail .fields:has(#kvEnManosDeRow[style*="none"]){ grid-template-rows:auto auto; align-content:center; }
   }
   .avail{display:none;align-items:center;gap:7px;margin-top:8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid #e2e8f0;background:#f8fafc;color:#475569}
   .avail::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -4955,7 +4955,7 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg.login-toast .nf-msg{ white-space:pre-line; margin-bottom:32px; line-height:1.7; }
 #notifyDlg.login-toast .nf-ico{ margin:0 auto 28px; }
 #notifyDlg.login-toast .nf-btn{ background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 4px 14px rgba(2,132,199,.35); }
-#notifyDlg, #confirmDlg, #notifyDlg .rv-card{ outline:none; }
+#notifyDlg, #confirmDlg, #notifyDlg .rv-card, #dlg, #dlg .modal, #reserveDlg, #reserveDlg .rv-card{ outline:none; }
 /* Avisos que se cierran solos no llevan botón (mi regla anterior lo había vuelto a mostrar) */
 #notifyDlg.no-ok .nf-actions{ display:none !important; }
 /* Barra fina que se vacía mientras el aviso se cierra solo */
