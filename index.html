@@ -777,7 +777,7 @@
   .kv.full{grid-column:1/-1}
   .kv-dup, #dlg .kv-ej{display:none !important}
   /* Ficha del libro: neumorfismo suave (relieve + zonas hundidas, todo del mismo tono) */
-  #dlg .modal{ background:#edf0f6; border-radius:28px; }
+  #dlg .modal{ background:#edf0f6; border-radius:22px; }
   #dlg .modal header{ border-bottom:1px solid #dfe4ed; }
   #dlg .close-btn{
     background:#edf0f6; border:none; border-radius:999px; height:40px; padding:0 20px; color:#334155;
@@ -787,7 +787,7 @@
   #dlg .close-btn:active:not([disabled]){ box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #ffffff; }
   #dlg .close-btn[disabled]{ box-shadow:none; opacity:.55; }
   #dlg .fields > .kv{
-    background:#edf0f6; border:none; border-radius:24px; padding:0; overflow:hidden;
+    background:#edf0f6; border:none; border-radius:14px; padding:0; overflow:hidden;
     box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff; transition:box-shadow .2s ease;
   }
   #dlg .fields > .kv:hover{ border:none; box-shadow:9px 9px 20px #c9d0de, -9px -9px 20px #ffffff; }
@@ -797,12 +797,12 @@
   }
   #dlg .fields > .kv .value{ display:block; padding:14px 20px 16px; }
   #dlg .cover-wrap{
-    background:#edf0f6; border:none; border-radius:28px; padding:12px; overflow:visible; box-sizing:border-box;
+    background:#edf0f6; border:none; border-radius:18px; padding:12px; overflow:visible; box-sizing:border-box;
     box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff; cursor:default;
   }
   #dlg .cover-wrap:hover{ transform:none; box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff; }
   @media(min-width:821px){ #dlg .detail .cover-wrap{ flex:0 0 244px; width:244px; } }
-  #dlg .cover-wrap .cover{ border-radius:18px; }
+  #dlg .cover-wrap .cover{ border-radius:12px; }
   #dlg .cover-wrap .kv.kv-btn{
     width:100%; box-sizing:border-box; border:none; border-radius:999px; margin:10px 0 0; padding:10px 14px;
     background:#e4e8f0; color:#475569; justify-content:center;
@@ -4156,10 +4156,10 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
   #reserveDlg .rv-cover-col{ width:150px; margin:0 auto; }
 }
 /* --- Reserva: neumorfismo suave (igual que la ficha del libro) --- */
-#reserveDlg .rv-card{ background:#edf0f6; border-radius:28px; }
+#reserveDlg .rv-card{ background:#edf0f6; border-radius:22px; }
 #reserveDlg .rv-head{ border-bottom-color:#dfe4ed; }
 #reserveDlg .rv-field{
-  background:#edf0f6; border:none; border-radius:24px; padding:0 0 16px; gap:0; overflow:hidden;
+  background:#edf0f6; border:none; border-radius:14px; padding:0 0 16px; gap:0; overflow:hidden;
   box-shadow:8px 8px 18px #d0d6e2, -8px -8px 18px #ffffff;
 }
 #reserveDlg .rv-field:hover{ border:none; }
@@ -4176,14 +4176,14 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 #reserveDlg .rv-labelrow .rv-hint{ color:#6b7690; }
 #reserveDlg .rv-field.is-disabled .rv-label{ color:#8b95ab; }
 #reserveDlg .rv-input, #reserveDlg .rv-select{
-  background:#ffffff; border:1px solid #dde3ec; border-radius:14px; box-shadow:none;
+  background:#ffffff; border:1px solid #dde3ec; border-radius:10px; box-shadow:none;
 }
 #reserveDlg .rv-input:focus, #reserveDlg .rv-select:focus{
   border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2);
 }
 #reserveDlg .rv-disabled{ opacity:.6; background:#f1f4f8; box-shadow:none; }
 #reserveDlg .rv-step{
-  background:#ffffff; border:1px solid #dde3ec; border-radius:14px; box-shadow:none;
+  background:#ffffff; border:1px solid #dde3ec; border-radius:10px; box-shadow:none;
 }
 #reserveDlg .rv-step:hover:not([disabled]){ border-color:#b8c4d6; box-shadow:none; }
 #reserveDlg .rv-step:active:not([disabled]){ background:#f1f4f8; box-shadow:none; transform:none; }
