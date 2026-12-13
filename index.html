@@ -4638,28 +4638,13 @@ ${message||''}`); return Promise.resolve(); }
     dlg.classList.toggle('error', variant === 'error');
     dlg.classList.toggle('login-toast', variant === 'login');
   }catch(_){}
-  // Ícono y color del wrap según variante
+  // Ícono según variante (Lucide en línea; el login conserva su emoji)
   const iconEl   = dlg.querySelector('#nIcon');
-  const wrapEl   = dlg.querySelector('#nIconWrap');
-  if(variant === 'login'){
-    if(iconEl) iconEl.textContent = '🎉';
-    if(wrapEl) wrapEl.style.background = 'linear-gradient(135deg,#dbeafe,#bfdbfe)';
-    if(wrapEl) wrapEl.style.boxShadow  = '0 8px 24px rgba(2,132,199,.20)';
-  } else if(variant === 'error'){
-    if(iconEl) iconEl.textContent = '❌';
-    if(wrapEl) wrapEl.style.background = 'linear-gradient(135deg,#fee2e2,#fecaca)';
-    if(wrapEl) wrapEl.style.boxShadow  = '0 8px 24px rgba(220,38,38,.18)';
-  } else {
-    if(iconEl) iconEl.textContent = '✅';
-    if(wrapEl) wrapEl.style.background = 'linear-gradient(135deg,#dcfce7,#bbf7d0)';
-    if(wrapEl) wrapEl.style.boxShadow  = '0 8px 24px rgba(22,163,74,.20)';
-  }
-  // Color del botón Aceptar según variante
-  const okBtn = document.getElementById('nOk');
-  if(okBtn){
-    if(variant === 'error') okBtn.style.background = 'linear-gradient(135deg,#dc2626,#ef4444)';
-    else if(variant === 'login') okBtn.style.background = 'linear-gradient(135deg,#0284c7,#38bdf8)';
-    else okBtn.style.background = 'linear-gradient(135deg,#16a34a,#22c55e)';
+  const svg = (d)=>'<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+  if(iconEl){
+    if(variant === 'login') iconEl.textContent = '🎉';
+    else if(variant === 'error') iconEl.innerHTML = svg('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>');
+    else iconEl.innerHTML = svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>');
   }
   dlg.querySelector('#nTitle').textContent = title || 'Aviso';
   dlg.querySelector('#nMsg').textContent = message || '';
@@ -4823,65 +4808,61 @@ async function updateVisibleCardsAvailability(){
 </dialog>
 
 <dialog id="notifyDlg" class="rv-modal rv-backdrop">
-  <div class="rv-card" id="notifyCard" style="text-align:center;max-width:620px;width:min(620px,100%);padding:52px 60px 44px;">
-    <!-- Ícono grande con fondo de color según variante -->
-    <div id="nIconWrap" style="
-      width:84px;height:84px;
-      border-radius:24px;
-      display:flex;align-items:center;justify-content:center;
-      font-size:42px;
-      margin:0 auto 28px;
-      background:linear-gradient(135deg,#dcfce7,#bbf7d0);
-      box-shadow:0 10px 30px rgba(22,163,74,.22);
-    ">
-      <span id="nIcon">✅</span>
-    </div>
-    <!-- Título -->
-    <h2 id="nTitle" style="
-      margin:0 0 14px;
-      font-size:26px;
-      font-weight:900;
-      color:#0c1523;
-      font-family:'Inter',sans-serif;
-      letter-spacing:-.4px;
-      line-height:1.15;
-    ">¡Listo!</h2>
-    <!-- Mensaje -->
-    <div id="nMsg" style="
-      font-size:16px;
-      color:#475569;
-      font-family:'Inter',sans-serif;
-      font-weight:500;
-      line-height:1.7;
-      white-space:pre-line;
-      margin-bottom:32px;
-    "></div>
-    <!-- Acciones -->
-    <div class="rv-actions" style="margin-top:0;">
-      <button type="button" id="nOk" style="
-        background:linear-gradient(135deg,#16a34a,#22c55e);
-        color:#fff;
-        border:none;
-        border-radius:999px;
-        padding:16px 52px;
-        font-size:17px;
-        font-weight:800;
-        font-family:'Inter',sans-serif;
-        cursor:pointer;
-        box-shadow:0 6px 20px rgba(22,163,74,.32);
-        transition:filter .15s,transform .12s;
-      "
-        onmouseover="this.style.filter='brightness(1.07)'"
-        onmouseout="this.style.filter=''"
-        onmousedown="this.style.transform='scale(.97)'"
-        onmouseup="this.style.transform=''"
-      >Aceptar</button>
+  <div class="rv-card nf-card" id="notifyCard">
+    <div id="nIconWrap" class="nf-ico"><span id="nIcon"></span></div>
+    <h2 id="nTitle" class="nf-title">¡Listo!</h2>
+    <div id="nMsg" class="nf-msg"></div>
+    <div class="rv-actions nf-actions">
+      <button type="button" id="nOk" class="nf-btn">Aceptar</button>
     </div>
   </div>
 </dialog>
 
 <style>
 #notifyDlg.no-ok .rv-actions{ display:none; }
+/* === Aviso (devolución registrada, errores…): mismo estilo neumórfico gris === */
+#notifyDlg:not(.login-toast) .nf-card{
+  text-align:center; max-width:520px; width:min(520px,100%);
+  padding:40px 44px 34px; background:#edf0f6; border-radius:22px;
+  box-shadow:0 30px 80px rgba(15,23,42,.28); font-family:'Inter',sans-serif;
+}
+#notifyDlg:not(.login-toast) .nf-ico{
+  width:68px; height:68px; margin:0 auto 20px; border-radius:20px;
+  display:flex; align-items:center; justify-content:center;
+  background:#edf0f6 !important; color:#16a34a;
+  box-shadow:7px 7px 16px #d0d6e2,-7px -7px 16px #fff !important;
+}
+#notifyDlg.error .nf-ico{ color:#dc2626; }
+#notifyDlg #nIcon{ display:flex; line-height:0; }
+#notifyDlg:not(.login-toast) .nf-title{
+  margin:0 0 12px; font-size:24px; font-weight:800; color:#0c1523;
+  letter-spacing:-.3px; line-height:1.2; font-family:'Inter',sans-serif;
+}
+#notifyDlg:not(.login-toast) .nf-msg{
+  font-size:15px; color:#38425c; font-weight:500; line-height:1.8; white-space:pre-line;
+  background:#fff; border:1px solid #dde3ec; border-radius:14px;
+  padding:14px 22px; margin:0 0 26px; text-align:center;
+}
+#notifyDlg:not(.login-toast) .nf-msg:empty{ display:none; }
+#notifyDlg:not(.login-toast) .nf-title:last-child{ margin-bottom:0; }
+#notifyDlg:not(.login-toast) .nf-actions{ display:flex; justify-content:center; margin-top:0; }
+#notifyDlg .nf-btn{
+  padding:14px 52px; border:none; border-radius:999px; cursor:pointer;
+  background:#0ea5e9; color:#fff; font-family:'Inter',sans-serif; font-size:15px; font-weight:800;
+  box-shadow:6px 6px 14px #d0d6e2,-6px -6px 14px #fff;
+  transition:box-shadow .15s ease, filter .15s ease;
+}
+#notifyDlg .nf-btn:hover{ filter:brightness(1.06); box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
+#notifyDlg .nf-btn:active{ box-shadow:inset 3px 3px 7px rgba(0,0,0,.22); }
+#notifyDlg .nf-btn:focus-visible{ outline:3px solid rgba(14,165,233,.35); outline-offset:3px; }
+#notifyDlg.error .nf-btn{ background:#ef4444; }
+#notifyDlg.login-toast .nf-card{ text-align:center; max-width:620px; width:min(620px,100%); padding:52px 60px 44px; }
+#notifyDlg.login-toast .nf-title{ margin:0 0 14px; font-size:26px; font-weight:900; color:#0c1523; letter-spacing:-.4px; line-height:1.15; }
+#notifyDlg.login-toast .nf-msg{ white-space:pre-line; margin-bottom:32px; line-height:1.7; }
+#notifyDlg.login-toast .nf-ico{ margin:0 auto 28px; }
+#notifyDlg.login-toast .nf-btn{ background:linear-gradient(135deg,#0284c7,#38bdf8); box-shadow:0 4px 14px rgba(2,132,199,.35); }
+#notifyDlg, #confirmDlg, #notifyDlg .rv-card{ outline:none; }
+
 
 /* === Diálogo "Selecciona un nombre" / confirmaciones: mismo estilo neumórfico gris de ficha y reserva === */
 #confirmDlg .cf-card{
