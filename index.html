@@ -3153,11 +3153,12 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 
     // Varios usuarios distintos: mostrar un botón por usuario (con su cantidad)
     const _labels = _devEntries.map(([n, cnt]) => cnt > 1 ? `${n} (×${cnt})` : n);
-    const choice = await window.uiPickBorrower('Selecciona un nombre', 'Haz clic en la persona que devuelve:', _labels);
+    const choice = await window.uiPickBorrower('Selecciona un nombre', 'Haz clic en la persona que devuelve:', _labels, { morph:true });
     if(choice){
       const _chosenName = choice.replace(/\s*\(×\d+\)$/, '');
       const _chosenCount = _devGroup.get(_chosenName) || 1;
-      await devolverBatch(_chosenName, _chosenCount);
+      try{ await devolverBatch(_chosenName, _chosenCount); }
+      finally{ if(window.__cfFinish){ try{ await window.__cfFinish(false); }catch(_){} } }
     }
   }catch(err){
     uiAlert('Error', 'Error consultando préstamos: ' + err.message);
@@ -4816,7 +4817,8 @@ ${message||''}`); resolve(); return; }
 
 /* Global borrower picker attached to window (always available) */
 if (!window.uiPickBorrower) {
-  window.uiPickBorrower = function(title, sub, names){
+  window.uiPickBorrower = function(title, sub, names, opts){
+    opts = opts || {};
     const dlg = document.getElementById('confirmDlg');
     if(!dlg){ return Promise.resolve(null); }
     // Set headings
@@ -4837,6 +4839,7 @@ if (!window.uiPickBorrower) {
     return new Promise(resolve => {
       function cleanup(){
         if(cBtn) cBtn.onclick = null;
+        try{ dlg.removeEventListener('cancel', onEsc); }catch(_){}
         if(list){ list.innerHTML=''; list.style.display='none'; }
         if(msg)   msg.style.display = '';
         if(okBtn) okBtn.style.display = '';
@@ -4848,10 +4851,27 @@ if (!window.uiPickBorrower) {
         b.type = 'button';
         b.className = 'rv-chip';
         b.textContent = n || '(sin nombre)';
-        b.onclick = () => { cleanup(); resolve(n||''); };
+        b.onclick = () => {
+          if(opts.morph && window.cthMorph){
+            // el nombre elegido se transforma en círculo que gira; la ventana se cierra al terminar
+            list.querySelectorAll('.rv-chip').forEach(x => { x.onclick = null; });
+            if(cBtn) cBtn.onclick = null;
+            dlg.classList.add('mb-locked');
+            window.cthMorph.start(b);
+            window.__cfFinish = async function(success){
+              window.__cfFinish = null;
+              try{ await window.cthMorph.end(b, !!success); }catch(_){}
+              cleanup(); dlg.classList.remove('mb-locked');
+            };
+            resolve(n||'');
+            return;
+          }
+          cleanup(); resolve(n||'');
+        };
         list.appendChild(b);
       });
-      dlg.addEventListener('cancel', (e)=>{ e.preventDefault(); cleanup(); resolve(null); }, {once:true});
+      function onEsc(e){ e.preventDefault(); if(dlg.classList.contains('mb-locked')) return; cleanup(); resolve(null); }
+      dlg.addEventListener('cancel', onEsc);
       try{ dlg.showModal(); }catch(_){ cleanup(); resolve(null); }
     });
   };
@@ -7668,6 +7688,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
 @keyframes mbPop{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
 @keyframes mbShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-6px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(4px); } }
 /* Mientras trabaja: nada más se puede tocar en la ventana */
+dialog.mb-locked .rv-chip:not(.mb-morph){ opacity:0; pointer-events:none; transition:opacity .2s ease; }
 dialog.mb-locked .cf-x, dialog.mb-locked .rv-x, dialog.mb-locked #rvCancel, dialog.mb-locked #cCancel{ opacity:0; pointer-events:none; transition:opacity .2s ease; }
 dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step{ pointer-events:none; }
 @media (prefers-reduced-motion: reduce){ .mb-morph, .mb-morph::after{ transition-duration:.01s !important; animation-duration:.01s !important; } }
