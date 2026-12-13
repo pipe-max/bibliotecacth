@@ -3022,7 +3022,8 @@ try {
 } finally {
         if(!silent && !_morph){ __CTH_HIDE__(); __hideModalSpinner__(); }
 }
-if(_morph && window.__cfFinish){ try{ await window.__cfFinish(!!(r && r.ok)); }catch(_){} }
+const _celeb = !!(_morph && window.__cfFinish && r && r.ok);
+if(_morph && window.__cfFinish){ try{ await window.__cfFinish(!!(r && r.ok), 'Devolución registrada'); }catch(_){} }
 if(r && r.ok && !silent){
         const __loan = (data && Array.isArray(data.items) ? data.items : []).find(it => (
   (it.estudiante||it.nombre||'').toString().trim().toLowerCase() === (nombre||'').toString().trim().toLowerCase()
@@ -3030,7 +3031,8 @@ if(r && r.ok && !silent){
 const __rol   = __loan.rol || __loan.Rol || '';
 const __grado = __loan.grado || __loan.Grado || '';
 const __roleText = (/^Estudiante$/i.test(__rol) && (__grado||'').trim()) ? `Estudiante (Grado: ${(__grado||'').trim()})` : (__rol||'');
-await uiAlert('Devolución registrada', `Título: ${titulo}
+if(_celeb){ try{ document.getElementById('dlg').close(); }catch(_){} }
+else await uiAlert('Devolución registrada', `Título: ${titulo}
 Devolvió: ${nombre}${__roleText?`
 Rol: ${__roleText}`:''}`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
         
@@ -3134,11 +3136,13 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
           if(!_r || !_r.ok){ _allOk = false; break; }
         }
       } finally { if(!_morphB){ __CTH_HIDE__(); __hideModalSpinner__(); } }
-      if(_morphB && window.__cfFinish){ try{ await window.__cfFinish(_allOk); }catch(_){} }
+      const _celebB = !!(_morphB && window.__cfFinish && _allOk);
+      if(_morphB && window.__cfFinish){ try{ await window.__cfFinish(_allOk, 'Devolución registrada'); }catch(_){} }
       if(_allOk){
         try{ loansCache.delete(titulo); }catch(_){}
         try{ setBookLoansInState(titulo, Math.max(0, Number(currentBook.prestamo||0)-cnt)); updateCardStatus(titulo); }catch(_){}
-        await uiAlert('Devolución registrada', `Título: ${titulo}\nDevolvió: ${n} (${cnt} ejemplares)`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
+        if(_celebB){ try{ document.getElementById('dlg').close(); }catch(_){} }
+        else await uiAlert('Devolución registrada', `Título: ${titulo}\nDevolvió: ${n} (${cnt} ejemplares)`, null, { hideOk:true, autoCloseMs:3000, onClose:function(){ try{ document.getElementById('dlg').close(); }catch(_){} } });
         boot();
       } else { uiAlert('Error', 'No se pudo registrar alguna devolución.'); }
     };
@@ -4464,8 +4468,13 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         // el botón se transforma en círculo que gira; la ventana se cierra cuando termina el registro
         dlg.classList.add('mb-locked');
         window.cthMorph && window.cthMorph.start(ok);
-        const finish = async function(success){
-          try{ if(window.cthMorph){ await window.cthMorph.end(ok, !!success); } }catch(_){}
+        const finish = async function(success, msg){
+          try{
+            if(window.cthMorph){
+              if(success && msg){ await window.cthMorph.end(ok, true, 550); await window.cthMorph.celebrate(ok, msg, [cancel], 1700); }
+              else { await window.cthMorph.end(ok, !!success); }
+            }
+          }catch(_){}
           try{ dlg.close(); }catch(_){}
           dlg.classList.remove('mb-locked');
           try{ window.cthMorph && window.cthMorph.reset(ok); }catch(_){}
@@ -4495,7 +4504,7 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
 
       const { estudiante, grado, rol, fechaEntrega, cantidad, observaciones, finish } = await openReserveDialogUnified(_available);
       let __finDone = false;
-      const fin = async function(v){ if(__finDone) return; __finDone = true; try{ await finish(v); }catch(_){} };
+      const fin = async function(v, m){ if(__finDone) return; __finDone = true; try{ await finish(v, m); }catch(_){} };
       const titulo = _titulo;
 
       const payload = {
@@ -4514,12 +4523,9 @@ function __toggleClearBtn(){ try{ var el=document.getElementById('clearQ'); var 
         }
         const data = { ok: _ok, error: _err };
         if(data && data.ok){
-          await fin(true);
+          await fin(true, 'Reserva registrada');
           __CTH_HIDE__ && __CTH_HIDE__(); __hideModalSpinner__ && __hideModalSpinner__(); const __roleText = (/^Estudiante$/i.test(rol) && (grado||'').trim()) ? `Estudiante (Grado: ${(grado||'').trim()})` : (rol||'');
-await uiAlert('Reserva registrada', `Título: ${payload.titulo}
-Reservado por: ${estudiante}
-Rol: ${__roleText}
-Ejemplares: ${cantidad}${observaciones ? '\nObservaciones: ' + observaciones : ''}`, null, { hideOk:true, autoCloseMs:3000 });
+/* la propia ventana ya mostró el resultado: sin aviso aparte */
 try{ if(typeof loansCache!=='undefined' && currentBook?.titulo){ loansCache.delete(currentBook.titulo); } }catch(_){}
           try{ const _na=Number(currentBook.prestamo||0)+cantidad; setBookLoansInState(currentBook.titulo,_na); updateCardStatus(currentBook.titulo); }catch(_){}
           boot();
@@ -4716,9 +4722,12 @@ function uiConfirm(title, message, sub='', okText='Confirmar devolución', opts)
         ok.onclick = null; if(cancel) cancel.onclick = null;
         dlg.classList.add('mb-locked');
         window.cthMorph.start(ok);
-        window.__cfFinish = async function(success){
+        window.__cfFinish = async function(success, msg){
           window.__cfFinish = null;
-          try{ await window.cthMorph.end(ok, !!success); }catch(_){}
+          try{
+            if(success && msg){ await window.cthMorph.end(ok, true, 550); await window.cthMorph.celebrate(ok, msg, [], 1700); }
+            else { await window.cthMorph.end(ok, !!success); }
+          }catch(_){}
           cleanup();
           dlg.classList.remove('mb-locked');
           try{ window.cthMorph.reset(ok); }catch(_){}
@@ -4871,9 +4880,12 @@ if (!window.uiPickBorrower) {
             void b.offsetWidth;
             window.cthMorph.start(b);
             b.style.transform = 'translate(0,0)';
-            window.__cfFinish = async function(success){
+            window.__cfFinish = async function(success, msg){
               window.__cfFinish = null;
-              try{ await window.cthMorph.end(b, !!success); }catch(_){}
+              try{
+                if(success && msg){ await window.cthMorph.end(b, true, 550); await window.cthMorph.celebrate(b, msg, [], 1700); }
+                else { await window.cthMorph.end(b, !!success); }
+              }catch(_){}
               cleanup(); dlg.classList.remove('mb-locked');
             };
             resolve(n||'');
@@ -7697,6 +7709,9 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
   background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center/contain no-repeat;
   animation:mbPop .38s cubic-bezier(.2,1.4,.4,1) both; }
 .mb-morph.mb-shake{ animation:mbShake .42s ease; }
+.mb-notrans{ transition:none !important; }
+.mb-msg{ align-self:center; margin:0 14px 0 0; font:800 17px/1.2 'Inter',system-ui,sans-serif; color:#22a559; white-space:nowrap; animation:mbMsgIn .55s ease both; }
+@keyframes mbMsgIn{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:none; } }
 @keyframes mbSpin{ to{ transform:rotate(360deg); } }
 @keyframes mbFade{ from{ opacity:0; } to{ opacity:1; } }
 @keyframes mbPop{ from{ transform:scale(.2); opacity:0; } to{ transform:scale(1); opacity:1; } }
@@ -7743,6 +7758,22 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       await wait(450);
     }
   }
+  // celebrate: tras el visto, el círculo se desliza a su sitio y aparece el texto al lado (sin ventana aparte)
+  async function celebrate(btn, text, hide, hold){
+    if(!btn || !btn.__mb || !btn.parentNode) return;
+    const r0 = btn.getBoundingClientRect();
+    btn.__mb.hidden = [];
+    (hide || []).forEach(function(el){ if(el){ btn.__mb.hidden.push([el, el.style.display]); el.style.display = 'none'; } });
+    const sp = document.createElement('span'); sp.className = 'mb-msg'; sp.textContent = text;
+    btn.parentNode.insertBefore(sp, btn); btn.__mb.msg = sp;
+    const r1 = btn.getBoundingClientRect();
+    btn.classList.add('mb-notrans');
+    btn.style.transform = 'translate(' + (r0.left - r1.left) + 'px,' + (r0.top - r1.top) + 'px)';
+    void btn.offsetWidth;
+    btn.classList.remove('mb-notrans');
+    btn.style.transform = 'translate(0,0)';
+    await wait(hold || 1600);
+  }
   // release: vuelve a ser botón (sin éxito ni error: solo terminó de consultar)
   async function release(btn){
     if(!btn || !btn.__mb) return;
@@ -7755,6 +7786,8 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
   function reset(btn){
     if(!btn || !btn.__mb) return;
     const st = btn.__mb.style;
+    if(btn.__mb.msg && btn.__mb.msg.parentNode) btn.__mb.msg.parentNode.removeChild(btn.__mb.msg);
+    (btn.__mb.hidden || []).forEach(function(h){ h[0].style.display = h[1]; });
     btn.classList.remove('mb-morph', 'mb-busy', 'mb-ok', 'mb-shake');
     if(st == null) btn.removeAttribute('style'); else btn.setAttribute('style', st);
     btn.removeAttribute('aria-busy');
@@ -7769,7 +7802,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
     await end(btn, ok); reset(btn);
     return res;
   }
-  window.cthMorph = { start, end, reset, run, release, minBusy: 1100 };
+  window.cthMorph = { start, end, reset, run, release, celebrate, minBusy: 1100 };
 })();
 </script>
 
