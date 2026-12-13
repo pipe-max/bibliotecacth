@@ -5039,6 +5039,7 @@ async function updateVisibleCardsAvailability(){
 #statsDlg .st-vt{ min-width:0; } #statsDlg .st-vt b{ display:block; font-size:14px; color:#2f3a55; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #statsDlg .st-vt span{ font-size:12.5px; color:#6b7690; }
 #statsDlg .st-v em{ font-style:normal; font-size:12.5px; font-weight:800; background:#f7e1e1; color:#a13d3d; padding:4px 12px; border-radius:999px; white-space:nowrap; }
+#statsDlg .st-vact{ display:flex; flex-wrap:wrap; gap:10px; }
 #statsDlg .st-more{ margin-top:12px; border:none; cursor:pointer; padding:9px 20px; border-radius:999px; background:#d3dae8; color:#38425c; font:700 13px 'Inter',sans-serif; box-shadow:4px 4px 10px #d0d6e2,-4px -4px 10px #fff; }
 #statsDlg .st-chart{ display:flex; align-items:flex-end; gap:2px; height:190px; }
 #statsDlg .st-col{ border:none; background:transparent; font-family:inherit; padding:6px 0 4px; border-radius:12px; cursor:pointer; transition:background .15s; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:5px; height:100%; }
@@ -7216,7 +7217,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
         <div class="st-vt"><b>${esc(x.titulo||'—')}</b><span>${esc(x.prestatario||'—')}${x.rol?' · '+esc(normRol(x.rol)):''}${x.grado?' · '+esc(x.grado):''}</span></div>
         <em>${x.dias} ${x.dias===1?'día':'días'}</em></div>`).join('');
     const vBody = m.venc.length
-      ? `<div class="st-vlist" id="stVlist">${vRows}</div>` + (m.venc.length > 6 ? `<button type="button" class="st-more" id="stMore">Ver los ${m.venc.length}</button>` : '')
+      ? `<div class="st-vlist" id="stVlist">${vRows}</div>` + `<div class="st-vact">` + (m.venc.length > 6 ? `<button type="button" class="st-more" id="stMore">Ver los ${m.venc.length}</button>` : '') + `<button type="button" class="st-more" id="stVPrint">Imprimir lista para revisar</button></div>`
       : '<p class="st-empty">No hay préstamos vencidos. ¡Todo al día!</p>';
 
     if(!selMonth || !m.months.some(x => x.k === selMonth)){
@@ -7280,6 +7281,53 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       ${m.never == null ? '' : `<h2>Libros sin movimiento</h2><p>${m.never} de ${m.catalog} libros activos no se han prestado nunca (${Math.round(m.never/Math.max(1,m.catalog)*100)}%).</p>`}
     </body></html>`;
   }
+  // Lista de revisión de vencidos: para que la bibliotecaria marque cuáles siguen prestados y cuáles ya se devolvieron
+  function reviewHTML(){
+    const m = lastModel || compute();
+    const fecha = new Date().toLocaleDateString('es-CO', { day:'numeric', month:'long', year:'numeric' });
+    const tiers = [
+      ['Más de 1 año de atraso', x => x.dias > 365],
+      ['Entre 6 meses y 1 año', x => x.dias > 180 && x.dias <= 365],
+      ['Entre 3 y 6 meses', x => x.dias > 90 && x.dias <= 180],
+      ['Menos de 3 meses', x => x.dias <= 90]
+    ];
+    const box = '<span class="bx"></span>';
+    const blocks = tiers.map(([t, f]) => {
+      const list = m.venc.filter(f);
+      if(!list.length) return '';
+      const rows = list.map(x => {
+        const raro = (x.fl && x.fp && x.fl < x.fp) ? ' <i>(fecha límite anterior al préstamo: revisar)</i>' : '';
+        return `<tr><td>${esc(x.titulo||'—')}${raro}</td><td>${esc(x.prestatario||'—')}</td><td>${esc([normRol(x.rol), x.grado].filter(Boolean).join(' · '))}</td><td>${fmtD(x.fp)}</td><td>${fmtD(x.fl)}</td><td class="n">${x.dias}</td><td class="c">${box}</td><td class="c">${box}</td><td class="c">${box}</td></tr>`;
+      }).join('');
+      return `<h2>${t} <span>(${list.length})</span></h2><table><thead><tr><th>Libro</th><th>Persona</th><th>Rol / grado</th><th>Prestado</th><th>Debía</th><th>Días</th><th class="c">Sigue prestado</th><th class="c">Ya lo devolvió</th><th class="c">No sé</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }).join('');
+    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Revisión de préstamos vencidos</title><style>
+      @page{ size:A4 landscape; margin:12mm; }
+      *{ box-sizing:border-box; } body{ font-family:Inter,Arial,sans-serif; color:#1f2a44; font-size:11px; margin:0; }
+      h1{ font-size:20px; margin:0 0 2px; } .sub{ color:#6b7690; margin:0 0 6px; } .how{ margin:0 0 10px; padding:8px 10px; background:#eef2f8; border-radius:6px; }
+      h2{ font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#38425c; background:#e3e8f2; padding:6px 10px; border-radius:6px; margin:16px 0 6px; } h2 span{ font-weight:600; text-transform:none; color:#6b7690; }
+      table{ width:100%; border-collapse:collapse; } th,td{ text-align:left; padding:5px 6px; border-bottom:1px solid #e3e8f2; vertical-align:middle; }
+      th{ font-size:9px; text-transform:uppercase; color:#6b7690; } th.c,td.c{ text-align:center; width:62px; } td.n{ text-align:right; font-weight:700; width:42px; }
+      .bx{ display:inline-block; width:14px; height:14px; border:1.6px solid #6b7690; border-radius:3px; } i{ color:#a13d3d; font-style:normal; font-size:10px; }
+      tr{ page-break-inside:avoid; } thead{ display:table-header-group; }
+    </style></head><body>
+      <h1>Revisión de préstamos vencidos</h1>
+      <p class="sub">Biblioteca CTH · generado el ${esc(fecha)} · ${m.venc.length} préstamos</p>
+      <p class="how">Marca una casilla por cada fila: <b>Sigue prestado</b> (el libro todavía está fuera), <b>Ya lo devolvió</b> (se devolvió y no se registró) o <b>No sé</b>. Las filas más antiguas están primero; muchas vienen del registro anterior y probablemente ya se devolvieron.</p>
+      ${blocks}
+    </body></html>`;
+  }
+  function printHtml(html){
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(f);
+    f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+    setTimeout(() => {
+      try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){}
+      setTimeout(() => f.remove(), 60000);
+    }, 400);
+  }
+  function exportReview(){ printHtml(reviewHTML()); }
   function exportPdf(){
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
@@ -7346,6 +7394,7 @@ b2.addEventListener('click', function(){ cleanPrint('all', false); });
       return;
     }
     if(e.target.closest('#stDClose')){ openKpi = null; render(); return; }
+    if(e.target.closest('#stVPrint')){ exportReview(); return; }
     const mb = e.target.closest('#stMore'); if(!mb) return;
     const l = document.getElementById('stVlist'); const open = l.classList.toggle('open');
     mb.textContent = open ? 'Ver menos' : 'Ver los ' + (lastModel ? lastModel.venc.length : '');
