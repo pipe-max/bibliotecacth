@@ -228,6 +228,15 @@
   .t-teal{background:linear-gradient(135deg,#0d9488,#2dd4bf)} .t-red{background:linear-gradient(135deg,#dc2626,#f97316)}
   .ct h2{margin:0;font-size:18px} .csub{font-size:13px;color:var(--muted);font-weight:500;margin-top:1px}
   .card .sec-title{margin-bottom:10px}
+  .acc{padding:0}
+  .acc-h{display:flex;align-items:center;gap:12px;padding:18px 22px;cursor:pointer;border-radius:var(--radius);user-select:none}
+  .acc-h:hover{background:rgba(255,255,255,.45)} .acc-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .acc-h .chead{flex:1}
+  .acc-n{background:rgba(255,255,255,.85);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;box-shadow:var(--inset)}
+  .acc-n.zero{color:var(--muted);font-weight:600}
+  .acc-chev .ic{width:20px;height:20px;color:var(--muted);transition:transform .2s}
+  .acc.open .acc-chev .ic{transform:rotate(90deg)}
+  .acc-b{padding:0 22px 22px}
   .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid var(--glass-border);box-shadow:var(--inset)}
   .seg button{border:0;background:none;padding:7px 15px;border-radius:999px;font:700 13px 'Inter',sans-serif;color:var(--muted);cursor:pointer;transition:all .15s}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 3px 10px rgba(30,41,59,.15)}
@@ -1555,29 +1564,41 @@ const CatRev = (() => {
 const Raros = (() => {
   const root = () => $("#tab-raros");
   function init(){
-    root().innerHTML = `
-      <div class="card">${chead('clock','gold','Préstamos activos hace más de 180 días')}
-        <p class="hint">Probablemente ya fueron devueltos y nunca se registró. Revisa con la persona y marca como devuelto lo que corresponda.</p>
-        <div id="rrViejos"></div></div>
-      <div class="card">${chead('triangle-alert','red','Fechas límite incoherentes')}
-        <p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p>
-        <div id="rrFechas"></div></div>
-      <div class="card">${chead('eye-off','teal','Libros ocultos')}
-        <p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error. (Los repetidos que fusionaste no se listan aquí.)</p>
-        <div id="rrOcultos"></div></div>
-      <div class="card">${chead('library','blue','Anuarios, infantil y sin categoría')}
-        <p class="hint">Los libros infantiles viven en la colección <b>Infantil</b> y los anuarios en <b>Anuarios</b> (estos últimos aún no se muestran al público). Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
-        <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div></div>`;
+    const acc = (id, icon, tone, title, count, body) => `<div class="card acc" id="acc-${id}">
+        <div class="acc-h" role="button" tabindex="0" aria-expanded="false" data-acc="${id}">${chead(icon, tone, title)}${count ? `<span class="acc-n" id="n-${id}">·</span>` : ""}<span class="acc-chev">${ic('chevron-right')}</span></div>
+        <div class="acc-b" hidden>${body}</div></div>`;
+    root().innerHTML =
+      `<p class="hint" style="margin:0 4px 14px">Toca una sección para abrirla. Los números te dicen cuántos casos hay en cada una.</p>` +
+      acc("viejos", "clock", "gold", "Préstamos activos hace más de 180 días", true,
+        `<p class="hint">Probablemente ya fueron devueltos y nunca se registró. Revisa con la persona y marca como devuelto lo que corresponda.</p><div id="rrViejos"></div>`) +
+      acc("fechas", "triangle-alert", "red", "Fechas límite incoherentes", true,
+        `<p class="hint">Préstamos cuya fecha límite es anterior a la fecha en que se prestó.</p><div id="rrFechas"></div>`) +
+      acc("ocultos", "eye-off", "teal", "Libros ocultos", true,
+        `<p class="hint">No aparecen en el catálogo público. Reactívalos si fue un error. (Los repetidos que fusionaste no se listan aquí.)</p><div id="rrOcultos"></div>`) +
+      acc("otros", "library", "blue", "Anuarios, infantil y sin categoría", false,
+        `<p class="hint">Los libros infantiles viven en la colección <b>Infantil</b> y los anuarios en <b>Anuarios</b> (estos últimos aún no se muestran al público). Muchos libros no tienen categoría: complétala para que se puedan encontrar.</p>
+        <div class="row"><button class="btn" id="rrAnu">Ver anuarios</button><button class="btn" id="rrInf">Ver libros infantiles</button><button class="btn" id="rrSin">Ver libros sin categoría</button></div>`);
+    const toggle = h => {
+      const card = h.closest(".acc"), open = !card.classList.contains("open");
+      $$("#tab-raros .acc").forEach(c => { c.classList.remove("open"); c.querySelector(".acc-h").setAttribute("aria-expanded", "false"); c.querySelector(".acc-b").hidden = true; });
+      if(open){ card.classList.add("open"); h.setAttribute("aria-expanded", "true"); card.querySelector(".acc-b").hidden = false; }
+    };
+    $$("#tab-raros .acc-h").forEach(h => {
+      h.onclick = () => toggle(h);
+      h.onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(h); } };
+    });
     $("#rrAnu").onclick = () => { showTab("libros"); Libros.setFilter({ col: "anuarios", cat: "", vis: "" }); };
     $("#rrInf").onclick = () => { showTab("libros"); Libros.setFilter({ col: "infantil", cat: "", vis: "true" }); };
     $("#rrSin").onclick = () => { showTab("libros"); Libros.setFilter({ col: "", cat: "__sin", vis: "true" }); };
   }
+  function setN(id, n){ const e = $("#n-" + id); if(!e) return; e.textContent = n; e.classList.toggle("zero", !n); }
   async function load(){ viejos(); fechas(); ocultos(); }
   async function viejos(){
     const L = $("#rrViejos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       const lim = new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10);
       const r = await get(`prestamos?select=id,prestatario,grado,rol,fecha_prestamo,titulo_original,libros(titulo)&estado=eq.prestado&fecha_prestamo=lt.${lim}&order=fecha_prestamo.asc&limit=200`, { count: true });
+      setN("viejos", r.total);
       if(!r.data.length){ L.innerHTML = `<div class="empty">${ic('circle-check','ok')} Ninguno.</div>`; return; }
       L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} préstamos${r.total > r.data.length ? ` (mostrando ${r.data.length})` : ""}</div><table><thead><tr><th>Libro</th><th>Persona</th><th>Desde</th><th>Días</th><th></th></tr></thead><tbody>` +
         r.data.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")} <span class="sub">${esc([p.grado, p.rol].filter(Boolean).join(" · "))}</span></td>
@@ -1594,6 +1615,7 @@ const Raros = (() => {
     try{
       const r = await get(`prestamos?select=id,prestatario,fecha_prestamo,fecha_limite,titulo_original,estado,libros(titulo)&fecha_limite=not.is.null&order=fecha_prestamo.desc&limit=1000`);
       const bad = r.data.filter(p => p.fecha_limite < p.fecha_prestamo);
+      setN("fechas", bad.length);
       if(!bad.length){ L.innerHTML = `<div class="empty">${ic('circle-check','ok')} Ninguna.</div>`; return; }
       L.innerHTML = `<table><thead><tr><th>Libro</th><th>Persona</th><th>Prestado</th><th>Límite</th><th></th></tr></thead><tbody>` +
         bad.map(p => `<tr><td class="tit">${esc((p.libros && p.libros.titulo) || p.titulo_original || "?")}</td><td>${esc(p.prestatario || "—")}</td>
@@ -1610,6 +1632,7 @@ const Raros = (() => {
     const L = $("#rrOcultos"); L.innerHTML = `<div class="empty">Cargando…</div>`;
     try{
       const r = await get("libros?select=id,titulo,autor,coleccion&activo=is.false&or=(observaciones.is.null,observaciones.not.ilike.Fusionado*)&order=titulo.asc&limit=100", { count: true });
+      setN("ocultos", r.total);
       if(!r.data.length){ L.innerHTML = `<div class="empty">Ninguno.</div>`; return; }
       L.innerHTML = `<div class="sub" style="margin-bottom:8px">${r.total} libros ocultos</div><table><tbody>` + r.data.map(b => `<tr><td><div class="tit">${esc(b.titulo)}</div><div class="sub">${esc(b.autor || "—")}</div></td><td><span class="pill">${esc(colName(b.coleccion))}</span></td>
         <td style="text-align:right"><button class="btn sm" data-on="${b.id}">Hacer visible</button> <button class="btn sm" data-ed="${b.id}">Editar</button></td></tr>`).join("") + `</tbody></table>`;
