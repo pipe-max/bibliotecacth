@@ -1988,12 +1988,12 @@ function applyFilters(){
   if(state.cat!=="Categoría") rows = rows.filter(b=> b.categoria === state.cat);
   if(state.aut!=="Autor") rows = rows.filter(b=> b.autor === state.aut);
   if(q){
-    rows = rows.filter(b=>
-      __norm(b.titulo||"").includes(q) ||
-      __norm(b.autor||"").includes(q) ||
-      __norm(b.categoria||"").includes(q) ||
-      (b.editorial||"").toLowerCase().includes(q)
-    );
+    // Búsqueda flexible: sin tildes ni signos y en cualquier orden; cada palabra debe aparecer en título, autor, categoría o editorial
+    const words = q.replace(/[^a-z0-9]+/g," ").split(" ").filter(Boolean);
+    rows = rows.filter(b=>{
+      const hay = " " + [b.titulo, b.autor, b.categoria, b.editorial].map(__norm).join(" ").replace(/[^a-z0-9]+/g," ");
+      return words.every(w => hay.includes(w));
+    });
   }
   // Orden por título A→Z (oculto)
   rows.sort((a,b)=> (a.titulo||"").localeCompare(b.titulo||""));

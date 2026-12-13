@@ -488,6 +488,8 @@ function coverHtml(u, kind){
   return s ? `<img src="${esc(s)}" alt="" loading="lazy" onerror="imgFail(this,'${kind || "book-open"}')">` : ic(kind || "book-open");
 }
 const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Búsqueda flexible: sin tildes ni signos, en cualquier orden; cada palabra debe aparecer en título + autor.
+const searchParams = q => norm(q).split(" ").filter(Boolean).map(w => `&busqueda_norm=ilike.*${w}*`).join("");
 const chead = (icon, tone, title, sub) => `<div class="chead"><div class="cico t-${tone}">${ic(icon)}</div><div class="ct"><h2>${title}</h2>${sub ? `<div class="csub">${sub}</div>` : ""}</div></div>`;
 // Colecciones: salen de la tabla public.colecciones (la bibliotecaria solo elige, no inventa)
 let COLS = [], CATS = [];
@@ -788,9 +790,9 @@ const Libros = (() => {
     load();
   }
   async function load(){
-    const q = $("#lbQ").value.trim().replace(/[%*,()]/g, " ").trim();
+    const q = $("#lbQ").value;
     let p = `libros?select=id,titulo,autor,coleccion,ejemplares,en_prestamo,activo,portada_url,portada_error&order=titulo.asc,id.asc&limit=${PAGE}&offset=${page*PAGE}`;
-    if(q) p += `&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)`;
+    p += searchParams(q);
     const c = $("#lbCol").value, v = $("#lbVis").value, cv = $("#lbCov").value;
     if(c) p += `&coleccion=eq.${c}`; if(v) p += `&activo=is.${v}`;
     const ct = $("#lbCat").value;
@@ -1288,10 +1290,10 @@ const Home = (() => {
   }
   const vinculo = () => $("#recVinculo").innerHTML = editing.libro_id ? ic("link") + " Enlazado a un libro del catálogo." : "Sin enlace a un libro del catálogo (opcional).";
   async function buscarLibro(){
-    const q = $("#recBuscar").value.trim().replace(/[%*,()]/g, " ").trim(), P = $("#recPicker");
-    if(q.length < 2){ P.classList.add("hidden"); return; }
+    const q = $("#recBuscar").value, P = $("#recPicker");
+    if(norm(q).length < 2){ P.classList.add("hidden"); return; }
     try{
-      const r = await get(`libros?select=id,titulo,autor,sinopsis,portada_url&or=(titulo.ilike.*${encodeURIComponent(q)}*,autor.ilike.*${encodeURIComponent(q)}*)&activo=is.true&order=titulo.asc&limit=8`);
+      const r = await get(`libros?select=id,titulo,autor,sinopsis,portada_url${searchParams(q)}&activo=is.true&order=titulo.asc&limit=8`);
       P.innerHTML = r.data.length ? r.data.map((b, i) => `<button type="button" data-i="${i}">${esc(b.titulo)} <span class="sub">· ${esc(b.autor || "—")}</span></button>`).join("") : `<div class="empty">Sin resultados</div>`;
       P.classList.remove("hidden");
       $$("#recPicker button").forEach(btn => btn.onclick = () => {
