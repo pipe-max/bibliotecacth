@@ -4615,7 +4615,22 @@ function uiConfirm(title, message, sub='', okText='Confirmar devolución'){
   if(!dlg) return Promise.resolve(confirm(`${title}\n\n${message}`));
   dlg.querySelector('#cTitle').textContent = title || 'Confirmar';
   dlg.querySelector('#cSub').textContent = sub || '';
-  dlg.querySelector('#cMsg').textContent = message || '';
+  (function(){
+    const box = dlg.querySelector('#cMsg');
+    const text = String(message || '');
+    box.classList.remove('nf-list'); box.textContent = '';
+    const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+    const rows = lines.map(l=>{ const m = l.match(/^([^:]{1,30}):\s+(.+)$/); return m ? [m[1], m[2]] : null; });
+    if(lines.length >= 2 && rows.every(Boolean)){
+      box.classList.add('nf-list');
+      rows.forEach(([k,v])=>{
+        const row = document.createElement('div'); row.className = 'nf-row';
+        const ke = document.createElement('span'); ke.className = 'nf-k'; ke.textContent = k;
+        const ve = document.createElement('span'); ve.className = 'nf-v'; ve.textContent = v;
+        row.appendChild(ke); row.appendChild(ve); box.appendChild(row);
+      });
+    } else { box.textContent = text; }
+  })();
   const ok = document.getElementById('cOk');
   if(ok) ok.textContent = okText || 'Confirmar devolución';
   return new Promise(resolve => {
@@ -4858,8 +4873,8 @@ async function updateVisibleCardsAvailability(){
 }
 #notifyDlg:not(.login-toast) .nf-msg{
   font-size:15px; color:#38425c; font-weight:500; line-height:1.8; white-space:pre-line;
-  background:#fff; border:1px solid #dde3ec; border-radius:14px;
-  padding:14px 22px; margin:0 0 26px; text-align:center;
+  background:none; border:none; border-radius:0;
+  padding:0; margin:0 0 28px; text-align:center;
 }
 #notifyDlg:not(.login-toast) .nf-msg:empty{ display:none; }
 #notifyDlg:not(.login-toast) .nf-title:last-child{ margin-bottom:0; }
@@ -4873,11 +4888,11 @@ async function updateVisibleCardsAvailability(){
 #notifyDlg .nf-btn:hover{ filter:brightness(1.06); box-shadow:8px 8px 18px #d0d6e2,-8px -8px 18px #fff; }
 #notifyDlg .nf-btn:active{ box-shadow:inset 3px 3px 7px rgba(0,0,0,.22); }
 #notifyDlg .nf-btn:focus, #notifyDlg .nf-btn:focus-visible{ outline:none; }
-#notifyDlg .nf-list{ text-align:left; padding:6px 22px; }
-#notifyDlg .nf-row{ display:flex; justify-content:space-between; align-items:baseline; gap:24px; padding:10px 0; }
-#notifyDlg .nf-row + .nf-row{ border-top:1px solid #e6eaf2; }
-#notifyDlg .nf-k{ color:#6b7690; font-size:13px; font-weight:600; letter-spacing:.2px; white-space:nowrap; }
-#notifyDlg .nf-v{ color:#0c1523; font-size:15.5px; font-weight:700; text-align:right; }
+#notifyDlg .nf-list, #confirmDlg .nf-list{ text-align:left; padding:0 6px; }
+#notifyDlg .nf-row, #confirmDlg .nf-row{ display:flex; justify-content:space-between; align-items:baseline; gap:24px; padding:13px 0; border-top:1px solid #d9dfeb; }
+#notifyDlg .nf-row:last-child, #confirmDlg .nf-row:last-child{ border-bottom:1px solid #d9dfeb; }
+#notifyDlg .nf-k, #confirmDlg .nf-k{ color:#6b7690; font-size:13px; font-weight:600; letter-spacing:.2px; white-space:nowrap; }
+#notifyDlg .nf-v, #confirmDlg .nf-v{ color:#0c1523; font-size:15.5px; font-weight:700; text-align:right; }
 #notifyDlg.error .nf-btn{ background:#ef4444; }
 #notifyDlg.login-toast .nf-card{ text-align:center; max-width:620px; width:min(620px,100%); padding:52px 60px 44px; }
 #notifyDlg.login-toast .nf-title{ margin:0 0 14px; font-size:26px; font-weight:900; color:#0c1523; letter-spacing:-.4px; line-height:1.15; }
@@ -4907,8 +4922,8 @@ async function updateVisibleCardsAvailability(){
 #confirmDlg .cf-sub:empty{ display:none; }
 #confirmDlg .cf-msg{
   font-size:15px; color:#38425c; font-weight:500; line-height:1.7; white-space:pre-line;
-  background:#fff; border:1px solid #dde3ec; border-radius:14px;
-  padding:16px 22px; margin-bottom:26px; text-align:left;
+  background:none; border:none; border-radius:0;
+  padding:0; margin-bottom:28px; text-align:center;
 }
 #confirmDlg .cf-msg:empty{ display:none; }
 #confirmDlg .cf-list{ gap:14px; margin:0 0 26px; }
