@@ -8195,6 +8195,12 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     return '<span class="lg-pill warn">En préstamo</span>';
   }
   const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>';
+  (function(){ const st = document.createElement('style'); st.textContent = '.cb-uso{margin:8px 0 2px;font-size:.74rem;color:#475569;line-height:1.5}.cb-uso>span{display:block;font-size:.66rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8}.cb-usoh{font-size:.76rem;color:#475569;white-space:nowrap}'; document.head.appendChild(st); })();
+  function hmC(iso){ return new Date(iso).toLocaleTimeString('es-CO', { hour:'2-digit', minute:'2-digit', hour12:true }); }
+  function diaC(iso){ return new Date(iso).toLocaleDateString('es-CO', { day:'numeric', month:'short' }); }
+  function horasUso(l, conDia){
+    return (l || []).slice(0, 6).map(x => '<div>' + (conDia ? esc(diaC(x.inicio)) + ' · ' : '') + 'prendió <b>' + esc(hmC(x.inicio)) + '</b> · cerró <b>' + esc(hmC(x.fin)) + '</b>' + (x.cerrada ? '' : ' <span title="No registró salida: la hora de cierre es un cálculo">~</span>') + '</div>').join('');
+  }
   function unidad(e){
     const p = e.prestamo, libre = LIBRES.includes(e.estado) && !p;
     let cls, pill, who, btn;
@@ -8219,7 +8225,9 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     }
     return '<div class="cb-unit ' + cls + '"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span>' + pill + '</div>'
       + '<div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small>' + (e.serial ? '<small class="cb-sn">Serial ' + esc(e.serial) + '</small>' : '') + '</div>'
-      + (who ? '<div class="cb-who">' + who + '</div>' : '') + btn + '</div>';
+      + (who ? '<div class="cb-who">' + who + '</div>' : '')
+      + (e.sesiones_hoy && e.sesiones_hoy.length ? '<div class="cb-uso"><span>Hoy en el equipo</span>' + horasUso(e.sesiones_hoy, false) + '</div>' : '')
+      + btn + '</div>';
   }
   function paint(){
     let h = '<div class="cb-top"><p>Lo que prestes aquí queda también en Gestión TI › Préstamos de la intranet, con la firma de quien lo recibe.</p>'
@@ -8236,9 +8244,9 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
           + '<div class="cb-grid6">' + data.equipos.map(unidad).join('') + '</div>';
       }
       if(data.historial && data.historial.length){
-        h += '<h4>Movimientos recientes</h4><div class="cb-hwrap"><table class="cb-htable"><thead><tr><th>Chromebook</th><th>Persona</th><th>Rol</th><th>Prestado</th><th>Devolución</th><th>Estado</th></tr></thead><tbody>'
+        h += '<h4>Movimientos recientes</h4><div class="cb-hwrap"><table class="cb-htable"><thead><tr><th>Chromebook</th><th>Persona</th><th>Rol</th><th>Prestado</th><th>Devolución</th><th>Uso del equipo</th><th>Estado</th></tr></thead><tbody>'
           + data.historial.map(x => '<tr><td class="nw">' + esc(x.numero ? 'Chromebook ' + x.numero : x.equipo) + '</td><td>' + esc(x.persona_nombre) + '</td><td>' + esc(x.persona_cargo || '') + '</td><td class="nw">' + fmt(x.fecha_prestamo) + '</td><td class="nw">'
-            + (x.devuelto ? fmt(x.fecha_devolucion_real) : 'antes del ' + fmt(x.fecha_devolucion_esperada)) + '</td><td class="nw">' + pillDe(x) + '</td></tr>').join('')
+            + (x.devuelto ? fmt(x.fecha_devolucion_real) : 'antes del ' + fmt(x.fecha_devolucion_esperada)) + '</td><td class="cb-usoh">' + (horasUso(x.sesiones, true) || '<span class="sub">—</span>') + '</td><td class="nw">' + pillDe(x) + '</td></tr>').join('')
           + '</tbody></table></div>';
       }
     }
