@@ -8137,7 +8137,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       while(/^(de|del|la|las|los|y)$/i.test(raw[i]) && i + 1 < raw.length){ i++; w += ' ' + raw[i]; }
       t.push(w);
     }
-    if(t.length < 2) return esc(t.join(' '));
+    if(t.length < 2 || t.join(' ').length <= 20) return esc(t.join(' '));
     const k = t.length === 2 ? 1 : t.length === 3 ? 1 : 2;
     return esc(t.slice(0, k).join(' ')) + '<br>' + esc(t.slice(k).join(' '));
   }
