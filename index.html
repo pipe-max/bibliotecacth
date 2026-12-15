@@ -8002,7 +8002,15 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
       </div>
       <div class="cb-field cb-sigf">
         <span class="cb-label">Firma de quien recibe <small id="cbSigHint">con el dedo o el mouse</small></span>
-        <div class="cb-sigwrap">
+        <div class="cb-modo" role="group" aria-label="Cómo firma">
+          <button type="button" id="cbModoAqui" class="on">Firmar aquí</button>
+          <button type="button" id="cbModoCorreo">Enviar por correo</button>
+        </div>
+        <div class="cb-mail" id="cbMail" style="display:none">
+          <input id="cbMailIn" class="cb-input" type="email" placeholder="nombre.apellido@theodoro.edu.co" autocomplete="off" maxlength="120"/>
+          <p id="cbMailHelp">Le llega un enlace para firmar desde su celular o computador. El Chromebook queda <b>reservado</b> hasta que firme (el enlace dura 48 horas). Docentes y administrativos: si lo dejas vacío se usa el correo de RR. HH.</p>
+        </div>
+        <div class="cb-sigwrap" id="cbSigBox">
           <canvas id="cbSig" width="640" height="400" aria-label="Firma de quien recibe el equipo"></canvas>
           <button type="button" id="cbSigClear" class="cb-clear">Borrar firma</button>
         </div>
@@ -8064,6 +8072,12 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #lgCb .cb-go.back{ background:#22a559; }
 #lgCb .cb-go.back:hover{ background:#1c8f4c; }
 #lgCb .cb-go:active:not([disabled]){ transform:translateY(1px); }
+#lgCb .cb-unit.st-wait .cb-uico{ color:#7a5a12; background:#f4ecd3; }
+#lgCb .cb-wait{ font:600 12.5px/1.45 'Inter',sans-serif; color:#7a5a12; margin-top:2px; }
+#lgCb .cb-go.resend{ background:#0ea5e9; }
+#lgCb .cb-go.resend:hover{ background:#0284c7; }
+#lgCb .cb-go.cancelsol{ margin-top:0; height:34px; background:#edf0f6; color:#a13d3d; font-weight:700; font-size:13px; box-shadow:none; }
+#lgCb .cb-go.cancelsol:hover{ background:#f7e1e1; }
 #lgCb .cb-go[disabled]{ background:#d8deea; color:#8a94ab; cursor:not-allowed; box-shadow:none; }
 #lgCb .cb-note{ padding:26px; text-align:center; color:#6b7690; font:600 14px/1.5 'Inter',sans-serif; background:#edf0f6; border-radius:16px; box-shadow:inset 3px 3px 7px #d0d6e2, inset -3px -3px 7px #fff; }
 #lgCb h4{ margin:0 0 12px; font:800 15px 'Inter',sans-serif; color:#38425c; }
@@ -8096,6 +8110,10 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #cbDlg .cb-input{ display:block; width:calc(100% - 28px); margin:0 14px; box-sizing:border-box; height:40px; padding:0 12px; background:#fff; border:1px solid #dde3ec; border-radius:10px; font:600 14.5px 'Inter',sans-serif; color:#38425c; outline:none; }
 #cbDlg .cb-input:focus{ border-color:#0ea5e9; box-shadow:0 0 0 3px rgba(14,165,233,.2); }
 #cbDlg .cb-input:disabled{ opacity:.55; background:#f1f4f8; }
+#cbDlg .cb-modo{ display:flex; gap:6px; margin:0 14px 10px; padding:4px; border-radius:999px; background:#e3e8f1; box-shadow:inset 2px 2px 5px #d0d6e2, inset -2px -2px 5px #fff; }
+#cbDlg .cb-modo button{ flex:1; border:none; cursor:pointer; height:34px; border-radius:999px; background:transparent; color:#6b7690; font:700 13px 'Inter',sans-serif; }
+#cbDlg .cb-modo button.on{ background:#edf0f6; color:#0284c7; box-shadow:3px 3px 8px #d0d6e2,-3px -3px 8px #fff; }
+#cbDlg .cb-mail p{ margin:10px 16px 0; font:500 13px/1.5 'Inter',sans-serif; color:#6b7690; }
 #cbDlg .cb-sigwrap{ position:relative; margin:0 14px; }
 #cbDlg #cbSig{ display:block; width:100%; height:auto; aspect-ratio:640 / 400; background:#fff; border:1px dashed #b8c4d6; border-radius:10px; touch-action:none; cursor:crosshair; }
 #cbDlg .cb-clear{ position:absolute; right:8px; top:8px; border:none; cursor:pointer; padding:6px 12px; border-radius:999px; background:#edf0f6; color:#566280; font:700 12px 'Inter',sans-serif; box-shadow:3px 3px 8px #d0d6e2,-3px -3px 8px #fff; }
@@ -8210,6 +8228,14 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       pill = p.vencido ? '<span class="lg-pill bad">Vencido</span>' : '<span class="lg-pill warn">Prestado</span>';
       who = '<strong>' + nombre2(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '');
       btn = '<button type="button" class="cb-go back" data-act="back" data-id="' + esc(e.id) + '">Devolver</button>';
+    } else if(e.solicitud && LIBRES.includes(e.estado)){
+      const sl = e.solicitud;
+      cls = 'st-wait';
+      pill = '<span class="lg-pill warn">Pendiente de firma</span>';
+      who = '<strong>' + nombre2(sl.persona_nombre) + '</strong>' + (sl.persona_cargo ? '<span class="cb-rol">' + esc(sl.persona_cargo) + '</span>' : '')
+        + '<div class="cb-wait">Enlace enviado a ' + esc(sl.persona_correo) + '. Vence el ' + esc(diaC(sl.vence_at) + ' · ' + hmC(sl.vence_at)) + '.</div>';
+      btn = '<button type="button" class="cb-go resend" data-act="resend" data-id="' + esc(e.id) + '">Reenviar enlace</button>'
+        + '<button type="button" class="cb-go cancelsol" data-act="cancelsol" data-id="' + esc(e.id) + '">Cancelar solicitud</button>';
     } else if(libre){
       cls = 'st-free';
       pill = '<span class="lg-pill ok">Disponible</span>';
@@ -8234,7 +8260,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     else if(data){
       if(!data.equipos.length) h += '<div class="cb-note">No hay Chromebooks de la biblioteca en el inventario.</div>';
       else {
-        const libres = data.equipos.filter(e => !e.prestamo && LIBRES.includes(e.estado)).length;
+        const libres = data.equipos.filter(e => !e.prestamo && !e.solicitud && LIBRES.includes(e.estado)).length;
         const fuera = data.equipos.filter(e => e.prestamo).length;
         const tarde = data.equipos.filter(e => e.prestamo && e.prestamo.vencido).length;
         h += '<div class="cb-stats"><div class="cb-stat s1"><span>Disponibles</span><b>' + libres + '</b></div><div class="cb-stat s2"><span>Prestados</span><b>' + fuera + '</b></div><div class="cb-stat s3"><span>Vencidos</span><b>' + tarde + '</b></div></div>'
@@ -8253,6 +8279,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     const r = ev.target.closest('#cbRefresh'); if(r){ load(); return; }
     const b = ev.target.closest('.cb-go[data-act]'); if(!b || !data) return;
     const e = data.equipos.find(x => x.id === b.dataset.id); if(!e) return;
+    if(b.dataset.act === 'resend' || b.dataset.act === 'cancelsol'){ accionSolicitud(b.dataset.act, e, b); return; }
     openDlg(b.dataset.act, e);
   });
 
@@ -8260,7 +8287,20 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
   const dlg = $('cbDlg'), ok = $('cbOk'), cancel = $('cbCancel'), errBox = $('cbErr');
   const name = $('cbName'), role = $('cbRole'), grade = $('cbGrade'), date = $('cbDate'), obs = $('cbObs');
   const sig = $('cbSig'), clr = $('cbSigClear');
-  let mode = 'loan', cur = null, strokes = 0, busy = false;
+  let mode = 'loan', cur = null, strokes = 0, busy = false, modo = 'aqui';
+  const mailIn = $('cbMailIn'), mailBox = $('cbMail'), sigBox = $('cbSigBox'), btnAqui = $('cbModoAqui'), btnCorreo = $('cbModoCorreo');
+  const MAIL_RE = /^[^\s@]+@(theodoro\.edu\.co|uibmedellin\.org)$/i;
+  function setModo(m){
+    modo = m;
+    btnAqui.classList.toggle('on', m === 'aqui'); btnCorreo.classList.toggle('on', m === 'correo');
+    sigBox.style.display = m === 'aqui' ? '' : 'none'; mailBox.style.display = m === 'correo' ? '' : 'none';
+    $('cbSigHint').textContent = m === 'aqui' ? 'con el dedo o el mouse' : 'la persona firma desde su correo';
+    if(mode === 'loan') ok.textContent = m === 'aqui' ? 'Registrar' : 'Enviar enlace';
+    mostrarError(''); validar();
+    if(m === 'correo') setTimeout(() => mailIn.focus(), 30);
+  }
+  btnAqui.addEventListener('click', () => { if(!busy) setModo('aqui'); });
+  btnCorreo.addEventListener('click', () => { if(!busy) setModo('correo'); });
 
   // firma
   const ctx = sig.getContext('2d') || { fillRect(){}, beginPath(){}, moveTo(){}, lineTo(){}, stroke(){}, arc(){}, fill(){} };
@@ -8284,10 +8324,14 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     const est = role.value === 'Estudiante';
     grade.disabled = !est; if(!est) grade.value = '';
     const f = date.value, hoy = data && data.hoy;
-    const bien = name.value.trim().length >= 3 && !!role.value && (!est || grade.value.trim()) && f && (!hoy || f >= hoy) && strokes > 40;
+    // Por correo: hace falta el correo del colegio (docentes y administrativos pueden dejarlo vacío: se toma de RR. HH.).
+    const delPersonal = ['Docente', 'Administrativo', 'Oficios Varios'].includes(role.value);
+    const mail = mailIn.value.trim();
+    const firmaOk = modo === 'aqui' ? strokes > 40 : (mail ? MAIL_RE.test(mail) : delPersonal);
+    const bien = name.value.trim().length >= 3 && !!role.value && (!est || grade.value.trim()) && f && (!hoy || f >= hoy) && firmaOk;
     ok.disabled = busy || !bien;
   }
-  [name, role, grade, date, obs].forEach(el => { el.addEventListener('input', validar); el.addEventListener('change', validar); });
+  [name, role, grade, date, obs, mailIn].forEach(el => { el.addEventListener('input', validar); el.addEventListener('change', validar); });
 
   if(window.__rvAttach){
     window.__rvAttach(name, { boxId: 'cbSug', host: dlg, onPick: p => {
@@ -8306,7 +8350,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
       $('cbKick').textContent = 'Préstamo de Chromebook';
       $('cbSub').textContent = e.nombre + ' · de la biblioteca';
       $('cbLoanBody').style.display = ''; $('cbRetBody').style.display = 'none';
-      name.value = ''; role.value = ''; grade.value = ''; obs.value = '';
+      name.value = ''; role.value = ''; grade.value = ''; obs.value = ''; mailIn.value = ''; setModo('aqui');
       date.value = (data && data.hoy) || ''; if(data && data.hoy) date.min = data.hoy;
       blank(); ok.textContent = 'Registrar';
     } else {
@@ -8334,10 +8378,12 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     if(mode === 'loan'){
       const est = role.value === 'Estudiante';
       body = {
-        accion: 'crear', equipo_id: cur.id, persona_nombre: name.value.trim().replace(/\s+/g, ' '),
+        accion: modo === 'correo' ? 'solicitar_firma' : 'crear', equipo_id: cur.id, persona_nombre: name.value.trim().replace(/\s+/g, ' '),
         persona_cargo: est ? ('Estudiante · ' + grade.value.trim()) : role.value, fecha_devolucion_esperada: date.value,
-        motivo: 'Préstamo en la biblioteca', observaciones: obs.value.trim(), firma: { imagen: sig.toDataURL('image/png') },
+        motivo: 'Préstamo en la biblioteca', observaciones: obs.value.trim(),
       };
+      if(modo === 'correo') body.persona_correo = mailIn.value.trim();
+      else body.firma = { imagen: sig.toDataURL('image/png') };
     } else body = { accion: 'devolver', id: cur.prestamo.id };
     cancel.style.width = cancel.offsetWidth + 'px'; cancel.style.flex = 'none'; void cancel.offsetWidth;   // punto de partida para que se encoja suave
     dlg.classList.add('mb-locked');
@@ -8347,7 +8393,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     const success = !!(res.j && res.j.ok);
     try{
       if(window.cthMorph){
-        if(success){ await window.cthMorph.end(ok, true, 550); await window.cthMorph.celebrate(ok, mode === 'loan' ? 'Préstamo registrado' : 'Devolución registrada', [cancel], 1700); }
+        if(success){ await window.cthMorph.end(ok, true, 550); await window.cthMorph.celebrate(ok, mode === 'loan' ? (modo === 'correo' ? 'Enlace enviado' : 'Préstamo registrado') : 'Devolución registrada', [cancel], 1700); }
         else await window.cthMorph.end(ok, false);
       }
     }catch(_){}
@@ -8357,6 +8403,26 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     if(success){ cerrar(); data = null; load(); }
     else { mostrarError(res.j && res.j.error && !/^intranet_|respuesta_invalida|no_configurado/.test(res.j.error) ? res.j.error : problema(res)); validar(); }
   });
+  // Reenviar el enlace de firma o cancelar la solicitud pendiente de un Chromebook.
+  async function accionSolicitud(act, e, btn){
+    const sl = e.solicitud; if(!sl) return;
+    if(act === 'cancelsol'){
+      let si = true;
+      try{ si = await uiConfirm('¿Cancelar la solicitud?', 'El enlace que le llegó a ' + sl.persona_nombre + ' dejará de servir y el Chromebook ' + e.numero + ' queda libre otra vez.', '', 'Sí, cancelar'); }catch(_){}
+      if(!si) return;
+    }
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = act === 'resend' ? 'Enviando…' : 'Cancelando…';
+    let res = { status: 0, j: null };
+    try{ res = await api('POST', { accion: act === 'resend' ? 'reenviar_firma' : 'cancelar_firma', id: sl.id }); }catch(_){}
+    if(res.j && res.j.ok){
+      if(act === 'resend'){ btn.textContent = 'Enlace enviado ✓'; setTimeout(() => { data = null; load(); }, 1200); }
+      else { data = null; load(); }
+    } else {
+      btn.disabled = false; btn.textContent = txt;
+      const msg = res.j && res.j.error && !/^intranet_|respuesta_invalida|no_configurado/.test(res.j.error) ? res.j.error : problema(res);
+      try{ uiAlert('No se pudo', msg, 'error'); }catch(_){ alert(msg); }
+    }
+  }
   window.__cbTest = { show, openDlg, api: () => api, state: () => ({ data, state, strokes }) };
 })();
 </script>
