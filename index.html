@@ -8207,10 +8207,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     if(p){
       cls = p.vencido ? 'st-late' : 'st-out';
       pill = p.vencido ? '<span class="lg-pill bad">Vencido</span>' : '<span class="lg-pill warn">Prestado</span>';
-      who = '<strong>' + nombre2(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '')
-        + '<div class="cb-dates"><div><span>Se lo llevó</span><b>' + fmtC(p.fecha_prestamo) + (p.created_at ? ' · ' + hmC(p.created_at) : '') + '</b></div>'
-        + '<div><span>Debe volver</span><b' + (p.vencido ? ' class="late"' : '') + '>' + fmtC(p.fecha_devolucion_esperada) + '</b></div></div>'
-        + (p.vencido ? '<div class="cb-late">' + p.dias + (p.dias === 1 ? ' día' : ' días') + ' de retraso</div>' : '');
+      who = '<strong>' + nombre2(p.persona_nombre) + '</strong>' + (p.persona_cargo ? '<span class="cb-rol">' + esc(p.persona_cargo) + '</span>' : '');
       btn = '<button type="button" class="cb-go back" data-act="back" data-id="' + esc(e.id) + '">Devolver</button>';
     } else if(libre){
       cls = 'st-free';
