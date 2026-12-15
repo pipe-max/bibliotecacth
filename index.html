@@ -8244,9 +8244,9 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
           + '<div class="cb-grid6">' + data.equipos.map(unidad).join('') + '</div>';
       }
       if(data.historial && data.historial.length){
-        h += '<h4>Movimientos recientes</h4><div class="cb-hwrap"><table class="cb-htable"><thead><tr><th>Chromebook</th><th>Persona</th><th>Rol</th><th>Prestado</th><th>Hora inicio</th><th>Hora fin</th><th>Devolución</th><th>Uso del equipo</th><th>Estado</th></tr></thead><tbody>'
+        h += '<h4>Movimientos recientes</h4><div class="cb-hwrap"><table class="cb-htable"><thead><tr><th>Chromebook</th><th>Persona</th><th>Rol</th><th>Prestado</th><th>Hora inicio</th><th>Hora fin</th><th>Devolución</th><th>Estado</th></tr></thead><tbody>'
           + data.historial.map(x => '<tr><td class="nw">' + esc(x.numero ? 'Chromebook ' + x.numero : x.equipo) + '</td><td>' + esc(x.persona_nombre) + '</td><td>' + esc(x.persona_cargo || '') + '</td><td class="nw">' + fmt(x.fecha_prestamo) + '</td><td class="nw"><b>' + (x.created_at ? hmC(x.created_at) : '—') + '</b></td><td class="nw">' + (x.hora_fin ? '<b>' + hmC(x.hora_fin) + '</b>' : '<span class="sub">en préstamo</span>') + '</td><td class="nw">'
-            + (x.devuelto ? fmt(x.fecha_devolucion_real) : 'antes del ' + fmt(x.fecha_devolucion_esperada)) + '</td><td class="cb-usoh">' + (horasUso(x.sesiones, true) || '<span class="sub">—</span>') + '</td><td class="nw">' + pillDe(x) + '</td></tr>').join('')
+            + (x.devuelto ? fmt(x.fecha_devolucion_real) : 'antes del ' + fmt(x.fecha_devolucion_esperada)) + '</td><td class="nw">' + pillDe(x) + '</td></tr>').join('')
           + '</tbody></table></div>';
       }
     }
