@@ -7849,6 +7849,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 .rs-box .rs-name{ font-weight:700; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.25; }
 .rs-box .rs-name b{ color:#0284c7; font-weight:800; }
 .rs-box .rs-meta{ flex:none; font-size:12px; font-weight:700; color:#6b7690; background:#e6ebf4; border-radius:999px; padding:3px 10px; }
+.rs-box .rs-mail{ font-size:12.5px; font-weight:600; color:#8a94ab; overflow-wrap:anywhere; }
 .rs-box .rs-foot{ padding:6px 12px 4px; font-size:12px; color:#8a94ab; }
 </style>
 <script id="rvPersonas">
@@ -7865,7 +7866,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
         const r = await fetch('/api/personas', { headers: { Authorization: 'Bearer ' + tk }, cache: 'no-store' });
         if(!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json();
-        list = (j.personas || []).map(p => ({ nombre: p.nombre, rol: p.rol || '', grado: p.grado || '', k: sin(p.nombre) }));
+        list = (j.personas || []).map(p => ({ nombre: p.nombre, rol: p.rol || '', grado: p.grado || '', correo: p.correo || '', k: sin(p.nombre) }));
       }catch(e){ failed = true; try{ console.info('[personas] sin sugerencias:', e.message); }catch(_){} list = null; }
       loading = null; return list;
     })();
@@ -7914,7 +7915,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
     function show(){
       items = search(input.value);
       if(!items.length){ close(); return; }
-      box.innerHTML = items.map((p, i) => '<div class="rs-item" role="option" data-i="' + i + '"><span class="rs-name">' + hi(p.nombre, input.value) + '</span><span class="rs-meta">' + esc(p.rol + (p.grado ? ' · ' + p.grado : '')) + '</span></div>').join('')
+      box.innerHTML = items.map((p, i) => '<div class="rs-item" role="option" data-i="' + i + '"><span class="rs-name">' + hi(p.nombre, input.value) + '</span><span class="rs-meta">' + esc(p.rol + (p.grado ? ' · ' + p.grado : '')) + '</span>' + (p.correo ? '<span class="rs-mail">' + esc(p.correo) + '</span>' : '') + '</div>').join('')
         + '<div class="rs-foot">Lista del colegio · si no está, escribe el nombre completo</div>';
       idx = -1; place(); box.classList.add('open'); input.setAttribute('aria-expanded', 'true');
     }
@@ -8337,6 +8338,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     window.__rvAttach(name, { boxId: 'cbSug', host: dlg, onPick: p => {
       if(p.rol && [...role.options].some(o => o.text === p.rol)){ role.value = p.rol; role.dispatchEvent(new Event('change', { bubbles: true })); }
       if(p.grado && !grade.disabled) grade.value = p.grado;
+      mailIn.value = p.correo || '';
       validar();
       setTimeout(() => { const nx = (!grade.disabled && !grade.value) ? grade : date; nx.focus(); }, 0);
     } });
