@@ -8402,7 +8402,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     try{ if(window.cthMorph) window.cthMorph.reset(ok); }catch(_){}
     busy = false; dlg.classList.remove('mb-locked');
     setTimeout(() => { cancel.style.width = ''; cancel.style.flex = ''; }, 900);
-    if(success){ cerrar(); data = null; load(); }
+    if(success || (mode === 'back' && res.status === 409)){ cerrar(); data = null; load(); }   // 409 al devolver = la pantalla estaba desactualizada: se recarga sola
     else { mostrarError(res.j && res.j.error && !/^intranet_|respuesta_invalida|no_configurado/.test(res.j.error) ? res.j.error : problema(res)); validar(); }
   });
   // Reenviar el enlace de firma o cancelar la solicitud pendiente de un Chromebook.
