@@ -8046,6 +8046,7 @@ dialog.mb-locked input, dialog.mb-locked select, dialog.mb-locked button.rv-step
 #lgCb .cb-ut b{ display:block; font:800 14.5px 'Inter',sans-serif; color:#38425c; white-space:nowrap; }
 #lgCb .cb-ut small{ display:block; margin-top:2px; font:600 12.5px 'Inter',sans-serif; color:#8a94ab; }
 #lgCb .cb-who{ font:500 13px/1.45 'Inter',sans-serif; color:#566280; flex:1; }
+#lgCb .cb-listo{ font:600 12.5px 'Inter',sans-serif; color:#a3adc2; }
 #lgCb .cb-who strong{ display:block; font:800 12.5px/1.25 'Inter',sans-serif; color:#38425c; word-break:break-word; }
 #lgCb .cb-who .cb-rol{ display:inline-block; margin:5px 0 8px; padding:2px 9px; border-radius:999px; background:#e6ebf4; color:#566280; font:700 11px 'Inter',sans-serif; }
 #lgCb .cb-dates{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding-top:8px; border-top:1px solid #dfe4ed; }
@@ -8212,7 +8213,7 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     } else if(libre){
       cls = 'st-free';
       pill = '<span class="lg-pill ok">Disponible</span>';
-      who = '';
+      who = '<div class="cb-listo">Listo para prestar</div>';
       btn = '<button type="button" class="cb-go loan" data-act="loan" data-id="' + esc(e.id) + '">Prestar</button>';
     } else {
       cls = '';
