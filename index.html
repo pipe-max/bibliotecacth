@@ -8226,7 +8226,6 @@ dialog.mb-locked #cbSig{ pointer-events:none; }
     return '<div class="cb-unit ' + cls + '"><div class="cb-unit-h"><span class="cb-uico">' + ICON + '</span>' + pill + '</div>'
       + '<div class="cb-ut"><b>Chromebook ' + esc(e.numero) + '</b><small>' + esc(e.nombre) + '</small>' + (e.serial ? '<small class="cb-sn">Serial ' + esc(e.serial) + '</small>' : '') + '</div>'
       + (who ? '<div class="cb-who">' + who + '</div>' : '')
-      + (e.sesiones_hoy && e.sesiones_hoy.length ? '<div class="cb-uso"><span>Hoy en el equipo</span>' + horasUso(e.sesiones_hoy, false) + '</div>' : '')
       + btn + '</div>';
   }
   function paint(){
